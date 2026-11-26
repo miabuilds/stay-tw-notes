@@ -152,11 +152,18 @@ const SRS = (() => {
 
   // ===== 復習セッション（モーダル） =====
   let queue = [], cur = 0, lvl = "l1", capped = false;
+  // 2026-11 日本のユーザー(解約理由):「1 日休んで開いたら復習が溜まりすぎていた。自分のペースでやりたい」
+  //   Premium は期限が来たカードを全部 1 回に出していたので、休んだ翌日は 100 枚超えが 1 本で来ていた。
+  //   → 1 回は SESSION_MAX 枚まで。残りは消えずに次へ回る。終わった所で「今日はここまで」か「もう N 枚」を本人が選ぶ。
+  //   溜まっている時は新しい語を混ぜない(復習だけで手一杯の人に、さらに積まない)。設定は増やさない。
+  const SESSION_MAX = 20;
+  let remain = 0, backlog = 0, doneN = 0;
 
-  function start(level) {
+  function start(level, more) {
     lvl = level || (typeof currentLevel !== "undefined" ? currentLevel : "l1");
     const allDue = getAllDue();
-    const nw = getNew(lvl, 10);
+    const nw = allDue.length >= SESSION_MAX ? [] : getNew(lvl, Math.min(10, SESSION_MAX - allDue.length));
+    if (!more) doneN = 0;
     queue = [];
     allDue.forEach(x => {
       if (isG(x.word)) {                                   // 文法点
@@ -177,11 +184,21 @@ const SRS = (() => {
       const cap = (typeof Paywall !== "undefined" && Paywall.SRS_FREE_CARDS) || 10;
       if (typeof Paywall !== "undefined" && !Paywall.isPremium() && queue.length > cap) { queue = queue.slice(0, cap); capped = true; }
     } catch (e) {}
+    // 並びは期限の古い順のまま。頭から SESSION_MAX 枚だけ出す
+    const dueInQueue = queue.filter(x => !x.isNew).length;
+    backlog = dueInQueue;                                   // この回を始めた時点で期限が来ていた枚数
+    if (queue.length > SESSION_MAX) queue = queue.slice(0, SESSION_MAX);
+    remain = Math.max(0, dueInQueue - queue.filter(x => !x.isNew).length);
     cur = 0;
     renderCard();
     document.getElementById("quizBg").classList.add("show");
   }
 
+  // 溜まっている時だけ、1 枚目の上に「全部やらなくていい」と書く。数字は実際の枚数
+  function paceNote() {
+    if (cur !== 0 || !remain || capped) return "";
+    return `<div class="srs-pace">${gEsc(twT("srsPaceNote").replace("{all}", String(backlog)).replace("{n}", String(queue.length)))}</div>`;
+  }
   const gTx = (o, mk) => (o && (o[mk] || o.e || o.j)) || "";
   const gEsc = (x) => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -197,6 +214,7 @@ const SRS = (() => {
       <div class="qhd"><span>${twT("srsReviewTitle")} ${cur + 1} / ${queue.length}</span>
         <span>${item.level.toUpperCase()}・${twT("lsGrammar")}</span>
         <button class="qclose" onclick="SRS.close()">✕</button></div>
+      ${paceNote()}
       <div class="srs-card" id="srsCard" onclick="SRS.flip()">
         <div id="srsFront">
           <div class="qmain srs-gt">${gEsc(g.t)}</div>
@@ -224,6 +242,7 @@ const SRS = (() => {
       <div class="qhd"><span>${twT("srsReviewTitle")} ${cur + 1} / ${queue.length}</span>
         <span>${item.level.toUpperCase()}・${item.isNew ? twT("srsNew") : twT("srsAgain")}</span>
         <button class="qclose" onclick="SRS.close()">✕</button></div>
+      ${paceNote()}
       <div class="srs-card" id="srsCard" onclick="SRS.flip()">
         <div id="srsFront">
           <div class="qmain">${item.w}</div>
@@ -250,7 +269,7 @@ const SRS = (() => {
   function flip() {
     const f = document.getElementById("srsFront"), b = document.getElementById("srsBack");
     if (!f || !b) return;
-    if (f.style.display !== "none") { f.style.display = "none"; b.style.display = ""; }
+    if (f.style.display !== "none") { f.style.display = "none"; b.style.display = ""; try { if (b.querySelector(".srs-ex,.srs-gex") && window.twTapTip) window.twTapTip(); } catch (e) {} }
     else if (!queue[cur].isG) speakZh(queue[cur].w); // 裏面表示中にカードを再タップ → もう一度発音
   }
 
@@ -264,16 +283,36 @@ const SRS = (() => {
   function showDone() {
     try{ window.STAYTW_studyDone && window.STAYTW_studyDone(); }catch(e){}
     const st = getStats(lvl);
+    doneN += queue.length;
+    // まだ期限が来ているカードが残っている(Premium)。続けるかどうかは本人が決める。既定は「今日はここまで」
+    const left = (!capped && remain > 0) ? getDueCount() : 0;
+    if (left > 0) {
+      const nx = Math.min(SESSION_MAX, left);
+      document.getElementById("quizBox").innerHTML = `
+      <div class="qhd"><span>${twT("srsDone")}</span><button class="qclose" onclick="SRS.close()">✕</button></div>
+      <div style="text-align:center;padding:26px 10px">
+        <img class="il" src="images/il/03_review_clear.webp" alt="" width="130" height="130" style="width:130px;height:130px;display:block;margin:0 auto">
+        <p style="margin:12px 0;color:var(--tx2)">${twT("srsToday")}: ${doneN}</p>
+        <div class="srs-pace" style="margin:0 0 4px">${gEsc(twT("srsPaceLeft").replace("{n}", String(left)))}</div>
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:16px">
+          <button class="btn primary" onclick="SRS.close()">${gEsc(twT("srsPaceStop"))}</button>
+          <button class="btn" onclick="SRS.more()">${gEsc(twT("srsPaceMore").replace("{n}", String(nx)))}</button>
+        </div>
+      </div>`;
+      return;
+    }
     document.getElementById("quizBox").innerHTML = `
       <div class="qhd"><span>${twT("srsDone")}</span><button class="qclose" onclick="SRS.close()">✕</button></div>
       <div style="text-align:center;padding:26px 10px">
         <img class="il" src="images/il/03_review_clear.webp" alt="" width="130" height="130" style="width:130px;height:130px;display:block;margin:0 auto">
-        <p style="margin:12px 0;color:var(--tx2)">${twT("srsToday")}: ${queue.length}</p>
+        <p style="margin:12px 0;color:var(--tx2)">${twT("srsToday")}: ${doneN}</p>
         ${capped ? `<p style="margin:0 0 12px;font-size:13px;color:var(--ac);cursor:pointer" onclick="Paywall.show('srs')">${twT("srsFreeCap").replace("{n}", String((typeof Paywall !== "undefined" && Paywall.SRS_FREE_CARDS) || 10))}</p>` : ""}
         <p style="font-size:13px;color:var(--tx3)">${twT("srsLearned")} ${st.total}・${twT("srsMastered")} ${st.mastered}</p>
         <button class="btn primary" style="margin-top:16px" onclick="SRS.close()">OK</button>
       </div>`;
   }
+
+  function more() { start(lvl, true); }
 
   function close() {
     document.getElementById("quizBg").classList.remove("show");
@@ -281,7 +320,7 @@ const SRS = (() => {
     if ("speechSynthesis" in window) speechSynthesis.cancel();
   }
 
-  return { start, record, recordGrade, addWord, flip, rate, close, getDueCount, getAllDue, getStats, isDue, getData, GRADES,
+  return { start, more, SESSION_MAX, record, recordGrade, addWord, flip, rate, close, getDueCount, getAllDue, getStats, isDue, getData, GRADES,
            addGrammar, recordGrammar, hasGrammar, isGrammarKey: isG, gKey,
            _import(d) { localStorage.setItem(KEY, JSON.stringify(d)); },
            migrateLevels };

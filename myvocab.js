@@ -56,6 +56,7 @@ const MyVocab = (() => {
     return { w, zy: zs.join(" "), py: ps.join(" "), c: "", m: "", src: "char", ex: null };
   }
   async function fromAI(w) {
+    if (window.AIConsent && !AIConsent.has() && !(await AIConsent.ensure())) return null;   // 第一次送 AI 前先取得同意;不同意就不查 AI
     const base = (typeof STW_API !== "undefined" && STW_API) ? STW_API : "";
     const r = await fetch(base + "/api/word-lookup", {
       method: "POST", headers: { "Content-Type": "application/json" },

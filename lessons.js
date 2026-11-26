@@ -39,6 +39,9 @@ const LS = (() => {
   function setDone(lv, key) {
     const s = state(); (s[lv] = s[lv] || {})[key] = 1;
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    // 完成時間(trial-card.js 算「試用期間完成幾課」用)。只記第一次完成,留 60 天內的
+    try { const g = JSON.parse(localStorage.getItem("stw_ls_log") || "{}"), id = lv + ":" + key, now = Date.now();
+      if (!g[id]) { g[id] = now; for (const k in g) if (now - g[k] > 60 * 86400e3) delete g[k]; localStorage.setItem("stw_ls_log", JSON.stringify(g)); } } catch (e) {}
     try { if (typeof window.onSRSChange === "function") window.onSRSChange(); } catch (e) {}
   }
   // 程度測驗(placement.js)「從 X 級開始」:X 級以前的課全部當成已學過(值 2 = 沒真的做過)。
@@ -676,6 +679,7 @@ const LS = (() => {
         </div>
         <button class="btn primary ls-cta" onclick="LS.next()">${esc(idx + 1 < L.ws.length ? T("lsNext", "次へ") : T("lsToQuiz", "確認する"))}</button>`;
       say(v.w);
+      if (ex && ex.z) { try { window.twTapTip && window.twTapTip(); } catch (e) {} }   // 例文の語は押すと意味が出る(初回だけ知らせる)
       return;
     }
     // ── 並べかえ ──
@@ -755,7 +759,7 @@ const LS = (() => {
     if (!ok) requeue(mkQ(q.w, "cloze"));
     $("lsAfter").innerHTML = `
       <div class="ls-ans">
-        <div class="ls-ans-w">${esc(ex ? ex.z : v.w)}</div>
+        <div class="ls-ans-w${ex ? " tz" : ""}">${esc(ex ? ex.z : v.w)}</div>
         <div class="ls-ans-m">${ex ? (typeof exRuby === "function" ? exRuby(ex.z, ex.py || "") : esc(ex.py || "")) : `${typeof twPhPair === "function" ? twPhPair(v.zy || "", v.py, "　") : esc(v.py || "")}`}</div>
         ${ex ? `<div class="ls-ans-ex">${esc(gTxt(ex))}</div>` : ""}
       </div>
@@ -805,7 +809,7 @@ const LS = (() => {
         <div class="ls-ans">
           <div class="ls-ans-w">${esc(dispT(g.t))}</div>
           <div class="ls-ans-m">${esc(gTxt(g.g))}　<span class="ls-gp2">${esc(gTxt(g.p))}</span></div>
-          ${q.kind === "gcloze" ? `<div class="ls-ans-ex">${q.eg.z}<br><span class="ls-ans-r">${typeof exRuby === "function" ? exRuby(stripTags(q.eg.z), q.eg.py || "") : esc(q.eg.py || "")}</span></div>` : ""}
+          ${q.kind === "gcloze" ? `<div class="ls-ans-ex"><span class="tz">${q.eg.z}</span><br><span class="ls-ans-r">${typeof exRuby === "function" ? exRuby(stripTags(q.eg.z), q.eg.py || "") : esc(q.eg.py || "")}</span></div>` : ""}
           <div class="ls-ans-ex">${esc(gTxt(g.ex))}</div>
         </div>
         <button class="btn primary ls-cta" onclick="LS.next()">${esc(idx + 1 < queue.length ? T("lsNext", "次へ") : T("lsResult", "結果"))}</button>`;
@@ -831,7 +835,7 @@ const LS = (() => {
       <div class="ls-ans">
         <div class="ls-ans-w">${esc(v.w)} <span>${zyp(v)}</span></div>
         <div class="ls-ans-m">${esc(mean(v))}</div>
-        ${ex && ex.z ? `<div class="ls-ans-ex">${esc(ex.z)}</div>` : ""}
+        ${ex && ex.z ? `<div class="ls-ans-ex tz">${esc(ex.z)}</div>` : ""}
       </div>
       <button class="btn primary ls-cta" onclick="LS.next()">${esc(idx + 1 < queue.length ? T("lsNext", "次へ") : T("lsResult", "結果"))}</button>`;
   }

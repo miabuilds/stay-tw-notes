@@ -401,11 +401,13 @@ export default {
       const ip = req.headers.get("CF-Connecting-IP") || "unknown";
       const day = new Date().toISOString().slice(0, 10);
       const qkey = ip + ":" + day, DAILY = 150;   // 濫用防止：1 IP 1 日。本当の上限は場数(CHAT_LIMIT)。Premium 5 場×(開場+10 輪+講評)≒60 なので 40 だと足りない
-      const row = await env.DB.prepare("SELECT count FROM chat_quota WHERE key=?1").bind(qkey).first();
-      if (row && row.count >= DAILY) return json({ error: "quota", message: "本日の無料枠を使い切りました" }, 429, h);
-      await env.DB.prepare("INSERT INTO chat_quota (key,count,day) VALUES (?1,1,?2) ON CONFLICT(key) DO UPDATE SET count=count+1, day=?2").bind(qkey, day).run();
-
-      if (!(await globalQuota(env, "chat", 3000))) return json({ error: "busy" }, 429, h);
+      // 回数チェックは 1 往復にまとめ、全体上限と並行で(以前は SELECT→INSERT→全体 の 3 往復を順番に待っていた。声が出るまでの時間短縮)
+      const [row, gOk] = await Promise.all([
+        env.DB.prepare("INSERT INTO chat_quota (key,count,day) VALUES (?1,1,?2) ON CONFLICT(key) DO UPDATE SET count=count+1, day=?2 RETURNING count").bind(qkey, day).first(),
+        globalQuota(env, "chat", 3000),
+      ]);
+      if (row && Number(row.count) > DAILY) return json({ error: "quota", message: "本日の無料枠を使い切りました" }, 429, h);
+      if (!gOk) return json({ error: "busy" }, 429, h);
       let b; { const r = await readJson(req, MAX_AI_BODY); if (r.err) return json({ error: r.err }, r.err === "too_large" ? 413 : 400, h); b = r.b; }
       if (!env.ANTHROPIC_API_KEY) return json({ error: "ai_not_configured" }, 501, h);
       const LANGS = { ja: "Japanese", en: "English", ko: "Korean", vi: "Vietnamese", id: "Indonesian" };
@@ -661,16 +663,13 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
       // 自然人聲。優先 Azure（文章朗讀同款 zh-TW-HsiaoChenNeural），次 Google，皆無 → 501，前端退回瀏覽器音。
       const hasAzure = !!env.AZURE_SPEECH_KEY, hasGoogle = !!env.GOOGLE_TTS_KEY;
       if (!hasAzure && !hasGoogle) return json({ error: "tts_not_configured" }, 501, h);
-      if (!(await globalQuota(env, "tts", 10000))) return json({ error: "busy" }, 429, h);
+      // 回数チェック 2 つを並行で 1 往復ずつ(以前は 3 往復を順番に待っていた)。キーは今までと同じ ip:tts:日付、1 日 400 回
+      const [gOkT, ipOkT] = await Promise.all([globalQuota(env, "tts", 10000), ipQuota(env, req, "tts", 400)]);
+      if (!gOkT) return json({ error: "busy" }, 429, h);
+      if (!ipOkT) return json({ error: "quota" }, 429, h);
       let b; { const r = await readJson(req, MAX_AI_BODY); if (r.err) return json({ error: r.err }, r.err === "too_large" ? 413 : 400, h); b = r.b; }
       const text = String(b.text || "").trim().slice(0, 240);
       if (!text) return json({ error: "no text" }, 400, h);
-      const ip = req.headers.get("CF-Connecting-IP") || "unknown";
-      const day = new Date().toISOString().slice(0, 10);
-      const qkey = ip + ":tts:" + day, DAILY = 400;   // 濫用防止
-      const row = await env.DB.prepare("SELECT count FROM chat_quota WHERE key=?1").bind(qkey).first();
-      if (row && row.count >= DAILY) return json({ error: "quota" }, 429, h);
-      await env.DB.prepare("INSERT INTO chat_quota (key,count,day) VALUES (?1,1,?2) ON CONFLICT(key) DO UPDATE SET count=count+1, day=?2").bind(qkey, day).run();
       // 破音字強制読み：呼び出し側が [{c:字, py:"dei3"}] を渡すと、その字を SSML phoneme で必ず正しく読む。
       // phoneme は Google の pinyin alphabet が確実なので、force があるときは Azure を飛ばして Google を使う。
       const wantForce = hasGoogle && Array.isArray(b.force) && b.force.some(f => f && f.c && f.py);
@@ -987,6 +986,18 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
 
     // ---------- StayHQ 總部日報(Bearer HQ_TOKEN;HQ Worker 透過 service binding 拉,公網也擋 token)----------
     // 回每日(台灣日期)美金毛額/代扣稅/筆數/退款/試用/新帳號;有 kol_codes 表的站順便回夥伴碼給總部匯入。
+    // 2026-11-24 KOL 成績頁要看各 App 的連結點擊:總部帶 HQ_TOKEN 來問某組碼的網頁點擊數(只回數字)
+    if (url.pathname === "/api/hq/ref-clicks") {
+      if (!env.HQ_TOKEN || !safeEq(req.headers.get("Authorization") || "", "Bearer " + env.HQ_TOKEN)) return json({ error: "unauthorized" }, 401);
+      const c = String(url.searchParams.get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+      if (!c) return json({ total: 0, d7: 0, d30: 0 });
+      try {
+        const now = Date.now();
+        const r = await env.DB.prepare("SELECT COUNT(*) total, SUM(CASE WHEN at>?2 THEN 1 ELSE 0 END) d7, SUM(CASE WHEN at>?3 THEN 1 ELSE 0 END) d30 FROM ref_clicks WHERE code=?1 AND app=0")
+          .bind(c, now - 7 * 86400000, now - 30 * 86400000).first();
+        return json({ total: (r && r.total) || 0, d7: (r && r.d7) || 0, d30: (r && r.d30) || 0 });
+      } catch (e) { return json({ total: 0, d7: 0, d30: 0 }); }
+    }
     if (url.pathname === "/api/hq/daily") {
       if (!env.HQ_TOKEN || !safeEq(req.headers.get("Authorization") || "", "Bearer " + env.HQ_TOKEN)) return json({ error: "unauthorized" }, 401);
       const days = Math.min(parseInt(url.searchParams.get("days") || "14", 10) || 14, 2000);
@@ -1085,6 +1096,26 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
       await env.DB.prepare(
         `INSERT INTO subscribers (email, lang, source) VALUES (?1,?2,?3) ON CONFLICT(email) DO NOTHING`
       ).bind(email, String(b.lang || "").slice(0, 8), String(b.source || "web").slice(0, 24)).run();
+      return json({ ok: true }, 200, h);
+    }
+
+    // ---------- 伺服器推播:App 登記 Expo push token(不綁帳號)----------
+    if (url.pathname === "/api/push/register" && req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      const token = String(b.token || "");
+      if (!/^Expo(nent)?PushToken\[[A-Za-z0-9_-]{10,80}\]$/.test(token)) return json({ error: "bad_token" }, 400, h);
+      const platform = b.platform === "ios" || b.platform === "android" ? b.platform : "";
+      const lang = String(b.lang || "").slice(0, 8);
+      const version = String(b.version || "").slice(0, 16);
+      const now = Date.now();
+      // 帶了登入 session 且是管理員 → 標 admin=1,後台「先發給我自己」只發這些裝置。一般使用者不記帳號。
+      let admin = 0;
+      const bearer = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      if (bearer) { try { const uid = await verifySession(bearer, env.SESSION_SECRET, env); if (uid && await isAdminUid(env, uid)) admin = 1; } catch (e) {} }
+      await env.DB.prepare(
+        `INSERT INTO push_tokens (token, platform, lang, version, admin, created_at, updated_at) VALUES (?1,?2,?3,?4,?6,?5,?5)
+         ON CONFLICT(token) DO UPDATE SET platform=?2, lang=?3, version=?4, admin=?6, updated_at=?5`
+      ).bind(token, platform, lang, version, now, admin).run();
       return json({ ok: true }, 200, h);
     }
 
@@ -1346,6 +1377,74 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
         ]);
         return json({ total: total.n, today: today.n, daily: daily.results, countries: countries.results,
                       paths: paths.results, refs: refs.results, bySource: bySource.results }, 200, h);
+      }
+      // ---------- 伺服器推播:統計 / 發送 ----------
+      if (url.pathname === "/api/admin/push/stats") {
+        const [byLang, mine, log] = await Promise.all([
+          env.DB.prepare(`SELECT lang, platform, COUNT(*) n FROM push_tokens GROUP BY lang, platform ORDER BY n DESC`).all(),
+          env.DB.prepare(`SELECT COUNT(*) n FROM push_tokens WHERE admin=1`).first(),
+          env.DB.prepare(`SELECT id, ts, payload, sent, failed, removed FROM push_log ORDER BY id DESC LIMIT 20`).all(),
+        ]);
+        return json({ byLang: byLang.results, adminDevices: (mine && mine.n) || 0, log: log.results }, 200, h);
+      }
+      // body: { messages: { "zh-TW": {title, body}, ja: {...}, ... }, fallback: "en", url?, only_admin?, only_token?, force? }
+      //   ・only_admin:只發給管理員自己登入的裝置(正式發之前先看實際長相)
+      //   ・每支裝置依它登記的語言拿對應那則;沒有那個語言就拿 fallback 那則
+      //   ・only_token:只發給這一支(正式發之前先發給自己看)
+      //   ・同一份內容 10 分鐘內不能發第二次(防手滑連按);真的要重發帶 force:true
+      //   ・一次最多處理 4000 支;回 next 不是 null 就帶 after 繼續
+      if (url.pathname === "/api/admin/push/send" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const msgs = {};
+        for (const [k, v] of Object.entries(b.messages || {})) {
+          const title = String((v && v.title) || "").trim().slice(0, 80), body = String((v && v.body) || "").trim().slice(0, 240);
+          if (body) msgs[String(k).slice(0, 8)] = { title, body };
+        }
+        const fallback = msgs[b.fallback] ? b.fallback : Object.keys(msgs)[0];
+        if (!fallback) return json({ error: "no_message" }, 400, h);
+        const link = typeof b.url === "string" && b.url.startsWith("https://staytw.pages.dev/") ? b.url : "";
+        const only = b.only_admin ? "admin" : (typeof b.only_token === "string" ? b.only_token : "");
+        const after = String(b.after || "");
+        const hashSrc = JSON.stringify([msgs, link]);
+        const hd = await crypto.subtle.digest("SHA-256", TE.encode(hashSrc));
+        const hash = bytesToB64url(new Uint8Array(hd)).slice(0, 22);
+        if (!only && !after && !b.force) {
+          const dup = await env.DB.prepare(`SELECT id FROM push_log WHERE hash=?1 AND ts>?2 LIMIT 1`).bind(hash, Date.now() - 600000).first();
+          if (dup) return json({ error: "duplicate", hint: "同一則 10 分鐘內發過了" }, 409, h);
+        }
+        const rows = only === "admin"
+          ? (await env.DB.prepare(`SELECT token, lang FROM push_tokens WHERE admin=1 LIMIT 50`).all()).results
+          : only
+          ? (await env.DB.prepare(`SELECT token, lang FROM push_tokens WHERE token=?1`).bind(only).all()).results
+          : (await env.DB.prepare(`SELECT token, lang FROM push_tokens WHERE token>?1 ORDER BY token LIMIT 4000`).bind(after).all()).results;
+        let sent = 0, failed = 0; const dead = [];
+        for (let i = 0; i < rows.length; i += 100) {
+          const chunk = rows.slice(i, i + 100);
+          const batch = chunk.map((r) => {
+            const m = msgs[r.lang] || msgs[fallback];
+            const o = { to: r.token, title: m.title || undefined, body: m.body, sound: "default", channelId: "staytw-daily" };
+            if (link) o.data = { url: link };
+            return o;
+          });
+          try {
+            const er = await fetch("https://exp.host/--/api/v2/push/send", {
+              method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(batch),
+            });
+            const ej = await er.json().catch(() => ({}));
+            const tickets = Array.isArray(ej.data) ? ej.data : [];
+            chunk.forEach((r, k) => {
+              const tk = tickets[k];
+              if (tk && tk.status === "ok") sent++;
+              else { failed++; if (tk && tk.details && tk.details.error === "DeviceNotRegistered") dead.push(r.token); }
+            });
+          } catch (e) { failed += chunk.length; }
+        }
+        // 已經移除 App 的裝置:Expo 回 DeviceNotRegistered → 把 token 刪掉,下次不再發
+        for (const tk of dead) await env.DB.prepare(`DELETE FROM push_tokens WHERE token=?1`).bind(tk).run();
+        if (!only) await env.DB.prepare(`INSERT INTO push_log (ts, hash, payload, sent, failed, removed) VALUES (?1,?2,?3,?4,?5,?6)`)
+          .bind(Date.now(), hash, hashSrc.slice(0, 4000), sent, failed, dead.length).run();
+        const next = !only && rows.length === 4000 ? rows[rows.length - 1].token : null;
+        return json({ ok: true, targeted: rows.length, sent, failed, removed: dead.length, next }, 200, h);
       }
       if (url.pathname === "/api/admin/subscribers") {
         const [list, count] = await Promise.all([

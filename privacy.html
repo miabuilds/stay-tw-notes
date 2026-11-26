@@ -13,11 +13,13 @@
 <li data-i18n-html="li2"><b>購入情報</b>：プレミアムの購入状態は Apple / RevenueCat を通じて確認します。クレジットカード情報等を本サービスが直接取得することはありません。</li>
 <li data-i18n-html="li3"><b>音声</b>：スピーキング練習の音声は発音判定のために端末上・OS の音声認識機能で処理され、本サービスのサーバーに保存されることはありません。</li>
 <li data-i18n-html="li4"><b>メールアドレス</b>：ログイン時に取得するメールアドレスは、アカウントの識別と同期に使います。学習のコツや新機能のお知らせは、マイページで「メールで受け取る」に自分でチェックを入れた方にだけお送りします（初期設定はオフ）。いつでも解除でき、解除すると送信リストから削除されます。</li>
+<li data-i18n-html="li5"><b>プッシュ通知</b>：アプリで通知をオンにすると、端末のプッシュ通知トークン、OS（iOS／Android）、表示言語、アプリのバージョンを保存し、学習リマインダーや新しいコンテンツのお知らせに使います。これらはアカウントと紐づけません。端末の設定で通知をオフにするか、アプリを削除すると利用を停止します。通知は Expo・Apple・Google のプッシュ通知サービスを通じて配信されます。</li>
 </ul>
 <h2 data-i18n="h2_2">2. 利用目的</h2><p data-i18n="p2">収集した情報は、学習機能の提供・購入状態の確認・サービス改善のためにのみ利用します。第三者への販売は行いません。</p>
 <h2 data-i18n="h2_3">3. 第三者サービス</h2><p data-i18n="p3">本サービスは以下の第三者サービスを利用する場合があります：Apple App Store（決済）、RevenueCat（購入管理）、Google Firebase（ログイン・同期機能を有効化した場合）。各サービスのプライバシーポリシーもあわせてご確認ください。</p>
+<div id="third-party" data-i18n-html="ai"></div>
 <h2 data-i18n="h2_4">4. データの削除</h2><p data-i18n="p4">学習データは端末のブラウザデータ／アプリを削除することで消去できます。その他の削除依頼は下記までご連絡ください。</p>
-<p style="margin-top:36px;font-size:13px;color:#888" data-i18n-html="footer">最終更新：2026年7月<br>お問い合わせ：<a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a></p>
+<p style="margin-top:36px;font-size:13px;color:#888" data-i18n-html="footer">最終更新：2026年11月<br>お問い合わせ：<a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a></p>
 <script>
 const T={
 zh:{
@@ -29,13 +31,15 @@ li1:"<b>學習資料</b>：複習進度、模擬考成績、作文草稿等，�
 li2:"<b>購買資訊</b>：付費狀態透過 Apple／RevenueCat（App 內購）或「統一金流 PayUni」（網頁付款）確認。本服務不會直接取得您的信用卡卡號等資訊。",
 li3:"<b>語音</b>：口說練習的語音僅在裝置上／作業系統的語音辨識功能處理以進行發音判定，不會儲存到本服務的伺服器。",
 li4:"<b>電子郵件</b>：登入時取得的 email 用於帳號識別與同步。只有在您於「我的頁面」自行勾選「寄學習小技巧和新功能給我」後，才會寄送學習相關的通知信；預設不勾選，隨時可以取消，取消後即從寄送名單刪除。",
+li5:"<b>推播通知</b>：您在 App 開啟通知後，我們會儲存裝置的推播代碼、平台（iOS／Android）、介面語言與 App 版本，用來發送學習提醒與新內容通知。這些資料不與您的帳號連結；在手機設定關閉通知或移除 App 後即停止使用。通知經由 Expo、Apple、Google 的推播服務傳送。",
 h2_2:"二、使用目的",
 p2:"蒐集的資訊僅用於提供學習功能、確認付費狀態與改善服務，不會出售給第三方。",
 h2_3:"三、第三方服務",
 p3:"本服務可能使用下列第三方服務：Apple App Store（App 內付款）、統一金流 PayUni（網頁付款）、RevenueCat（購買管理）、Google Firebase／Analytics（登入、同步與流量分析）。請一併參閱各服務的隱私權政策。",
-h2_4:"四、資料刪除",
+ai:"<h2>四、AI 功能與第三方 AI 服務</h2><p>本服務的 AI 功能（AI 會話、作文 AI 評分、單字本的 AI 查詞）由第三方 AI 服務提供。第一次使用前會先顯示說明視窗，告訴您會送出什麼、送到哪裡，您按「同意」後才會開始傳送；不同意就不會送出任何內容，其他功能照常使用。</p><ul><li><b>Anthropic（Claude 語言模型）</b>：使用 AI 功能時，您輸入或說出的句子（語音已先轉成文字）、您自訂的情境，以及該次對話的內容，會經由本服務的伺服器送到 Anthropic 產生回覆、修正與講評。不會送出錄音檔、email 或帳號識別資料；依 Anthropic API 條款，內容不用於訓練模型。本服務不會在伺服器儲存對話內容。</li><li><b>Microsoft Azure Speech／Google Cloud Text-to-Speech</b>：AI 回覆的中文句子會送去合成語音，只傳送該段文字。</li><li><b>語音辨識</b>：App 內由 iOS／Android 系統的語音辨識功能轉成文字；網頁版由瀏覽器內建的語音辨識功能處理（由瀏覽器廠商提供，例如 Google 或 Apple）。本服務不會收到、也不會儲存您的錄音。</li></ul><p>您可以隨時不再使用 AI 功能；同意紀錄只存在您的裝置上。</p>",
+h2_4:"五、資料刪除",
 p4:"學習資料可透過清除裝置的瀏覽器資料／刪除 App 來移除。其他刪除需求請來信下方聯絡方式。",
-footer:'最後更新：2026 年 8 月<br>聯絡：<a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a>'
+footer:'最後更新：2026 年 11 月<br>聯絡：<a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a>'
 },
 ja:{
 langBtn:"日本語",
@@ -46,13 +50,15 @@ li1:"<b>学習データ</b>：復習の進捗・模試の成績・作文の下�
 li2:"<b>購入情報</b>：プレミアムの購入状態は Apple / RevenueCat を通じて確認します。クレジットカード情報等を本サービスが直接取得することはありません。",
 li3:"<b>音声</b>：スピーキング練習の音声は発音判定のために端末上・OS の音声認識機能で処理され、本サービスのサーバーに保存されることはありません。",
 li4:"<b>メールアドレス</b>：ログイン時に取得するメールアドレスは、アカウントの識別と同期に使います。学習のコツや新機能のお知らせは、マイページで「メールで受け取る」に自分でチェックを入れた方にだけお送りします（初期設定はオフ）。いつでも解除でき、解除すると送信リストから削除されます。",
+li5:"<b>プッシュ通知</b>：アプリで通知をオンにすると、端末のプッシュ通知トークン、OS（iOS／Android）、表示言語、アプリのバージョンを保存し、学習リマインダーや新しいコンテンツのお知らせに使います。これらはアカウントと紐づけません。端末の設定で通知をオフにするか、アプリを削除すると利用を停止します。通知は Expo・Apple・Google のプッシュ通知サービスを通じて配信されます。",
 h2_2:"2. 利用目的",
 p2:"収集した情報は、学習機能の提供・購入状態の確認・サービス改善のためにのみ利用します。第三者への販売は行いません。",
 h2_3:"3. 第三者サービス",
 p3:"本サービスは以下の第三者サービスを利用する場合があります：Apple App Store（決済）、RevenueCat（購入管理）、Google Firebase（ログイン・同期機能を有効化した場合）。各サービスのプライバシーポリシーもあわせてご確認ください。",
-h2_4:"4. データの削除",
+ai:"<h2>4. AI 機能と第三者 AI サービス</h2><p>本サービスの AI 機能（AI 会話、作文の AI 採点、単語帳の AI 検索）は第三者の AI サービスを利用しています。初めて使う前に、何をどこへ送信するかを説明する画面を表示し、「同意」を押した場合にのみ送信を開始します。同意しない場合は何も送信されず、他の機能はそのまま使えます。</p><ul><li><b>Anthropic（Claude 言語モデル）</b>：AI 機能の利用時、入力・発話した文（音声はテキストに変換済み）、自分で設定した場面、その会話の内容が、本サービスのサーバー経由で Anthropic に送信され、返答・訂正・講評が生成されます。録音ファイル、メールアドレス、アカウント識別子は送信しません。Anthropic API の規約により、内容はモデルの学習に使われません。本サービスのサーバーに会話内容は保存しません。</li><li><b>Microsoft Azure Speech／Google Cloud Text-to-Speech</b>：AI の返答（中国語）を音声合成のために送信します。送るのはその文章だけです。</li><li><b>音声認識</b>：アプリ内は iOS／Android のシステム音声認識機能、ウェブ版はブラウザ内蔵の音声認識機能（Google や Apple などブラウザ提供元のサービス）でテキスト化されます。本サービスが録音を受け取ったり保存したりすることはありません。</li></ul><p>AI 機能はいつでも使うのをやめられます。同意の記録はお使いの端末内にのみ保存されます。</p>",
+h2_4:"5. データの削除",
 p4:"学習データは端末のブラウザデータ／アプリを削除することで消去できます。その他の削除依頼は下記までご連絡ください。",
-footer:'最終更新：2026年7月<br>お問い合わせ：<a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a>'
+footer:'最終更新：2026年11月<br>お問い合わせ：<a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a>'
 },
 en:{
 langBtn:"English",
@@ -63,13 +69,15 @@ li1:"<b>Learning data</b>: Review progress, mock exam scores, writing drafts, an
 li2:"<b>Purchase information</b>: Premium purchase status is verified through Apple / RevenueCat. The Service never directly obtains your credit card or similar information.",
 li3:"<b>Audio</b>: Audio from speaking practice is processed on-device by your OS's speech recognition for pronunciation assessment and is never stored on the Service's servers.",
 li4:"<b>Email address</b>: The email address we receive when you sign in is used to identify your account and sync your data. We send study tips and feature news only if you tick \"Email me study tips and new features\" on My Page yourself (it is off by default). You can turn it off anytime, and you will be removed from the mailing list.",
+li5:"<b>Push notifications</b>: If you turn on notifications in the app, we store your device's push token, platform (iOS/Android), interface language and app version, and use them to send study reminders and news about new content. This data is not linked to your account. We stop using it once you turn off notifications in your phone's settings or remove the app. Notifications are delivered through the push services of Expo, Apple and Google.",
 h2_2:"2. Purpose of Use",
 p2:"Collected information is used only to provide learning features, verify purchase status, and improve the Service. We do not sell it to third parties.",
 h2_3:"3. Third-Party Services",
 p3:"The Service may use the following third-party services: Apple App Store (payments), RevenueCat (purchase management), and Google Firebase (when login/sync features are enabled). Please also review each service's privacy policy.",
-h2_4:"4. Deleting Your Data",
+ai:"<h2>4. AI Features and Third-Party AI Services</h2><p>The Service's AI features (AI conversation, AI writing score, AI lookup in My Words) are provided through third-party AI services. Before first use, a notice explains what is sent and where, and nothing is sent until you tap \"I agree\". If you decline, nothing is sent and all other features keep working.</p><ul><li><b>Anthropic (Claude language model)</b>: When you use AI features, the sentences you type or say (speech is converted to text first), any custom scene you set, and the content of that conversation are sent through the Service's server to Anthropic to generate replies, corrections and feedback. Recordings, your email and account identifiers are not sent. Under Anthropic's API terms the content is not used to train models. The Service does not store conversations on its server.</li><li><b>Microsoft Azure Speech / Google Cloud Text-to-Speech</b>: The AI's Chinese replies are sent to produce audio. Only that text is sent.</li><li><b>Speech recognition</b>: In the app, speech is turned into text by the iOS / Android system speech recognition; on the web, by your browser's built-in speech recognition (provided by the browser vendor, such as Google or Apple). The Service never receives or stores your recordings.</li></ul><p>You can stop using AI features at any time. The record of your consent is kept only on your device.</p>",
+h2_4:"5. Deleting Your Data",
 p4:"You can erase your learning data by clearing your device's browser data or deleting the app. For other deletion requests, please contact us below.",
-footer:'Last updated: July 2026<br>Contact: <a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a>'
+footer:'Last updated: November 2026<br>Contact: <a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a>'
 },
 ko:{
 langBtn:"한국어",
@@ -80,13 +88,15 @@ li1:"<b>학습 데이터</b>: 복습 진행 상황·모의고사 성적·작문 
 li2:"<b>구매 정보</b>: 프리미엄 구매 상태는 Apple / RevenueCat을 통해 확인합니다. 신용카드 정보 등을 본 서비스가 직접 취득하는 일은 없습니다.",
 li3:"<b>음성</b>: 스피킹 연습 음성은 발음 판정을 위해 기기 상·OS의 음성 인식 기능으로 처리되며, 본 서비스의 서버에 저장되지 않습니다.",
 li4:"<b>이메일 주소</b>: 로그인 시 받는 이메일 주소는 계정 식별과 동기화에 사용합니다. 학습 팁과 새 기능 소식은 마이페이지에서 \"이메일로 받기\"를 직접 체크한 분에게만 보냅니다(기본값은 해제). 언제든 해제할 수 있으며, 해제하면 발송 목록에서 삭제됩니다.",
+li5:"<b>푸시 알림</b>: 앱에서 알림을 켜면 기기의 푸시 토큰, 플랫폼(iOS/Android), 표시 언어, 앱 버전을 저장하여 학습 알림과 새 콘텐츠 안내를 보내는 데 사용합니다. 이 정보는 계정과 연결하지 않습니다. 휴대폰 설정에서 알림을 끄거나 앱을 삭제하면 사용을 중단합니다. 알림은 Expo, Apple, Google의 푸시 서비스를 통해 전달됩니다.",
 h2_2:"2. 이용 목적",
 p2:"수집한 정보는 학습 기능 제공·구매 상태 확인·서비스 개선을 위해서만 이용합니다. 제3자에게 판매하지 않습니다.",
 h2_3:"3. 제3자 서비스",
 p3:"본 서비스는 다음의 제3자 서비스를 이용할 수 있습니다: Apple App Store(결제), RevenueCat(구매 관리), Google Firebase(로그인·동기화 기능을 활성화한 경우). 각 서비스의 개인정보 처리방침도 함께 확인해 주시기 바랍니다.",
-h2_4:"4. 데이터 삭제",
+ai:"<h2>4. AI 기능 및 제3자 AI 서비스</h2><p>본 서비스의 AI 기능(AI 회화, 작문 AI 채점, 단어장 AI 검색)은 제3자 AI 서비스를 이용합니다. 처음 사용하기 전에 무엇을 어디로 보내는지 안내하는 화면을 표시하며, \"동의\"를 누른 경우에만 전송을 시작합니다. 동의하지 않으면 아무것도 전송되지 않으며 다른 기능은 그대로 사용할 수 있습니다.</p><ul><li><b>Anthropic(Claude 언어 모델)</b>: AI 기능 이용 시 입력하거나 말한 문장(음성은 먼저 텍스트로 변환), 직접 설정한 상황, 해당 대화 내용이 본 서비스 서버를 거쳐 Anthropic으로 전송되어 답변·교정·피드백이 생성됩니다. 녹음 파일, 이메일, 계정 식별 정보는 전송하지 않습니다. Anthropic API 약관에 따라 내용은 모델 학습에 사용되지 않습니다. 본 서비스 서버에 대화 내용을 저장하지 않습니다.</li><li><b>Microsoft Azure Speech / Google Cloud Text-to-Speech</b>: AI 답변(중국어)을 음성 합성을 위해 전송합니다. 해당 문장만 전송합니다.</li><li><b>음성 인식</b>: 앱에서는 iOS/Android 시스템 음성 인식 기능이, 웹 버전에서는 브라우저 내장 음성 인식 기능(Google, Apple 등 브라우저 제공사의 서비스)이 음성을 텍스트로 바꿉니다. 본 서비스는 녹음을 받거나 저장하지 않습니다.</li></ul><p>AI 기능은 언제든지 사용을 중단할 수 있습니다. 동의 기록은 사용 중인 기기에만 저장됩니다.</p>",
+h2_4:"5. 데이터 삭제",
 p4:"학습 데이터는 기기의 브라우저 데이터/앱을 삭제하여 지울 수 있습니다. 그 외 삭제 요청은 아래로 연락해 주시기 바랍니다.",
-footer:'최종 업데이트: 2026년 7월<br>문의: <a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a>'
+footer:'최종 업데이트: 2026년 11월<br>문의: <a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a>'
 }
 };
 function pickLang(){

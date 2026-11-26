@@ -8,7 +8,9 @@ BUCKET="${STW_R2_BUCKET:-staytw-audio}"
 DIR="${STW_AUDIO_DIR:-$(cd "$(dirname "$0")/../.." && pwd)/stay-tw-audio/tts}"
 CC="public, max-age=31536000, immutable"
 # 帳號有兩個 → 沒指定 wrangler 會拒跑；最新版 wrangler 曾裝不起來 → 固定版本
-export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-cbd5f1853670279112bc9aae44c4c4a4}"
+[ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { [ -f "$HOME/.config/stay/cf.env" ] && . "$HOME/.config/stay/cf.env"; }
+: "${CLOUDFLARE_ACCOUNT_ID:?需要環境變數 CLOUDFLARE_ACCOUNT_ID(或 ~/.config/stay/cf.env)}"
+export CLOUDFLARE_ACCOUNT_ID
 WRANGLER="${WRANGLER:-wrangler@4.40.0}"
 
 put_one() {  # $1 = path

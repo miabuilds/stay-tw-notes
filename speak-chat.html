@@ -139,8 +139,9 @@ main{flex:1;padding:18px}
 </style>
 <script src="icons.js?v=2"></script>
 <script src="py2zy.js?v=4"></script>
-<script src="tbcl.js?v=1"></script>
-<script src="polyphone.js?v=5"></script>
+<script src="tbcl.js?v=2"></script>
+<script src="polyphone.js?v=6"></script>
+<script src="ai-consent.js?v=1"></script>
 </head>
 <body>
 <div class="app">
@@ -229,6 +230,9 @@ let _ttsCache={}, _audio=null, _ttsSeq=0;
 // Azure に 1 字ずつ読みを渡す(官方詞表＋破音字判断の注音)。Azure 任せだと 什麼 の 麼 が輕聲にならない等、声調を誤る。
 // 三声の連続(你好)は字典の声調を渡しても Azure 側で変調する(2026-10 検証済み)。
 function sayMsg(i){ const m=history[i]; if(m) speak(m.reply, curScene&&curScene.voice, m.zya); }   // 再生ボタン:AI の文脈込みの読み(zya)で
+// 破音字(polyphone.js の 25 字)が文に入っているか。入っていなければ読み指定は空になる
+let _polySet=null;
+function hasPoly(txt){ if(!_polySet) _polySet=new Set((window.POLYPHONE||[]).map(p=>p.c)); if(!_polySet.size) return true; for(const c of String(txt||"")) if(_polySet.has(c)) return true; return false; }
 function phOf(txt){
   try{ const zya=zyFromPy(txt,""); return [...String(txt)].map((c,i)=>zya[i]?{c,ph:zya[i]}:null).filter(Boolean); }catch(e){ return []; }
 }
@@ -366,6 +370,7 @@ function startCustom(){
 function resetBack(){ const bb=document.getElementById("backBtn"); bb.onclick=onBack; bb.title=""; }
 function onBack(){ if(curScene && history.some(m=>m.role==="me")) endReview(); else toIntro(); }
 function startScene(id, custom){
+  if (window.AIConsent && !AIConsent.has()) { AIConsent.ensure().then(function (ok) { if (ok) startScene(id, custom); }); return; }   // 第一次送 AI 前先說明送什麼給誰、取得同意
   resetBack();
   curScene=custom||SCENES.find(s=>s.id===id); if(!curScene)return;
   primeAudio(); history=[]; SID=Math.random().toString(36).slice(2,12)+Date.now().toString(36);   // 1 場 = 1 sid
@@ -477,6 +482,7 @@ function useHint(h){ hardStopRec(); const inp=document.getElementById("inp"); in
 // 母語 → 台湾華語
 let _toZhBusy=false;
 async function toZh(){
+  if (window.AIConsent && !AIConsent.has()) { AIConsent.ensure().then(function (ok) { if (ok) toZh(); }); return; }   // 第一次送 AI 前先說明送什麼給誰、取得同意
   if(_toZhBusy||busy) return;
   const inp=document.getElementById("inp"), v=(inp.value||"").trim();
   if(!v){ micNote(tt("toZhEmpty")); return; }
@@ -620,6 +626,11 @@ async function callAI(retry){
       // 聲音を早く:REPLY と PINYIN の行が出そろった時点で読み上げ開始(TR/HINT の生成を待たない。2026-10 Mia「聲音出現好慢」)
       if(!spokeEarly && part.reply && part.pinyin && /PINYIN\s*[:：][^\n]*\n/.test(full) && !HOKKIEN_RE.test(part.reply)){
         spokeEarly=true; earlyText=part.reply; speak(part.reply, curScene.voice, zyFromPy(part.reply, part.pinyin));
+      }
+      // さらに早く(2026-11 Mia「BirdSpeak みたいに速く」):返事に破音字が 1 つも無ければ、読み指定は付かない＝PINYIN を待つ意味が無い。
+      // REPLY の行が閉じた時点で読み上げを始める(約 0.5 秒早い)。破音字がある文だけ今まで通り PINYIN を待つ。
+      else if(!spokeEarly && part.reply && /(^|\n)\s*REPLY\s*[:：][^\n]*\n/.test(full) && !HOKKIEN_RE.test(part.reply) && !hasPoly(part.reply)){
+        spokeEarly=true; earlyText=part.reply; speak(part.reply, curScene.voice, null);
       }
     }
     showTyping(false);

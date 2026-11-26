@@ -255,6 +255,25 @@ button{font-family:inherit}
 .qz-fb{margin-top:18px;padding:14px 16px;border-radius:12px;border:1px solid var(--bd);background:var(--bg2);text-align:center}
 .qz-fb.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg2))}
 .qz-fb.ng{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--bg2))}
+/* 2026-11 学んだ語だけ / 声調クイズ / 例文タップ辞書のヒント */
+.scope-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 14px}
+.scope-note{font-size:12.5px;color:var(--tx3);margin:0 0 14px;text-align:center;line-height:1.7}
+.qz-tone-word{font-family:var(--serif);font-size:clamp(40px,8vw,56px);font-weight:700;margin:14px 0 6px;letter-spacing:.06em}
+.qz-tone-word em{font-style:normal;color:var(--ac);border-bottom:3px solid var(--ac);padding-bottom:2px}
+.qz-tone-word span{color:var(--tx3)}
+.qz-tone-m{font-size:14px;color:var(--tx2);margin-bottom:18px}
+.qz-tones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.qz-tone{border:1px solid var(--bd);background:var(--bg2);color:var(--tx);border-radius:12px;padding:10px 4px 9px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;min-height:64px;justify-content:center}
+.qz-tone b{font-size:32px;line-height:34px;font-weight:700;height:22px;overflow:visible}
+.qz-tone.sel{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
+.qz-tone.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.qz-tone.ng{background:var(--ac);border-color:var(--ac);color:#fff;opacity:.85}
+.qz-tone:disabled{cursor:default}
+.tz-tip{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:205;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92vw,420px);background:var(--bg2);color:var(--tx);border:1px solid var(--ac);border-radius:14px;padding:11px 10px 11px 14px;font-size:13.5px;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.16);opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.tz-tip.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.tz-tip .tz-tip-ic{color:var(--ac);display:flex;flex:none}
+.tz-tip button{flex:none;border:none;background:none;color:var(--tx3);cursor:pointer;font-size:15px;width:32px;height:32px;border-radius:50%;font-family:inherit}
+.srs-pace{font-size:13px;line-height:1.7;color:var(--tx2);background:var(--ac-soft);border-radius:10px;padding:10px 14px;margin:0 0 12px;text-align:center}
 .wb-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:flex;align-items:flex-end;justify-content:center}
 .wb-panel{background:var(--bg);width:100%;max-width:560px;max-height:82vh;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
 @media(min-width:560px){.wb-modal{align-items:center}.wb-panel{border-radius:18px}}
@@ -693,6 +712,8 @@ body.more-open .ar-bar{display:none}
 .ws-p{font-size:16px;color:var(--ac);margin:12px 0 4px}
 .ws-m{font-size:16px;color:var(--tx);line-height:1.8}
 .ws-def{margin-top:7px;font-size:14px;color:var(--tx2);line-height:1.75}
+.ws-alt::before{content:none}
+.ws-alt{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,#ddd);opacity:.8}.ws-alt-r{font-weight:700}
 .ws-def::before{content:"漢 ";font-size:10.5px;color:var(--tx3);vertical-align:1px;letter-spacing:.5px}
 .ws-ex{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line);font-family:var(--serif);font-size:16px;line-height:1.95;color:var(--tx);cursor:pointer}
 .ws-ex .py{display:block;font-family:inherit;font-size:12.5px;color:var(--ac);margin-top:3px;letter-spacing:.01em}
@@ -1733,6 +1754,7 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
   <!-- 単語カード -->
   <section class="panel on" id="panel-path"><div id="paBody"></div></section>
   <section class="panel" id="panel-fc">
+    <div class="scope-row" id="fcScopeRow"></div>
     <p class="fc-hint" id="fcHint" data-i18n="cardHintFront">カードをタップ＝発音＋答え</p>
     <div class="fc" id="fc" onclick="flipCard()">
       <div class="fc-inner">
@@ -1859,6 +1881,7 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
 <!-- 付費牆モーダル -->
 <div class="quiz-bg" id="pwBg"><div class="quiz-box" id="pwBox" style="max-width:420px"></div></div>
 <!-- 記事：タップした単語の即時辞書シート -->
+<div class="tz-tip" id="tzTip" role="status"><span class="tz-tip-ic"><i data-ic=hand></i></span><span id="tzTipTx"></span><button type="button" onclick="twTapTipDone()" aria-label="close">✕</button></div>
 <div class="wsheet-bg" id="wsBg" onclick="twCloseWord()"></div>
 <div class="wsheet" id="wsBox"></div>
 <!-- ログインモーダル -->
@@ -1991,6 +2014,19 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
     </div>
     <p class="set-note" data-i18n="setToneNote">2声=緑、3声=オレンジ、4声=赤、軽声=グレー。色が見分けづらい場合も、符号は大きく太く出ます。</p>
   </div>
+  <div class="set-sec" id="setRemindSec" hidden>
+    <label data-i18n="setRemind">毎日のリマインダー</label>
+    <div class="set-seg" id="setRemind">
+      <button data-set-rm="off" onclick="twSetReminder('off')" data-i18n="setRemindOff">オフ</button>
+      <button data-set-rm="08:00" onclick="twSetReminder('08:00')">08:00</button>
+      <button data-set-rm="12:30" onclick="twSetReminder('12:30')">12:30</button>
+      <button data-set-rm="20:00" onclick="twSetReminder('20:00')">20:00</button>
+      <button data-set-rm="21:30" onclick="twSetReminder('21:30')">21:30</button>
+    </div>
+    <p class="set-note" data-i18n="setRemindNote">1日1回お知らせします。連続記録が切れそうな日の夜にもお知らせします。</p>
+  </div>
+  <div class="set-sec" id="setExamSec"></div>
+  <div class="set-sec" id="setWidgetSec" hidden></div>
   <div class="set-sec">
     <label data-i18n="setTheme">テーマ</label>
     <div class="set-seg" id="setTheme">
@@ -2063,13 +2099,13 @@ document.addEventListener("click", function (e) {
 });
 </script>
 
-<script src="i18n.js?v=139"></script>
+<script src="i18n.js?v=141"></script>
 <script src="native-ui.js?v=2"></script>
 <script src="tts.js?v=67"></script>
-<script src="tbcl.js?v=1"></script>
+<script src="tbcl.js?v=2"></script>
 <script src="vocab-l1.js?v=53"></script>
 <script src="vocab-l2.js?v=54"></script>
-<script src="vocab-l3.js?v=53"></script>
+<script src="vocab-l3.js?v=54"></script>
 <script src="vocab-l4.js?v=54"></script>
 <script src="vocab-l5.js?v=54"></script>
 <script src="vocab-l1-b.js?v=54"></script>
@@ -2084,12 +2120,12 @@ document.addEventListener("click", function (e) {
 <script src="vocab-l5-c.js?v=61"></script>
 <script src="vocab-l6.js?v=4"></script>
 <script src="vocab-l6-b.js?v=1"></script>
-<script src="vocab-l1-d.js?v=4"></script>
+<script src="vocab-l1-d.js?v=5"></script>
 <script src="vocab-l2-d.js?v=5"></script>
-<script src="vocab-l3-d.js?v=5"></script>
-<script src="vocab-l4-d.js?v=3"></script>
-<script src="vocab-l5-d.js?v=3"></script>
-<script src="vocab-l6-d.js?v=3"></script>
+<script src="vocab-l3-d.js?v=6"></script>
+<script src="vocab-l4-d.js?v=4"></script>
+<script src="vocab-l5-d.js?v=4"></script>
+<script src="vocab-l6-d.js?v=4"></script>
 <script src="grammar-l1.js?v=56"></script>
 <script src="grammar-l2.js?v=54"></script>
 <script src="grammar-l3.js?v=55"></script>
@@ -2126,15 +2162,17 @@ document.addEventListener("click", function (e) {
 <script src="articles-20.js?v=2"></script>
 <script src="writing-data.js?v=52"></script>
 <script src="icons.js?v=2"></script>
-<script src="paywall.js?v=121"></script>
+<script src="paywall.js?v=122"></script>
 <script>/* 月費調整預告(11/26 前),到期自動不顯示 */ window.PRICE_NOTICE = { lang: function () { return twGetLang(); }, premium: function () { return Paywall.isPremium(); }, open: function () { Paywall.show("menu"); } };</script>
 <script src="price-notice.js?v=1"></script>
 <script src="essentials.js?v=2"></script>
 <script src="essentials-ui.js?v=6"></script>
 <script src="fortune.js?v=5"></script>
-<script src="myvocab.js?v=8"></script>
+<script src="ai-consent.js?v=1"></script>
+<script src="myvocab.js?v=9"></script>
 <script src="whatsnew.js?v=3"></script>
-<script src="lessons.js?v=38"></script>
+<script src="examwidget.js?v=3"></script>
+<script src="lessons.js?v=40"></script>
 <script src="placement.js?v=1"></script>
 <script src="tour.js?v=2"></script>
 <script src="onboard-plan.js?v=2"></script>
@@ -2143,11 +2181,12 @@ document.addEventListener("click", function (e) {
 <script src="sister-apps.js?v=2"></script>
 <script>twRenderSister();</script>
 <script src="cancelsurvey.js?v=1"></script>
+<script src="trial-card.js?v=1"></script>
 <script src="websync.js?v=70"></script>
 <script src="ref.js?v=1"></script>
-<script src="srs.js?v=61"></script>
+<script src="srs.js?v=62"></script>
 <script src="mock-exam.js?v=61"></script>
-<script src="polyphone.js?v=5"></script>
+<script src="polyphone.js?v=6"></script>
 <script>
 /* ===== テーマ ===== */
 /* ===== 表示設定：テーマ・文字サイズ・アクセント・言語（統一設定シート）===== */
@@ -2212,6 +2251,38 @@ function twSetLangDirect(lang){
   twRenderSettings();
 }
 
+/* 毎日のリマインダー(App 内だけ):時刻を選ぶ → 原生が通知権限を確認して本機通知を予約(web.tsx SET_REMINDER)。
+   正本は原生の設定値(STAYTW_NATIVE.onboardingPrefs.reminder_time)。ブラウザでは区画ごと出さない。 */
+function twReminderCur(){
+  var n = window.STAYTW_NATIVE || {}, v = (n.onboardingPrefs || {}).reminder_time || "off";
+  var LEG = { morning: "08:00", noon: "12:30", evening: "19:00", night: "21:30" }; v = LEG[v] || v;
+  var m = String(v).match(/^(\d{1,2}):(\d{2})$/); return m ? ("0" + m[1]).slice(-2) + ":" + m[2] : "off";
+}
+function twPaintReminder(){
+  var sec = document.getElementById("setRemindSec"); if (!sec) return;
+  var ok = !!(window.ReactNativeWebView && window.STAYTW_NATIVE && window.STAYTW_NATIVE.isNativeApp);
+  sec.hidden = !ok; if (!ok) return;
+  var v = twReminderCur();
+  document.querySelectorAll("#setSheet [data-set-rm]").forEach(function(b){ b.classList.toggle("on", b.dataset.setRm === v); });
+}
+function twSetReminder(v){
+  try {
+    var n = window.STAYTW_NATIVE; if (!n || !window.ReactNativeWebView) return;
+    n.onboardingPrefs = n.onboardingPrefs || {}; n.onboardingPrefs.reminder_time = v;
+    window.ReactNativeWebView.postMessage(JSON.stringify({ type: "SET_REMINDER", payload: { time: v } }));
+    twPaintReminder();
+    showToast(v === "off" ? twT("setRemindOffMsg") : twT("setRemindOnMsg").replace("{t}", v));
+  } catch (e) {}
+}
+/* 原生からの結果通知:通知権限が拒否された → オフに戻して案内。ReminderAsk で有効にした時刻もここで反映。 */
+window.stwReminderResult = function(ok, time){
+  try {
+    var n = window.STAYTW_NATIVE; if (!n) return;
+    n.onboardingPrefs = n.onboardingPrefs || {}; n.onboardingPrefs.reminder_time = ok ? (time || "off") : "off";
+    twPaintReminder();
+    if (!ok) showToast(twT("setRemindDenied"));
+  } catch (e) {}
+};
 function twOpenSettings(){ twRenderSettings(); document.body.classList.add("set-open"); }
 function twCloseSettings(){ document.body.classList.remove("set-open"); }
 function twRenderSettings(){
@@ -2223,6 +2294,8 @@ function twRenderSettings(){
   document.querySelectorAll("#setSheet [data-set-tone]").forEach(b=>b.classList.toggle("on", b.dataset.setTone===twGetTone()));
   document.querySelectorAll("#setSheet [data-set-zhfont]").forEach(b=>b.classList.toggle("on", b.dataset.setZhfont===twGetZhFont()));
   twMarkRate();
+  twPaintReminder();
+  try { if (window.ExamWidget) ExamWidget.paintSettings(); } catch (e) {}
   document.querySelectorAll("#setSheet [data-set-ph]").forEach(b=>b.classList.toggle("on", b.dataset.setPh===twPhMode()));
 }
 // 全站の読み上げ速度(TTS.setRate → localStorage stw_tts_rate)。設定シートと跟讀ページの両方に同じボタンがある
@@ -2406,7 +2479,7 @@ function setLevel(lv){
   currentLevel = lv;
   localStorage.setItem("stw-level", lv);
   document.querySelectorAll(".lv-btn").forEach(b => b.classList.toggle("on", b.dataset.lv === lv));
-  deck = [...twOpenVocab(lv)]; fcIdx = restoreFcIdx(); posFilter = "all";
+  twBuildDeck(); fcIdx = restoreFcIdx(); posFilter = "all";
   renderCard(); renderPosRow(); renderList(); renderGrammar(); renderPhrases(); renderSrsHome(); renderExamHome();
   qzReset(); SPK.reset();
   refreshActivePanel();   // 目前顯示中的 tab 立刻反映新 level
@@ -2440,6 +2513,10 @@ function switchPanel(p){
   const bn = ["path","fc","quiz","srs"].includes(p) ? p : "more";
   document.querySelectorAll(".bn-item").forEach(x=>x.classList.toggle("on", x.dataset.bn===bn));
   if (p === "srs") renderSrsHome();                       // 最新の学習数を反映
+  if (p === "fc") { try {
+    markSeen();
+    { const sr = document.getElementById("fcScopeRow"); if (sr) sr.innerHTML = twScopeRowHtml(true); }
+  } catch (e) {} }   // 開いた時に見えているカードを「見た」にする
   if (p === "exam" && !document.getElementById("exTimer")) renderExamHome();
   // タブを押したら「開いた直後の画面」に戻す。ただし進行中のもの(解答中のクイズ・時間制の模試)は壊さない。
   if (p === "quiz" && !quizStarted) qzReset();            // 前回の結果画面が残っているのを消す
@@ -2504,7 +2581,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("pagehide", twStopAllAudio);
 
 /* ===== 単語カード（枠内タップで発音＋めくり = 原サイトと同じ）===== */
-let deck = [...twOpenVocab(currentLevel)], fcIdx = 0;
+let deck = [...twOpenVocab(currentLevel)], fcIdx = 0;   // 「学んだ語だけ」の絞り込みは下の init で掛け直す(SRS がまだ読めない)
 
 /* ===== 収藏・レジューム（前回位置）・レベル読了 ===== */
 const FAV_KEY="stw_fav", POS_KEY="stw_fc_pos", SEEN_KEY="stw_fc_seen", DONE_KEY="stw_fc_done";
@@ -2529,6 +2606,9 @@ function saveFcPos(){ const p=_lsGet(POS_KEY,{}); if(deck[fcIdx]) p[currentLevel
 function restoreFcIdx(){ const w=_lsGet(POS_KEY,{})[currentLevel]; if(!w) return 0; const i=deck.findIndex(x=>x.w===w); return i>=0?i:0; }
 function markSeen(){
   if(!deck[fcIdx]) return;
+  // 単語カードの画面を実際に見ている時だけ「見た」にする。init や級の切替でも renderCard は走るので、
+  // そこで数えると、カードを開いたことの無い人にも「学んだ語 1」が付いて既定の絞り込みが 1 枚だけになる。
+  { const pf = document.getElementById("panel-fc"); if (!pf || !pf.classList.contains("on")) return; }
   const s=_lsGet(SEEN_KEY,{}), arr=s[currentLevel]||[], w=deck[fcIdx].w;
   if(!arr.includes(w)) arr.push(w);
   s[currentLevel]=arr; _lsSet(SEEN_KEY,s);
@@ -2537,6 +2617,66 @@ function markSeen(){
     done.push(currentLevel); _lsSet(DONE_KEY,done);
     setTimeout(()=>showToast(twT("lvDone")), 400);
   }
+}
+/* ===== 「学んだ語だけ」(2026-11 英語ユーザー:まだ最初の数語しか学んでいないのに、級の全語から出題されて難しい) =====
+   学んだ = 単語カードで見た語 ＋ SRS に記録がある語(闖關・カード評価・辞書から追加・正解した語)。
+   クイズで当てずっぽうに外しただけの語は入れない(それを「学んだ」に数えると絞り込みが効かなくなる)。 */
+// OL_PREF = 本人が切替ボタンで選んだ値("1"=学んだ語だけ / "0"=全部)。選んでいなければ null。
+// 選んでいない人の既定(2026-11 Mia 決定:既定は「学んだ語だけ」):
+//   ・クイズ … 学んだ語が 1 つでもあれば「学んだ語だけ」。無ければ全部(空の画面にしない)。
+//   ・単語カード … 全部のまま。カードは「見たら学んだ」になる場所なので、既定で絞ると
+//     1 枚見た瞬間に山がその 1 枚だけになり、次の語へ進めなくなる(実際に確認した)。
+//   本人が選んだ後は、カードもクイズもその選択に従う。
+let OL_PREF = (function(){ try { const v = localStorage.getItem("stw_only_learned"); return (v === "1" || v === "0") ? v : null; } catch(e){ return null; } })();
+function twScoped(forDeck){
+  if (OL_PREF === "0") return false;
+  if (OL_PREF === null && forDeck) return false;
+  // 沒選過的人:學過的字不到 5 個就先出全部(只學 1 個字 → 測驗只有 1 題,太怪)。自己選了「只考學過」就照他的。
+  return twLearnedList(currentLevel).length >= (OL_PREF === null ? 5 : 1);
+}
+function twLearnedSet(lv){
+  const set = new Set();
+  (_lsGet(SEEN_KEY,{})[lv] || []).forEach(w => set.add(w));
+  try {
+    const d = (window.SRS && SRS.getData) ? SRS.getData() : {}, pf = lv + ":";
+    for (const key in d) {
+      if (key.indexOf(pf) !== 0) continue;
+      const w = key.slice(pf.length), e = d[key] || {};
+      if (SRS.isGrammarKey && SRS.isGrammarKey(w)) continue;
+      if (!(e.reviews > 0) || e.correct > 0) set.add(w);
+    }
+  } catch (e) {}
+  return set;
+}
+function twLearnedList(lv){ const s = twLearnedSet(lv); return twOpenVocab(lv).filter(v => s.has(v.w)); }
+// 出題・カードの母集団。絞り込み中でも 1 語も無ければ全語に戻す(空の画面にしない)
+function twStudyPool(lv, forDeck){
+  const all = twOpenVocab(lv);
+  if (OL_PREF === "0" || (OL_PREF === null && forDeck)) return all;
+  const l = twLearnedList(lv);
+  return l.length ? l : all;
+}
+// 単語カードの山を今の絞り込みで作る。FC_SCOPED = いま山が「学んだ語だけ」かどうか(上の切替ボタンの表示はこれに合わせる)。
+// 見ている途中で山を入れ替えると枚数が急に変わるので、作り直すのは init・級の切替・手動切替・カード画面を開いた時だけ。
+let FC_SCOPED = false;
+function twBuildDeck(keepWord){
+  FC_SCOPED = twScoped(true);
+  deck = [...twStudyPool(currentLevel, true)];
+  if (keepWord != null) { const i = deck.findIndex(x => x.w === keepWord); fcIdx = i >= 0 ? i : 0; }
+}
+function twSetOnlyLearned(on){
+  if (on && !twLearnedList(currentLevel).length) { showToast(twT("scopeNone")); return; }
+  OL_PREF = on ? "1" : "0";
+  try { localStorage.setItem("stw_only_learned", OL_PREF); } catch(e){}
+  twBuildDeck((deck[fcIdx] && deck[fcIdx].w) || "");
+  renderCard();
+  if (!quizStarted) qzReset();
+}
+function twScopeRowHtml(forDeck){
+  const nAll = twOpenVocab(currentLevel).length, nL = twLearnedList(currentLevel).length;
+  const on = forDeck ? FC_SCOPED : twScoped(false);   // カードは今の山の実態、クイズは始める時点の絞り込み
+  return `<button class="pos-btn ${on ? "" : "on"}" onclick="event.stopPropagation();twSetOnlyLearned(false)">${esc(twT("scopeAll"))} (${nAll})</button>`
+       + `<button class="pos-btn ${on ? "on" : ""}" onclick="event.stopPropagation();twSetOnlyLearned(true)">${esc(twT("scopeLearned"))} (${nL})</button>`;
 }
 function toggleFavCard(){ const w=deck[fcIdx].w; const now=toggleFav(currentLevel,w); if(now===null) return; updateFavBtn(); showToast(now?twT("favAdded"):twT("favRemoved")); if(document.getElementById("panel-list")?.classList.contains("on")) renderList(); }
 function updateFavBtn(){ const b=document.getElementById("fcFav"); if(!b||!deck[fcIdx]) return; const on=isFav(currentLevel,deck[fcIdx].w); b.textContent=on?"★":"♡"; b.classList.toggle("primary",on); b.setAttribute("aria-pressed",on); }
@@ -2550,7 +2690,7 @@ function loadExZy(cb){
   EX_ZY_LOADING = true;
   // 注音＋(台灣読音に修正した)拼音オーバーレイを並行ロード。EX_PY にあれば ex.py より優先。
   Promise.all([
-    fetch("data/ex-zhuyin.json?v=14").then(r => r.ok ? r.json() : null),
+    fetch("data/ex-zhuyin.json?v=16").then(r => r.ok ? r.json() : null),
     fetch("data/ex-pinyin.json?v=2").then(r => r.ok ? r.json() : null).catch(() => null),
     fetch("data/ex-locale.json?v=3").then(r => r.ok ? r.json() : null).catch(() => null)
   ]).then(([zy, py, loc]) => { EX_ZY = zy || {}; EX_PY = py || {}; EX_LOC = loc || null;
@@ -2619,7 +2759,7 @@ function loadRubyMap(cb){
   if (RUBYMAP) { if (cb) cb(); return; }
   if (RUBYMAP_LOADING) return;
   RUBYMAP_LOADING = true;
-  fetch("data/reading-ruby.json?v=9").then(r => r.ok ? r.json() : null).then(m => { RUBYMAP = m || {}; RUBYMAP_LOADING = false; if (cb) cb(); }).catch(() => { RUBYMAP_LOADING = false; });
+  fetch("data/reading-ruby.json?v=11").then(r => r.ok ? r.json() : null).then(m => { RUBYMAP = m || {}; RUBYMAP_LOADING = false; if (cb) cb(); }).catch(() => { RUBYMAP_LOADING = false; });
 }
 // その文字（通し番号 ci）のルビ HTML を返す。both は注音（上）＋拼音（下）の 2 行。
 // 注音の整形。入力は生テキスト、出力は HTML。
@@ -2645,7 +2785,7 @@ if (typeof window !== "undefined") window.twZy = twZy;
 
 function twRubyHtml(ruby, ci){
   if (!ruby || TW_RUBY_MODE === "off") return "";
-  const p = (ruby.p && ruby.p[ci]) || "", z = (ruby.z && ruby.z[ci]) || "";
+  const p = (ruby.p && ruby.p[ci]) || "", z = twZyCanon((ruby.z && ruby.z[ci]) || "");   // 輕聲符号は前に(資料に ㄉㄜ˙ と ˙ㄉㄜ が混在)
   if (TW_RUBY_MODE === "py") return p;
   if (TW_RUBY_MODE === "zy") return z ? `<span class="rcr-z">${twZy(z)}</span>` : "";
   if (!p && !z) return "";   // both
@@ -2703,6 +2843,7 @@ function renderCard(){
   { const _fe = document.getElementById("fcEx"); if (_fe) _fe.onclick = e => { e.stopPropagation(); if (w.ex && w.ex.z) speakZh(w.ex.z); }; }
   { const pg = document.getElementById("fcProg"); pg.classList.remove("open"); pg.innerHTML = `${fcIdx+1} / ${deck.length}<span class="fc-prog-go">${twT("fcJump")}</span>`; pg.title = twT("fcJumpTip"); }
   updateFavBtn(); markSeen(); saveFcPos(); refreshSpeedLabels(); refreshRubyLabels();
+  { const sr = document.getElementById("fcScopeRow"); if (sr) sr.innerHTML = twScopeRowHtml(true); }
 }
 /* ===== 再生速度（全音声共通・localStorage 永続） ===== */
 const TTS_SPEEDS = [1, 0.75, 0.5, 1.25, 1.5];
@@ -2713,6 +2854,7 @@ function flipCard(){
   el.classList.toggle("flip");
   speakZh(deck[fcIdx].w); // カードをタップ → 発音（表→裏でも裏→表でも鳴る）
   document.getElementById("fcHint").textContent = twT(el.classList.contains("flip") ? "cardHintBack" : "cardHintFront");
+  if (el.classList.contains("flip") && deck[fcIdx] && deck[fcIdx].ex && deck[fcIdx].ex.z) twTapTip();   // 裏面の例文は語を押せる
 }
 function fcMove(d){
   fcIdx = (fcIdx + d + deck.length) % deck.length;
@@ -2917,7 +3059,7 @@ let quizStarted = false, qzOrder = [], qzIdx = 0, qzScore = 0, qzMode = localSto
 function setQzMode(m){ qzMode = m; localStorage.setItem("stw-qzmode", m); qzReset(); }
 function renderQzModeRow(){
   document.getElementById("qzModeRow").innerHTML = [
-    ["choice", twT("qzModeChoice")], ["type", twT("qzModeType")]
+    ["choice", twT("qzModeChoice")], ["type", twT("qzModeType")], ["tone", twT("qzModeTone")]
   ].map(([m,label])=>`<button class="pos-btn ${qzMode===m?"on":""}" onclick="setQzMode('${m}')">${label}</button>`).join("");
 }
 function qzReset(){
@@ -2925,7 +3067,9 @@ function qzReset(){
   { const x = document.getElementById("qzQuit"); if (x) x.hidden = true; }
   renderQzModeRow();
   document.getElementById("qzBox").innerHTML =
-    `<img class="il" src="images/il/10_quiz.webp" alt="" width="120" height="120" style="width:120px;height:120px;display:block;margin:22px auto 0"><p style="color:var(--tx2);margin:10px 0 8px">${qzMode==="type" ? twT("qzTypeHint") : twT("quizQ")}</p>
+    `<img class="il" src="images/il/10_quiz.webp" alt="" width="120" height="120" style="width:120px;height:120px;display:block;margin:22px auto 0"><p style="color:var(--tx2);margin:10px 0 14px">${qzMode==="type" ? twT("qzTypeHint") : qzMode==="tone" ? twT("qzToneHint") : twT("quizQ")}</p>
+     <div class="scope-row">${twScopeRowHtml()}</div>
+     <p class="scope-note">${esc(twT(twScoped(false) ? "scopeNoteLearned" : "scopeNoteAll"))}</p>
      ${Paywall.quotaBadge("quiz")}
      <div style="margin-top:12px"><button class="btn primary" onclick="qzStart()">${twT("quizStart")}</button></div>
      ${WrongBook.forLevel(currentLevel).length?`<div><button class="wb-link" onclick="openWrongBook()">${twT("wbReview")} (${WrongBook.forLevel(currentLevel).length})</button></div>`:""}`;
@@ -2933,12 +3077,14 @@ function qzReset(){
 function qzStart(){
   quizStarted = true; qzScore = 0; qzIdx = 0;
   { const x = document.getElementById("qzQuit"); if (x) x.hidden = false; }
-  qzOrder = qzPickWords(10);
+  qzOrder = qzMode === "tone" ? qzPickTone(10) : qzPickWords(10);
+  if (!qzOrder.length) { qzReset(); showToast(twT("scopeNone")); return; }
   qzNext();
 }
 // 優先復習：復習期限が来た単語・過去に間違えた単語を先に選び、残りはランダムで埋める
-function qzPickWords(n){
-  const vocab = twOpenVocab(currentLevel);
+function qzPickWords(n, filter){
+  let vocab = twStudyPool(currentLevel);   // 「学んだ語だけ」ならその中から
+  if (filter) vocab = vocab.filter(filter);
   const byWord = {}; vocab.forEach(v => byWord[v.w] = v);
   const srs = (window.SRS && SRS.getData) ? SRS.getData() : {};
   const now = Date.now(), pfx = currentLevel + ":";
@@ -2955,9 +3101,88 @@ function qzPickWords(n){
   const order = [...shuf(due), ...shuf(wrong), ...shuf(rest)].slice(0, n);
   return shuf(order);   // 選抜は優先枠、出題順はランダム
 }
+/* ===== 声調クイズ(2026-11 英語ユーザー要望:漢字を見て何声か答える) =====
+   読みは語彙表の注音(TBCL 正本)をそのまま使う。破音字もその語の読みで判定する。
+   ・1 問で聞くのは 1 字だけ。2 字以上の語は「どの字か」を色と下線で示す。
+   ・「一」「不」は語の中だと変調して書かれている(一定=ㄧˊ)。字単体の声調と食い違って
+     「合っているのに×」になるので、語の中の一・不は聞かない(単独の語なら聞く)。
+   ・注音の音節数と漢字数が合わない語(兒化など)は出さない。 */
+const QZ_TONES = [
+  { k: 1, mark: "\u02C9", key: "tone1" }, { k: 2, mark: "\u02CA", key: "tone2" }, { k: 3, mark: "\u02C7", key: "tone3" },
+  { k: 4, mark: "\u02CB", key: "tone4" }, { k: 5, mark: "\u02D9", key: "tone5" }
+];
+function qzToneOfSyl(syl){ for (const ch of String(syl)) { if (TW_TONE_OF[ch]) return TW_TONE_OF[ch]; } return 1; }
+// その語で「聞ける字」の一覧 [{ci, ch, tone}]。聞けない語は []
+function qzToneTargets(v){
+  if (!v || !v.w || !v.zy) return [];
+  const zy = String(v.zy).trim();
+  if (!/^[\u3105-\u3129\u02C9\u02CA\u02C7\u02CB\u02D9\s]+$/.test(zy)) return [];   // 「／」や括弧つき(読みが 2 つ)は出さない
+  const syls = zy.split(/\s+/).filter(Boolean), chars = [...v.w];
+  if (syls.length !== chars.length || !chars.every(c => TW_HAN_RE.test(c))) return [];
+  const out = [];
+  chars.forEach((ch, i) => { if (chars.length > 1 && (ch === "一" || ch === "不")) return; out.push({ ci: i, ch, tone: qzToneOfSyl(syls[i]), syl: syls[i] }); });
+  return out;
+}
+function qzPickTone(n){
+  return qzPickWords(n, v => qzToneTargets(v).length > 0).map(v => {
+    const ts = qzToneTargets(v), t = ts[(Math.random() * ts.length) | 0];
+    return Object.assign({}, v, { _tone: t });
+  });
+}
+let qzTonePick = 0;
+function qzToneRender(w){
+  const mk = twMKey(), t = w._tone;
+  qzTonePick = 0;
+  const word = [...w.w].map((c, i) => i === t.ci ? `<em>${esc(c)}</em>` : `<span>${esc(c)}</span>`).join("");
+  document.getElementById("qzBox").innerHTML = `
+    <div style="font-size:13px;color:var(--tx3)">${qzIdx+1} / ${qzOrder.length}　${twT("quizScore")}: ${qzScore}</div>
+    <p style="color:var(--tx2);margin:14px 0 0;font-size:14.5px">${esc(twT("qzToneAsk").replace("{c}", t.ch))}</p>
+    <div class="qz-tone-word">${word}</div>
+    <div class="qz-tone-m">${esc(w.m[mk] || w.m.e || w.m.j || "")}</div>
+    <div class="qz-tones">${QZ_TONES.map(o =>
+      `<button class="qz-tone" data-k="${o.k}" onclick="qzToneSel(${o.k})"><b>${o.mark}</b><span>${esc(twT(o.key))}</span></button>`).join("")}
+    </div>
+    <div id="qzToneCta"><button class="btn primary" id="qzToneSubmit" onclick="qzToneSubmit()" disabled style="opacity:.5">${esc(twT("qzSubmit"))}</button></div>`;
+}
+// 選ぶだけ。判定は「送出」を押してから
+function qzToneSel(k){
+  if (!quizStarted || !document.getElementById("qzToneSubmit")) return;
+  qzTonePick = k;
+  document.querySelectorAll("#qzBox .qz-tone").forEach(b => b.classList.toggle("sel", +b.dataset.k === k));
+  const sb = document.getElementById("qzToneSubmit"); if (sb) { sb.disabled = false; sb.style.opacity = ""; }
+}
+function qzToneSubmit(){
+  const w = qzOrder[qzIdx]; if (!w || !w._tone || !qzTonePick || !quizStarted) return;
+  const t = w._tone, mk = twMKey(), ok = qzTonePick === t.tone;
+  SRS.record(currentLevel, w.w, ok);
+  recordStudy(); updateSrsBadges();
+  const lab = k => { const o = QZ_TONES.find(x => x.k === k); return o ? twT(o.key) : ""; };
+  document.querySelectorAll("#qzBox .qz-tone").forEach(b => {
+    b.disabled = true; b.classList.remove("sel");
+    if (+b.dataset.k === t.tone) b.classList.add("ok");
+    else if (+b.dataset.k === qzTonePick) b.classList.add("ng");
+  });
+  if (ok) qzScore++;
+  else WrongBook.add({ type:"tone", word:w.w, q:twT("qzToneAsk").replace("{c}", t.ch) + " " + w.w, correct:lab(t.tone), detail:w.zy + "｜" + w.py + "　✗" + lab(qzTonePick) });
+  const cta = document.getElementById("qzToneCta"); if (cta) cta.remove();
+  const sayBtn = `<button class="tts-btn" style="width:30px;height:30px;font-size:13px;vertical-align:middle;margin-left:4px" onclick="speakZh('${w.w}')"><svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.3 8.7a4.5 4.5 0 0 1 0 6.6"/></svg></button>`;
+  const ex = (w.ex && w.ex.z) ? `<div style="font-size:13px;color:var(--tx2);margin-top:8px"><span class="tz">${w.ex.z}</span><br>${w.ex[mk] || w.ex.e || w.ex.j || ""}</div>` : "";
+  document.getElementById("qzBox").insertAdjacentHTML("beforeend",
+    `<div class="qz-fb ${ok?'ok':'ng'}">
+      <div style="font-weight:700;font-size:15px">${(ok ? icon("check",{size:17}) : icon("x",{size:17}))} ${ok ? twT("qzRight") : twT("qzWrong")}</div>
+      <div style="margin-top:8px">${esc(twT("qzToneIs").replace("{c}", t.ch).replace("{t}", lab(t.tone)))}　<span style="font-size:17px">${twZy(t.syl)}</span></div>
+      ${ok ? "" : `<div style="font-size:13px;color:var(--tx2);margin-top:6px">${esc(twT("qzToneYou").replace("{t}", lab(qzTonePick)))}</div>`}
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-family:var(--serif);font-size:22px">${esc(w.w)}</b>（${twPhPair(w.zy, w.py, "｜")}）${sayBtn}</div>
+      <div style="font-size:14px;color:var(--tx2);margin-top:2px">${w.m[mk] || w.m.e || w.m.j}</div>${ex}
+      <div style="margin-top:16px"><button class="btn primary" onclick="qzAdvance()">${twT("quizNext")} ›</button></div>
+    </div>`);
+  speakZh(w.w);   // 答えた後に音で確かめる(出題時に鳴らすと答えが聞こえてしまう)
+  const fb = document.querySelector("#qzBox .qz-fb"); if (fb) fb.scrollIntoView({ block:"nearest", behavior:"smooth" });
+}
 function qzNext(){
   if (qzIdx >= qzOrder.length) return qzDone();
   const w = qzOrder[qzIdx], mk = twMKey();
+  if (qzMode === "tone") { qzToneRender(w); return; }
   if (qzMode === "type") {
     document.getElementById("qzBox").innerHTML = `
       <div style="font-size:13px;color:var(--tx3)">${qzIdx+1} / ${qzOrder.length}　${twT("quizScore")}: ${qzScore}</div>
@@ -3001,7 +3226,7 @@ function qzTypeAnswer(){
   else WrongBook.add({type:"type", word:w.w, q:(w.m[twMKey()] || w.m.e || w.m.j), correct:w.w, detail:w.zy+"｜"+w.py+(raw?"　✗"+raw:"")});
   inp.disabled = true;
   const mk = twMKey();
-  const ex = (w.ex && w.ex.z) ? `<div style="font-size:13px;color:var(--tx2);margin-top:6px">${w.ex.z}<br>${w.ex[mk] || w.ex.e || w.ex.j||""}</div>` : "";
+  const ex = (w.ex && w.ex.z) ? `<div style="font-size:13px;color:var(--tx2);margin-top:6px"><span class="tz">${w.ex.z}</span><br>${w.ex[mk] || w.ex.e || w.ex.j||""}</div>` : "";
   document.getElementById("qzTypeResult").innerHTML =
     `<div class="qz-fb ${ok?'ok':'ng'}">
       <div style="font-size:15px;font-weight:700">${(ok ? icon("check",{size:17}) : icon("x",{size:17}))} ${ok ? twT("qzRight") : twT("qzWrong")}</div>
@@ -3038,7 +3263,7 @@ function qzPickLine(pickWord){
 }
 function qzShowFeedback(w, ok, pickWord){
   const mk = twMKey();
-  const ex = (w.ex && w.ex.z) ? `<div style="font-size:13px;color:var(--tx2);margin-top:6px">${w.ex.z}<br>${w.ex[mk] || w.ex.e || w.ex.j||""}</div>` : "";
+  const ex = (w.ex && w.ex.z) ? `<div style="font-size:13px;color:var(--tx2);margin-top:6px"><span class="tz">${w.ex.z}</span><br>${w.ex[mk] || w.ex.e || w.ex.j||""}</div>` : "";
   document.getElementById("qzBox").insertAdjacentHTML("beforeend",
     `<div class="qz-fb ${ok?'ok':'ng'}">
       <div style="font-weight:700;font-size:15px">${(ok ? icon("check",{size:17}) : icon("x",{size:17}))} ${ok ? twT("qzRight") : twT("qzWrong")}</div>
@@ -3437,6 +3662,7 @@ const WR = (() => {
     else doScore();
   }
   async function doScore(){
+    if (window.AIConsent && !AIConsent.has()) { AIConsent.ensure().then(function (ok) { if (ok) doScore(); }); return; }   // 第一次送 AI 前先說明送什麼給誰、取得同意
     const ta = document.getElementById("wrTa"); if (!ta) return;
     const draft = ta.value.trim();
     const res = document.getElementById("wrResult"); const btn = document.getElementById("wrScoreBtn");
@@ -3705,10 +3931,20 @@ async function twDoDeleteAccount(){
   try { if (window.showToast) showToast(twT(ok ? "delAccDone" : "delAccFail")); } catch(e){}
 }
 
+// 復習 1 回に出る枚数(Premium = SESSION_MAX、無料 = SRS_FREE_CARDS)。バッジ・ホームの計画カード・
+// 復習ホームのボタンは、溜まっている総数ではなく「今回やる枚数」を出す(2026-11 Mia 決定)。
+function twSrsBatchMax(){
+  let mx = (window.SRS && SRS.SESSION_MAX) || 20;
+  try { if (!Paywall.isPremium()) mx = Math.min(mx, Paywall.SRS_FREE_CARDS || 10); } catch (e) {}
+  return mx;
+}
+function twSrsBatch(n){ return Math.min(n || 0, twSrsBatchMax()); }
 function renderSrsHome(){
   const st = SRS.getStats(currentLevel);
   const due = SRS.getDueCount();
   const total = twOpenVocab(currentLevel).length;
+  // 1 回に出る枚数(Premium = SESSION_MAX、無料 = SRS_FREE_CARDS)。ボタンの数字もこれに合わせる
+  const mx = twSrsBatchMax();
   document.getElementById("srsHome").innerHTML = `
     <p style="font-size:14.5px;color:var(--tx2);line-height:1.9">${twT("srsIntro")}</p>
     <div class="srs-stats-grid">
@@ -3717,15 +3953,18 @@ function renderSrsHome(){
       <div class="srs-stat"><b>${st.learning}</b><span>${twT("srsLearning")}</span></div>
       <div class="srs-stat"><b>${st.mastered}</b><span>${twT("srsMastered")}</span></div>
     </div>
+    ${(() => {   // 溜まっていても 1 回は SESSION_MAX 枚まで。始める前に「全部やらなくていい」と分かるように
+      return due > mx ? `<div class="srs-pace" style="text-align:left">${esc(twT("srsPaceHome").replace("{all}", String(due)).replace("{n}", String(mx)))}</div>` : "";
+    })()}
     ${Paywall.quotaBadge("srs")}
-    <div style="margin-top:10px"><button class="btn primary" onclick="Paywall.gate('srs',()=>SRS.start(currentLevel))">▶ ${twT("srsStart")}${due ? `（${due}）` : ""}</button></div>`;
+    <div style="margin-top:12px"><button class="btn primary" onclick="Paywall.gate('srs',()=>SRS.start(currentLevel))">▶ ${twT("srsStart")}${due ? `（${Math.min(due, mx)}）` : ""}</button></div>`;
 }
 function updateSrsBadges(){
   const c = SRS.getDueCount();
   for (const id of ["srsBadge","srsBadgeB"]) {
     const b = document.getElementById(id);
     b.style.display = c ? "" : "none";
-    b.textContent = c;
+    b.textContent = twSrsBatch(c);
   }
   if (document.getElementById("panel-srs").classList.contains("on")) renderSrsHome();
 }
@@ -4095,7 +4334,7 @@ const PA = (() => {
         done: stories.length>0 && readCount >= stories.length, started: readCount>0,
         frac: stories.length ? `${readCount} / ${stories.length}` : "—" },
       { key:"srs",     icon:"4", cur:st.total-st.due, tot:st.total, pct: st.total? pct(st.total-st.due, st.total):0,
-        done: st.total>0 && st.due===0, started: st.total>0, frac: st.due ? twT("paDue").replace("{n}", st.due) : (st.total?twT("paClear"):"—") },
+        done: st.total>0 && st.due===0, started: st.total>0, frac: st.due ? twT("paDue").replace("{n}", twSrsBatch(st.due)) : (st.total?twT("paClear"):"—") },
       { key:"exam",    icon:"5", cur:best, tot:100, pct:best,
         done: best>=60, started: exam.length>0, frac: best?`${best}%`:"—" },
     ];
@@ -4127,7 +4366,7 @@ const PA = (() => {
     const all = (typeof twOpenVocab === "function" ? twOpenVocab(lv).length : 0) || 0;
     const fresh = Math.max(0, all - st.total);
     const nw = Math.min(10, fresh);
-    const due = st.due;
+    const due = (typeof twSrsBatch === "function") ? twSrsBatch(st.due) : st.due;   // 総数ではなく今回やる枚数
     const min = Math.max(1, Math.round(nw * 0.5 + due * 0.25));
     return { nw, due, min, fresh };
   }
@@ -4298,8 +4537,10 @@ const PA = (() => {
     document.getElementById("paBody").innerHTML = `<div class="hb">
       ${hero}
       ${(typeof Paywall !== "undefined" && Paywall.offerCard) ? Paywall.offerCard() : ""}
+      ${(typeof TrialCard !== "undefined") ? TrialCard.card() : ""}
       ${resume}
       ${(typeof WhatsNew !== "undefined") ? WhatsNew.card() : ""}
+      ${(typeof ExamWidget !== "undefined") ? ExamWidget.card() : ""}
       <div>
         <div class="pa-found-h">${twT("paLevelH").replace("{lv}", lvName)}</div>
         <div class="pa-level-sub">${twT("lsLevelSub")}</div>
@@ -4410,7 +4651,7 @@ function twBindWords(container, vocab){
     const t = (el.querySelector(".rct") || el).textContent;
     if (!t || !TW_HAN_RE.test(t)) return;
     const hit = stwLookup(t);                 // 1 字でも辞書にあれば意味カードを出す（我・你・吃…）
-    if (hit) { twShowWordCard(hit, twCtxReading(el)); }   // 文脈の読み（data-z/-p）で本調を上書き
+    if (hit) { const cx = twCtxReading(el); twShowWordCard(hit, cx ? Object.assign(cx, { ctx: 1 }) : cx); }   // 文脈の読み（data-z/-p）で本調を上書き。ctx=1:破音字なら意味・音声も文脈側に
     else { if (window.TTS && TTS.stop) TTS.stop(); speakZh(t); }
     el.classList.add("on"); setTimeout(()=>el.classList.remove("on"), 500);
   });
@@ -4463,8 +4704,20 @@ function twShowWordCard(v, opts){
   const lv = v._lv || (STW_DICT[v.w] && STW_DICT[v.w]._lv) || (isExt ? "ext" : currentLevel);
   const inSrs = !!(window.SRS && SRS.getData && SRS.getData()[lv + ":" + v.w]);
   // 文脈正音（opts.zy/py）があれば辞書の単独本調より優先（不+四声=二声・破音字…を文章と一致させる）。
-  const py = (opts && opts.py) || v.py || "", zy = (opts && opts.zy) || v.zy || "";
+  const py = (opts && opts.noPy) ? "" : ((opts && opts.py) || v.py || ""), zy = (opts && opts.zy ? String(opts.zy).split(" ").map(twZyCanon).join(" ") : "") || v.zy || "";
   let meanHtml = "", exHtml = "";
+  // 1 字タップで、文章の中の読みが辞書の読みと違う字(著 ˙ㄓㄜ／ㄓㄨˋ など):意味と音声も文章側の読みに合わせる。
+  //  ・一／不 は変調なので対象外。輕聲になっただけ(子 ˙ㄗ、個 ㄍㄜˋ…)は意味は同じ＝音声だけ合わせる。
+  const poly = (opts && opts.ctx && opts.zy && v.w && v.w.length === 1 && v.zy && "一不".indexOf(v.w) < 0 && twZyCanon(opts.zy) !== twZyCanon(v.zy)) ? twPolySense(v.w, opts.zy, v.zy) : null;
+  const sayKey = (poly && !poly.same) ? v.w + "@" + twZyCanon(opts.zy) : "";   // 輕聲になっただけの字は普段の音声のまま
+  if (poly && !poly.same) {
+    const pm = poly.m ? (poly.m[mk] || poly.m.e || poly.m.j || "") : "";
+    if (pm) meanHtml += `<div class="ws-m">${pm}</div>`;
+    if (poly.ex && poly.ex.length) meanHtml += `<div class="ws-def">${poly.ex.join("・")}</div>`;
+    // 辞書に載っている方の読みと意味は「別の読み」として小さく添える
+    const om = isExt ? (({ j:v.j, e:v.e, k:v.k }[mk]) || v.e || v.j || "") : (v.m ? (v.m[mk] || v.m.e || v.m.j || "") : "");
+    meanHtml += `<div class="ws-def ws-alt"><span class="ws-alt-r">${twPhPair(v.zy, v.py || "", "　")}</span>${om ? "　" + om : ""}</div>`;
+  } else
   if (isExt) {
     // 拡張辞書：表示言語のグロス（日/韓/英）＋中国語釈義（例文なし）。未訳なら英語→中国語にフォールバック。
     const gloss = ({ j:v.j, e:v.e, k:v.k }[mk]) || v.e || v.j || "";
@@ -4473,19 +4726,38 @@ function twShowWordCard(v, opts){
     if (!gloss && !v.d) meanHtml = `<div class="ws-m" style="color:var(--tx3)">${twT("dictNoDef")}</div>`;
   } else {
     meanHtml = `<div class="ws-m">${v.m ? (v.m[mk] || v.m.e || v.m.j || "") : ""}</div>`;
-    if (v.ex && v.ex.z) exHtml = `<div class="ws-ex" onclick="event.stopPropagation();speakZh('${String(v.ex.z).replace(/'/g,"\\'")}')">${v.ex.z}<span class="py">${exRuby(v.ex.z, v.ex.py||"")}</span><span class="tr">${v.ex[mk] || v.ex.e || v.ex.j||""}</span></div>`;
+    if (v.ex && v.ex.z && !(poly && String(v.ex.z).indexOf(v.w) >= 0)) exHtml = `<div class="ws-ex" onclick="event.stopPropagation();speakZh('${String(v.ex.z).replace(/'/g,"\\'")}')">${v.ex.z}<span class="py">${exRuby(v.ex.z, v.ex.py||"")}</span><span class="tr">${v.ex[mk] || v.ex.e || v.ex.j||""}</span></div>`;
   }
   const inMv = !!(window.MyVocab && MyVocab.has(v.w));
   const mvBtn = window.MyVocab ? `<button class="ws-srs ws-mv${inMv?" added":""}" id="wsMvBtn"${inMv?" disabled":` onclick="twSaveMyVocab('${String(v.w).replace(/'/g,"\\'")}')"`}>${icon("star",{size:15})} ${twT(inMv?"mvInList":"mvSaveBtn")}</button>` : "";
   const srsBtn = `<button class="ws-srs${inSrs?" added":""}" id="wsSrsBtn"${inSrs?" disabled":` onclick="twAddWordSrs('${v.w}','${lv}')"`}>${twT(inSrs?"dictAdded":"dictAddSrs")}</button>`;
   document.getElementById("wsBox").innerHTML = `
-    <div class="ws-top"><div class="ws-w">${v.w}</div><button class="ws-play" onclick="speakZh('${v.w}')"><svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.3 8.7a4.5 4.5 0 0 1 0 6.6"/></svg></button></div>
+    <div class="ws-top"><div class="ws-w">${v.w}</div><button class="ws-play" onclick="${sayKey ? `twSayPoly('${sayKey}')` : `speakZh('${v.w}')`}"><svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.3 8.7a4.5 4.5 0 0 1 0 6.6"/></svg></button></div>
     <div class="ws-p">${twPhPair(zy, py, "　")}</div>
     ${meanHtml}${exHtml}${srsBtn}${mvBtn}`;
   document.getElementById("wsBg").classList.add("show");
   document.getElementById("wsBox").classList.add("show");
-  if (!(opts && opts.silent)) speakZh(v.w);   // 言語切替の再描画では発音し直さない
+  if (!(opts && opts.silent)) { if (sayKey) twSayPoly(sayKey); else speakZh(v.w); }   // 言語切替の再描画では発音し直さない
 }
+// 注音の輕聲符号は資料によって前(˙ㄓㄜ)と後ろ(ㄓㄜ˙)の両方がある → 前に寄せて比べる
+function twZyCanon(z){ z = String(z || "").trim(); return (z.indexOf("\u02D9") >= 0 ? "\u02D9" : "") + z.replace(/\u02D9/g, ""); }
+// 字＋文脈の注音 → その読みの意味。same=輕聲になっただけ(声調を除けば辞書と同じ音)で意味は辞書のまま。
+function twPolySense(ch, ctxZy, dictZy){
+  const cz = twZyCanon(ctxZy), bare = z => twZyCanon(z).replace(/[\u02CA\u02CB\u02C7\u02D9]/g, "");
+  const P = (window.POLYPHONE || []).find(x => x.c === ch);
+  const r = P && P.r.find(x => twZyCanon(x.zy) === cz);
+  if (r) return { m: r.m, ex: r.ex || [] };
+  const S = window.POLY_SENSE && window.POLY_SENSE[ch] && window.POLY_SENSE[ch][cz];
+  if (S) return { m: S, ex: [] };
+  if (bare(ctxZy) === bare(dictZy) && (cz.indexOf("\u02D9") >= 0 || twZyCanon(dictZy).indexOf("\u02D9") >= 0)) return { same: 1 };
+  return { m: null, ex: [] };
+}
+// 「字@注音」の専用音声があればそれを、無ければ鳴らさない(辞書側の別の読みを聞かせない)
+function twSayPoly(key){
+  if (window.TTS && TTS.stop) TTS.stop();
+  if (window.TTS && TTS.has && TTS.has(key)) TTS.speakKey(key);
+}
+window.twSayPoly = twSayPoly;
 // 辞書カードから「My単語帳に保存」
 function twSaveMyVocab(w){
   if (!window.MyVocab) return;
@@ -4506,9 +4778,122 @@ function twAddWordSrs(w, lv){
   try { if (window.showToast) showToast(twT(added ? "dictAddedToast" : "dictAlready")); } catch(e){}
 }
 function twCloseWord(){ if(window.TTS&&TTS.stop)TTS.stop(); const bg=document.getElementById("wsBg"), bx=document.getElementById("wsBox"); if(bg)bg.classList.remove("show"); if(bx)bx.classList.remove("show"); }
+/* ===== 例文のタップ辞書(2026-11 韓国のユーザー:例文に知らない語があるので、押して意味を見たい) =====
+   読解・記事・YouTube は前から押せたが、単語カード/リスト/文法/フレーズ/闖關/復習/跟讀の例文は
+   「文を読み上げる」だけだった。DOM は作り替えず、押された位置の字から辞書の最長一致で語を決める
+   (単語リストは数百行あり、全部を span に包むと検索のたびに重くなる)。
+   ・語に当たれば辞書カード。当たらなければ何もしない＝元の「文を読み上げる」がそのまま動く。
+   ・訳やルビ(.tr .py など span の中)は対象外。文そのもの(直下のテキストと em/b)だけ。 */
+const TZ_SEL = "#fcEx .ex-z, .vcard-ex > b, .g-eg .zh, .ph-z, .spk-z, .srs-ex, .srs-gex .z, .ws-ex, .mv-ex, .ls-ex-z, .ls-geg-z, .tz";
+const TZ_INLINE = { EM:1, B:1, STRONG:1, U:1, MARK:1 };
+function tzCaret(x, y){
+  try {
+    if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); if (p) return { node: p.offsetNode, off: p.offset }; }
+    if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) return { node: r.startContainer, off: r.startOffset }; }
+  } catch (e) {}
+  return null;
+}
+// (x,y) にある字の位置。caret は「字と字の境目」を返すので、前後 2 字の矩形で実際に押された方を決める
+function tzCharAt(node, off, x, y){
+  const t = node.nodeValue || "", r = document.createRange();
+  for (const i of [off, off - 1, off + 1]) {
+    if (i < 0 || i >= t.length) continue;
+    try {
+      r.setStart(node, i); r.setEnd(node, i + 1);
+      for (const b of r.getClientRects()) { if (x >= b.left - 1 && x <= b.right + 1 && y >= b.top - 1 && y <= b.bottom + 1) return i; }
+    } catch (e) {}
+  }
+  return -1;
+}
+// 文を語に切って、pos を含む語を返す {w, start}。辞書に無い字は null。
+// 頭からの最長一致だと「我是日本人」が 我｜是日｜本人 になる(拡張辞書に「是日」がある)。
+// 切り方全体でいちばん安いものを選ぶ: 語彙表(TBCL)の語=1、拡張辞書の語=2.3、辞書に無い字=2。
+// → 我｜是｜日本｜人(4) が 我｜是日｜本人(4.3) に勝つ。拡張辞書の 2 字語は、語彙表の字 2 つに割れる時は使わない
+//   (「請給我」の 請給=薪給 のような、学習者の文にまず出ない語を拾わないため)。語彙表の語どうしなら長い方が勝つ。
+function tzSegment(text){
+  const n = text.length, best = new Array(n + 1).fill(Infinity), prev = new Array(n + 1).fill(0), isW = new Array(n + 1).fill(false);
+  best[0] = 0;
+  for (let i = 0; i < n; i++) {
+    if (best[i] === Infinity) continue;
+    const han = TW_HAN_RE.test(text[i]);
+    if (best[i] + (han ? 2 : 0) < best[i + 1]) { best[i + 1] = best[i] + (han ? 2 : 0); prev[i + 1] = i; isW[i + 1] = false; }   // 辞書に無い字・記号
+    if (!han) continue;
+    for (let L = 1; L <= 6 && i + L <= n; L++) {
+      if (!TW_HAN_RE.test(text[i + L - 1])) break;
+      const sub = text.substr(i, L);
+      const c = STW_DICT[sub] ? 1 : (STW_DICT_EXT && STW_DICT_EXT[sub]) ? (L > 1 ? 2.3 : 1.2) : 0;
+      /* 同点(<=)なら前の語が長い方: 我｜是｜日本｜人。日｜本人 にしない */ if (c && best[i] + c <= best[i + L]) { best[i + L] = best[i] + c; prev[i + L] = i; isW[i + L] = true; }
+    }
+  }
+  const segs = [];
+  for (let e = n; e > 0; e = prev[e]) segs.push({ start: prev[e], w: isW[e] ? text.slice(prev[e], e) : null, end: e });
+  return segs;
+}
+function tzWordAt(text, pos){
+  if (text.length > 400) return null;   // 例文の長さではない。段落は読解・記事側の仕組みで扱う
+  const g = tzSegment(text).find(x => pos >= x.start && pos < x.end);
+  return (g && g.w) ? { w: g.w, start: g.start } : null;
+}
+// 文そのもののテキストノードか(訳・ルビの span の中は違う)
+function tzOwn(root, n){ for (let p = n.parentNode; p && p !== root; p = p.parentNode) { if (!TZ_INLINE[p.tagName]) return false; } return true; }
+function tzCtxZy(root, node, start, len){
+  try {
+    if (!EX_ZY) return "";
+    const nodes = []; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (tzOwn(root, n)) nodes.push(n); }
+    const key = nodes.map(n => n.nodeValue || "").join("").trim(), zy = EX_ZY[key]; if (!zy) return "";
+    const syl = zy.split(/\s+/).map(x => x.replace(/[^\u3105-\u3129\u02C9\u02CA\u02C7\u02CB\u02D9]/g, "")).filter(Boolean);
+    const han = t => [...t].filter(c => TW_HAN_RE.test(c)).length;
+    if (syl.length !== han(key)) return "";
+    let before = 0;
+    for (const n of nodes) {
+      if (n === node) { before += han((n.nodeValue || "").slice(0, start)); break; }
+      before += han(n.nodeValue || "");
+    }
+    return syl.slice(before, before + len).join(" ");
+  } catch (e) { return ""; }
+}
+document.addEventListener("click", function(e){
+  const tg = e.target; if (!tg || !tg.closest) return;
+  const root = tg.closest(TZ_SEL); if (!root) return;
+  const c = tzCaret(e.clientX, e.clientY);
+  if (!c || !c.node || c.node.nodeType !== 3 || !root.contains(c.node)) return;
+  if (!tzOwn(root, c.node)) return;   // 訳・ルビの span は対象外
+  const pos = tzCharAt(c.node, c.off, e.clientX, e.clientY); if (pos < 0) return;
+  const hit = tzWordAt(c.node.nodeValue || "", pos); if (!hit) return;
+  const v = stwLookup(hit.w); if (!v) return;
+  e.stopPropagation(); e.preventDefault();   // 親の「文を読み上げる」「カードをめくる」は走らせない
+  const ctx = tzCtxZy(root, c.node, hit.start, hit.w.length);
+  // 軽声の「˙」は辞書が音節の前(˙ㄉㄧ)、例文データが後ろ(ㄉㄧ˙)。位置だけの違いは同じ読みとして扱う
+  const norm = z => String(z || "").trim().split(/\s+/).map(x => x.indexOf("\u02D9") >= 0 ? "\u02D9" + x.replace(/\u02D9/g, "") : x).join(" ");
+  // 文脈の注音が辞書と違う時だけ上書き。拼音は文脈のものが無いので、食い違わないよう注音だけ出す
+  twShowWordCard(v, (ctx && norm(ctx) !== norm(v.zy)) ? { zy: ctx, noPy: true } : null);
+  twTapTipDone();
+}, true);
+// 「文の中の語は押せる」は見た目では分からないので、例文が初めて見えた時に 1 度だけ知らせる。
+// ✕ を押すか、実際に語を押したら二度と出さない。放っておいても 3 回までしか出ない。
+let _tzTipT = null;
+function twTapTip(){
+  try {
+    if (localStorage.getItem("stw_tz_tip") === "done") return;
+    const n = +(localStorage.getItem("stw_tz_tip") || 0); if (n >= 3) return;
+    const el = document.getElementById("tzTip"); if (!el || el.classList.contains("show")) return;
+    localStorage.setItem("stw_tz_tip", String(n + 1));
+    document.getElementById("tzTipTx").textContent = twT("tzTip");
+    el.classList.add("show");
+    clearTimeout(_tzTipT); _tzTipT = setTimeout(() => el.classList.remove("show"), 9000);
+  } catch (e) {}
+}
+function twTapTipDone(){
+  try { localStorage.setItem("stw_tz_tip", "done"); } catch (e) {}
+  clearTimeout(_tzTipT);
+  const el = document.getElementById("tzTip"); if (el) el.classList.remove("show");
+}
+if (typeof window !== "undefined") { window.twTapTip = twTapTip; window.twTapTipDone = twTapTipDone; }
 // Android の戻るキー(原生 web.tsx が呼ぶ)。開いているものを手前から 1 つ閉じて "handled"。
 // 何も開いていなくて、パス以外のタブにいればパスへ戻して "handled"。パスなら "exit"(原生が終了確認を出す)。
 window.stwBack = function(){
+  try { if (window.ExamWidget && ExamWidget.closeHow()) return "handled"; } catch (e) {}   // ウィジェットの手順ダイアログ
   const on = (id, cls) => { const e = document.getElementById(id); return !!(e && e.classList.contains(cls || "show")); };
   const vis = (e) => !!(e && e.offsetParent !== null);
   try {
@@ -4594,7 +4979,7 @@ const RD = (() => {
 
   function renderStory(){
     const mk = twMKey(), s = cur;
-    if (TW_RUBY_MODE !== "off" && !RUBYMAP && !RUBYMAP_LOADING) loadRubyMap(renderStory);   // ルビ未ロードなら取得後に再描画
+    if (!RUBYMAP && !RUBYMAP_LOADING) loadRubyMap(renderStory);   // ルビ未ロードなら取得後に再描画
     const mergedVoc = twMergeVocab(s.vocab, s.lines.map(l=>l.z).join(""));
     const lines = s.lines.map((ln,idx)=>`
       <div class="rd-line" data-idx="${idx}">
@@ -4790,7 +5175,7 @@ const AR = (() => {
 
   function renderArticle(){
     const mk = twMKey(), a = cur;
-    if (TW_RUBY_MODE !== "off" && !RUBYMAP && !RUBYMAP_LOADING) loadRubyMap(renderArticle);   // ルビ未ロードなら取得後に再描画
+    if (!RUBYMAP && !RUBYMAP_LOADING) loadRubyMap(renderArticle);   // ルビ未ロードなら取得後に再描画
     const mergedVoc = twMergeVocab(a.vocab, a.paras.map(p=>p.z).join(""));
     const paras = a.paras.map((p,idx)=>`
       <div class="ar-para" data-idx="${idx}">
@@ -5061,6 +5446,7 @@ function twNormalizeContent(){
   twApplyI18n();
   applyIcons();
   document.querySelectorAll(".lv-btn").forEach(b => b.classList.toggle("on", b.dataset.lv === currentLevel));
+  try { twBuildDeck(); } catch (e) {}   // 本人が「学んだ語だけ」を選んでいればその絞り込みで始める
   fcIdx = restoreFcIdx();   // 前回の続きから
   renderCard(); renderPosRow(); renderList(); renderGrammar(); renderPhrases();
   renderSrsHome(); renderExamHome(); qzReset(); updateSrsBadges(); PA.render();
@@ -5137,5 +5523,6 @@ function twNormalizeContent(){
 }catch(e){} })();
 </script>
 <script src="inapp-hint.js?v=1"></script>
+<script src="native-feel.js?v=1"></script>
 </body>
 </html>
