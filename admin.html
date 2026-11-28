@@ -167,6 +167,20 @@ table.waterfall{max-width:420px;margin:14px 0 0 auto;border:1px solid var(--line
 </div>
 <script src="admin-finance.js?v=1"></script>
 <script>
+// 站內提示視窗（取代原生 alert；後台也不用瀏覽器醜視窗）。內容用 textContent，不吃 HTML
+function uiAlert(msg){return new Promise(res=>{
+  if(!document.getElementById("uiAlertCss")){const st=document.createElement("style");st.id="uiAlertCss";
+    st.textContent=".uia-mask{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}.uia-card{background:var(--bg2,#fff);color:var(--tx,#222);border:1px solid var(--line,#ddd);border-radius:16px;padding:20px 18px 14px;width:100%;max-width:380px;box-shadow:0 12px 40px rgba(0,0,0,.2)}.uia-msg{white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:14.5px}.uia-ok{display:block;margin:16px 0 0 auto;background:var(--tx,#222);color:var(--bg,#fff);border:none;border-radius:999px;padding:9px 26px;font-size:14px;font-weight:600;cursor:pointer}";
+    document.head.appendChild(st);}
+  const m=document.createElement("div");m.className="uia-mask";
+  m.innerHTML="<div class=\"uia-card\" role=\"alertdialog\"><div class=\"uia-msg\"></div><button class=\"uia-ok\">OK</button></div>";
+  m.querySelector(".uia-msg").textContent=String(msg);
+  const close=()=>{m.remove();document.removeEventListener("keydown",kd);res();};
+  const kd=e=>{if(e.key==="Escape"||e.key==="Enter")close();};
+  m.querySelector(".uia-ok").onclick=close;m.onclick=e=>{if(e.target===m)close();};
+  document.addEventListener("keydown",kd);document.body.appendChild(m);m.querySelector(".uia-ok").focus();
+});}
+
 // 同源代理（pages.dev/api/* → Service Binding → Worker）。某些網路連不到 workers.dev、但 pages.dev 通。
 const API="";
 const SENDER="stayjpplan@gmail.com";   // 返信の差出人（このアカウントで Gmail にログインしておく）
@@ -202,7 +216,7 @@ function fbReply(id){
 async function fbMark(id,undo){
   try{ await fetch(API+"/api/admin/feedback-reply",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("stw_admin_tok")||localStorage.getItem("stw_session")||"")},body:JSON.stringify({id,undo})});
     const f=FB_DATA.find(x=>x.id===id); if(f)f.replied_at=undo?null:new Date().toISOString().slice(0,19).replace("T"," "); renderFb();
-  }catch(e){ alert("標記失敗:"+e.message); }
+  }catch(e){ uiAlert("標記失敗:"+e.message); }
 }
 function fbFilter(k){ FB_FILTER=k; document.querySelectorAll(".fb-fbtn").forEach(b=>b.classList.toggle("on",b.dataset.fbf===k)); renderFb(); }
 // 「返信した/しない」だけだと、返さないと決めたものが永遠に待ちに残る。
@@ -217,7 +231,7 @@ async function fbSet(id, st){
     const f=FB_DATA.find(x=>x.id===id);
     if(f){ f.status=st; f.replied_at = st==="replied" ? new Date().toISOString().slice(0,19).replace("T"," ") : null; }
     renderFb();
-  }catch(e){ alert("標記失敗:"+e.message); }
+  }catch(e){ uiAlert("標記失敗:"+e.message); }
 }
 function renderFb(){
   let list=FB_DATA;
@@ -248,8 +262,8 @@ function renderFb(){
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function copyEmails(tblId){
   const emails=[...document.querySelectorAll("#"+tblId+" tbody tr td:nth-child(2)")].map(td=>td.textContent.trim()).filter(x=>x&&x.indexOf("@")>=0);
-  if(!emails.length){ alert("メールがありません"); return; }
-  navigator.clipboard.writeText(emails.join(", ")).then(()=>alert(emails.length+" 件のメールをコピーしました"),()=>alert("コピー失敗"));
+  if(!emails.length){ uiAlert("メールがありません"); return; }
+  navigator.clipboard.writeText(emails.join(", ")).then(()=>uiAlert(emails.length+" 件のメールをコピーしました"),()=>uiAlert("コピー失敗"));
 }
 const WEB_CLIENT_ID="949214636130-e2dl3h0t1l789fggve3vsd6pu670lnb1.apps.googleusercontent.com";
 async function onGoogleCredential(resp){
