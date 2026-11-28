@@ -72,7 +72,7 @@ function hasAppCookie(req) {
 export async function onRequest(context) {
   const { request, next, env } = context;
   const url = new URL(request.url);
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/pay/")) return next();
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/pay/") || url.pathname.startsWith("/hq/")) return next();
 
   const isRoot = url.pathname === "/" || url.pathname === "/index.html";
   const wantsApp = url.searchParams.has("app");
