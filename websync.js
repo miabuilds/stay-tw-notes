@@ -255,6 +255,13 @@ const STW_WEB = (() => {
     } catch (e) {}
   }
 
+  // キー順に依存しない直列化(配列マージの重複判定用)
+  function stableJSON(v){
+    if (Array.isArray(v)) return "[" + v.map(stableJSON).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + stableJSON(v[k])).join(",") + "}";
+    return JSON.stringify(v);
+  }
+
   function mergeCloud(cloud){
     // SRS：キー(level:word)ごとに union、reviews 多い方を採用
     if (cloud.stw_srs) {
@@ -266,8 +273,11 @@ const STW_WEB = (() => {
     // 模試履歴：連結して JSON 重複除去、直近100件
     if (cloud.stw_exam_history) {
       const c = parse(cloud.stw_exam_history, []), l = parse(localStorage.getItem("stw_exam_history"), []);
-      const seen = new Set(l.map(x => JSON.stringify(x)));
-      c.forEach(x => { const k = JSON.stringify(x); if (!seen.has(k)) { l.push(x); seen.add(k); } });
+      // 語意キー(ts+level)で重複除去。JSON.stringify 比較はキー順が違うと毎回倍増する(StayJP 2026-10 事故)
+      const ek = x => (x && x.ts != null) ? x.ts + "|" + (x.level || "") : stableJSON(x);
+      const seen = new Set(l.map(ek));
+      c.forEach(x => { const k = ek(x); if (!seen.has(k)) { l.push(x); seen.add(k); } });
+      l.sort((a, b) => ((a && a.ts) || 0) - ((b && b.ts) || 0));
       localStorage.setItem("stw_exam_history", JSON.stringify(l.slice(-100)));
     }
     // 作文下書き・開封記録：union（クラウドで穴埋め）
@@ -277,8 +287,8 @@ const STW_WEB = (() => {
       if (!cur) { localStorage.setItem(k, c); return; }
       const co = parse(c, null), lo = parse(cur, null);
       if (Array.isArray(co) && Array.isArray(lo)) {
-        const s = new Set(lo.map(x => JSON.stringify(x)));
-        co.forEach(x => { if (!s.has(JSON.stringify(x))) lo.push(x); });
+        const s = new Set(lo.map(stableJSON));
+        co.forEach(x => { const k = stableJSON(x); if (!s.has(k)) { lo.push(x); s.add(k); } });
         localStorage.setItem(k, JSON.stringify(lo));
       } else if (co && lo && typeof co === "object") {
         for (const kk in co) if (!(kk in lo)) lo[kk] = co[kk];

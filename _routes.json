@@ -1,5 +1,13 @@
 {
   "version": 1,
-  "include": ["/", "/index.html", "/home", "/home.html", "/api/*", "/audio/tts/*"],
+  "include": [
+    "/",
+    "/index.html",
+    "/home",
+    "/home.html",
+    "/api/*",
+    "/pay/*",
+    "/audio/tts/*"
+  ],
   "exclude": []
 }

@@ -7,6 +7,11 @@ compatibility_date = "2026-07-01"
 binding = "API"
 service = "staytw-api"
 
+
+# Service Binding：網頁付款 /pay/* → staypay（共用綠界結帳）
+[[services]]
+binding = "PAY"
+service = "staypay"
 # R2：音檔(audio/tts/*.mp3)。functions/audio/tts/[[file]].js が AUDIO から配信、無ければ静的へフォールバック。
 [[r2_buckets]]
 binding = "AUDIO"

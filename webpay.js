@@ -9,7 +9,7 @@
 (function () {
   if (window.StayPay) return;
   var C = window.STAYPAY_CFG || {};
-  var API = (C.api || "https://staypay.getclockin.workers.dev").replace(/\/$/, "");
+  var API = (C.api || "/pay").replace(/\/$/, "");
   var KEY_LAST = "staypay_last_no", KEY_REF = "staypay_ref", KEY_UNTIL = (C.product || "x") + "_web_prem_until", KEY_SET = (C.product || "x") + "_web_prem_set";
   var isNative = function () { return !!window.ReactNativeWebView || !!(window.STAYTW_NATIVE && window.STAYTW_NATIVE.isNativeApp); };
   var ls = { get: function (k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
