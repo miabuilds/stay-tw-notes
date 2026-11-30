@@ -10,7 +10,7 @@ modelTr:{j:"皆さんこんにちは、佐藤美咲といいます。日本の�
 {id:"w-l1-2",lv:"l1",minLen:40,
 title:{j:"わたしの一日",e:"My day",k:"나의 하루"},
 task:{j:"朝起きてから寝るまでを、時間の言い方（點・分）を使って書こう。",e:"Describe your day from morning to night using time expressions.",k:"아침부터 밤까지 하루를 시간 표현으로 써 보세요."},
-hints:[{z:"我每天～點起床",py:"Wǒ měitiān ~ diǎn qǐchuáng"},{z:"早上／下午／晚上",py:"zǎoshang / xiàwǔ / wǎnshàng"},{z:"然後",py:"ránhòu"},{z:"～以後",py:"~ yǐhòu"}],
+hints:[{z:"我每天～點起床",py:"Wǒ měitiān ~ diǎn qǐchuáng"},{z:"早上／下午／晚上",py:"zǎoshang / xiàwǔ / wǎnshang"},{z:"然後",py:"ránhòu"},{z:"～以後",py:"~ yǐhòu"}],
 model:"我每天早上七點起床，吃早餐以後坐捷運上班。中午跟同事一起吃便當。下午六點下班，有時候去運動。晚上我在家看影片、練習中文，十一點睡覺。",
 modelTr:{j:"毎朝7時に起きて、朝ご飯のあとMRTで出勤します。昼は同僚とお弁当を食べます。夕方6時に退勤して、時々運動しに行きます。夜は家で動画を見たり中国語を練習したりして、11時に寝ます。",e:"I get up at seven every morning and take the MRT to work after breakfast. At noon I eat a bento with coworkers. I finish at six and sometimes exercise. At night I watch videos and practice Chinese at home, then sleep at eleven.",k:"매일 아침 7시에 일어나 아침을 먹고 MRT로 출근해요. 점심은 동료와 도시락을 먹어요. 6시에 퇴근하고 가끔 운동해요. 밤에는 집에서 영상을 보고 중국어를 연습하고 11시에 자요."}},
 {id:"w-l2-1",lv:"l2",minLen:60,

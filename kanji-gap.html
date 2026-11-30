@@ -22,7 +22,7 @@
 <style>
 :root {
   --bg: #FAF8F3; --bg2: #FFFFFF; --bg3: #F2EEE5;
-  --tx: #1C1C1E; --tx2: #6A6A6A; --tx3: #A9A9A9;
+  --tx: #1C1C1E; --tx2: #6A6A6A; --tx3: #A9A9A9; --py: #3A3A3C;
   --ac: #B8362A; --ac-soft: rgba(184,54,42,.08); --ac2: #2F5D7A;
   --bd: #E5DECF; --line: #DDD5C0;
   --hh: 56px; --ease: cubic-bezier(.25,.1,.25,1);
@@ -31,7 +31,7 @@
 }
 [data-theme="dark"] {
   --bg: #121113; --bg2: #1B1A1C; --bg3: #1F1E20;
-  --tx: #EDE8DE; --tx2: #8F8A7E; --tx3: #5D5A53;
+  --tx: #EDE8DE; --tx2: #8F8A7E; --tx3: #5D5A53; --py: #D6D0C4;
   --ac: #E4715F; --ac-soft: rgba(228,113,95,.1); --ac2: #7FA5C2;
   --bd: #2C2A27; --line: #2C2A27;
 }
@@ -61,7 +61,7 @@ a{color:var(--ac2)}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px;position:relative}
 .card .w{font-family:var(--serif);font-size:44px;font-weight:700;line-height:1.1;letter-spacing:.02em}
 .card .w small{font-size:13px;color:var(--tx3);font-family:inherit;font-weight:500;margin-left:8px;letter-spacing:0}
-.card .rd{font-size:14px;color:var(--tx2);display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
+.card .rd{font-size:15px;color:var(--py);display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
 .card .rd .zy{font-family:var(--zhuyin);color:var(--ac2)}
 .card .rd button{background:none;border:0;color:var(--tx3);cursor:pointer;font-size:15px;padding:0 4px}
 .mean{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -72,7 +72,7 @@ a{color:var(--ac2)}
 .mean .tw b{color:var(--ac)}
 .ex{font-size:14px;border-top:1px dashed var(--line);padding-top:10px;color:var(--tx)}
 .ex .z{font-family:var(--serif);font-size:17px;font-weight:600}
-.ex .py{color:var(--tx3);font-size:12.5px}
+.ex .py{color:var(--py);font-size:14.5px}
 .ex .tr{color:var(--tx2);font-size:13px}
 .act{display:flex;gap:8px;margin-top:2px}
 .act button{flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -128,7 +128,7 @@ a{color:var(--ac2)}
 <div class="toast" id="toast"></div>
 <canvas id="cv" width="1080" height="1350" style="display:none"></canvas>
 
-<script src="py2zy.js?v=1"></script>
+<script src="py2zy.js?v=2"></script>
 <script src="tts.js?v=67"></script>
 <script src="kanji-gap.js?v=1"></script>
 <script>

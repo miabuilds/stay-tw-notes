@@ -28,6 +28,15 @@ const ExamWidget = (() => {
       wTitle: "Widget Layar Utama", wSub: "Taruh Kata Hari Ini, runtun belajar, dan hitung mundur ujian di Layar Utama.", wHow: "Cara menambahkan", wTag: "NEW", wBtn: "Lihat cara menambahkan",
       wSteps: ["Sentuh dan tahan area kosong di Layar Utama", "Ketuk Edit di kiri atas, lalu Tambah Widget (iOS lama: ketuk tombol +)", "Cari “StayTW” lalu pilih", "Pilih jenis dan ukuran, lalu ketuk Tambah Widget"], wNote: "Ada tiga: Kata Hari Ini / Runtun Belajar / Hitung Mundur Ujian.", ok: "Tutup" },
   };
+  // 公式日程（data/tocfl-dates.json）まわりの文言
+  const S2 = {
+    ja: { nxTitle: "次の TOCFL", nxRegion: "受験する場所", regOpen: "申込受付中・{d} まで（あと {n} 日）", regLast: "申込は今日まで", regSoon: "申込は {d} から", regClosed: "申込は締め切りました", nxUse: "この日を受験日にする", nxOfficial: "公式サイトで確認", nxNone: "この地域の次の日程はまだ発表されていません。", nxShow: "公式日程をホームに表示", nxPick: "公式日程から選ぶ", nxNote: "日程は変わることがあります。申込前に公式サイトで確認してください。", nxHide: "非表示にする", nxMore: "ほか {n} 会場" },
+    en: { nxTitle: "Next TOCFL", nxRegion: "Where you'll take it", regOpen: "Registration open until {d} ({n} days left)", regLast: "Registration closes today", regSoon: "Registration opens {d}", regClosed: "Registration closed", nxUse: "Set as my test date", nxOfficial: "Check the official site", nxNone: "No upcoming dates have been announced for this region yet.", nxShow: "Show official dates on Home", nxPick: "Pick from official dates", nxNote: "Dates can change. Please confirm on the official site before registering.", nxHide: "Hide", nxMore: "{n} more venues" },
+    ko: { nxTitle: "다음 TOCFL", nxRegion: "응시 지역", regOpen: "접수 중 · {d}까지 ({n}일 남음)", regLast: "접수는 오늘까지예요", regSoon: "접수 시작: {d}", regClosed: "접수 마감", nxUse: "이 날을 시험일로 설정", nxOfficial: "공식 사이트에서 확인", nxNone: "이 지역의 다음 일정은 아직 발표되지 않았어요.", nxShow: "공식 일정을 홈에 표시", nxPick: "공식 일정에서 선택", nxNote: "일정은 변경될 수 있어요. 접수 전에 공식 사이트에서 확인해 주세요.", nxHide: "숨기기", nxMore: "외 {n}곳" },
+    vi: { nxTitle: "Kỳ thi TOCFL sắp tới", nxRegion: "Nơi thi", regOpen: "Đang nhận đăng ký đến {d} (còn {n} ngày)", regLast: "Hôm nay là hạn đăng ký cuối", regSoon: "Mở đăng ký từ {d}", regClosed: "Đã hết hạn đăng ký", nxUse: "Đặt làm ngày thi của tôi", nxOfficial: "Xem trang chính thức", nxNone: "Khu vực này chưa công bố lịch thi tiếp theo.", nxShow: "Hiện lịch thi chính thức ở Trang chủ", nxPick: "Chọn từ lịch chính thức", nxNote: "Lịch có thể thay đổi. Hãy kiểm tra trang chính thức trước khi đăng ký.", nxHide: "Ẩn", nxMore: "và {n} điểm thi khác" },
+    id: { nxTitle: "TOCFL berikutnya", nxRegion: "Lokasi ujian", regOpen: "Pendaftaran dibuka sampai {d} (sisa {n} hari)", regLast: "Pendaftaran ditutup hari ini", regSoon: "Pendaftaran dibuka {d}", regClosed: "Pendaftaran sudah ditutup", nxUse: "Jadikan tanggal ujianku", nxOfficial: "Cek situs resmi", nxNone: "Jadwal berikutnya untuk wilayah ini belum diumumkan.", nxShow: "Tampilkan jadwal resmi di Beranda", nxPick: "Pilih dari jadwal resmi", nxNote: "Jadwal bisa berubah. Cek situs resmi sebelum mendaftar.", nxHide: "Sembunyikan", nxMore: "dan {n} lokasi lain" },
+  };
+  Object.keys(S2).forEach((l) => Object.assign(S[l], S2[l]));
   const T = (k) => (S[L()] || S.en)[k];
 
   // ── 受験日 ──
@@ -49,6 +58,114 @@ const ExamWidget = (() => {
     try { if (typeof PA !== "undefined") PA.render(); } catch (e) {}
   }
   function fmt(v) { const p = v.split("-"); return p[0] + "/" + Number(p[1]) + "/" + Number(p[2]); }
+
+  // ── 公式日程（次の TOCFL）──
+  // data/tocfl-dates.json は scripts/fetch-tocfl-dates.mjs が公式サイトから作る。アプリを出し直さずに日程だけ差し替えられる。
+  // 受験日を自分で入れた人にはその日のカウントダウンを出す。入れていない人に、地域ごとの「次の回」と申込期間を出す。
+  const K_REG = "stw_exam_region", K_HIDE = "stw_exam_official_hide";
+  const LOC = { ja: "ja-JP", en: "en-US", ko: "ko-KR", vi: "vi-VN", id: "id-ID" };
+  const BASE_REGIONS = ["TW", "JP", "KR", "VN", "ID", "TH", "US"];
+  let DATES = null, datesReq = false;
+  function loadDates() {
+    if (datesReq || typeof fetch === "undefined") return; datesReq = true;
+    fetch("data/tocfl-dates.json?d=" + todayStr().replace(/-/g, "")).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (j && Array.isArray(j.tw) && j.world) { DATES = j; try { if (typeof PA !== "undefined") PA.render(); } catch (e) {} }
+    }).catch(() => {});
+  }
+  function getRegion() {
+    let v = ""; try { v = localStorage.getItem(K_REG) || ""; } catch (e) {}
+    if (/^[A-Z]{2}$/.test(v)) return v;
+    return ({ ja: "JP", ko: "KR", vi: "VN", id: "ID" })[L()] || "TW";
+  }
+  function setRegion(v) { if (!/^[A-Z]{2}$/.test(String(v || ""))) return; try { localStorage.setItem(K_REG, v); } catch (e) {} try { if (typeof PA !== "undefined") PA.render(); } catch (e) {} paintPicks(); }
+  function officialHidden() { try { return localStorage.getItem(K_HIDE) === "1"; } catch (e) { return false; } }
+  function hideOfficial() { try { localStorage.setItem(K_HIDE, "1"); } catch (e) {} paintSettings(); try { if (typeof PA !== "undefined") PA.render(); } catch (e) {} }
+  function showOfficial() { try { localStorage.removeItem(K_HIDE); } catch (e) {} paintSettings(); try { if (typeof PA !== "undefined") PA.render(); } catch (e) {} }
+  function regionName(cc) { try { return new Intl.DisplayNames([LOC[L()] || "en"], { type: "region" }).of(cc) || cc; } catch (e) { return cc; } }
+  function regionList() {
+    const set = BASE_REGIONS.slice();
+    if (DATES) Object.keys(DATES.world).sort().forEach((c) => { if (set.indexOf(c) < 0) set.push(c); });
+    const cur = getRegion(); if (set.indexOf(cur) < 0) set.push(cur);
+    return set;
+  }
+  function dObj(v) { const p = v.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function diff(v) { const t = new Date(); return Math.round((dObj(v).getTime() - new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime()) / 864e5); }
+  function md(v, wd) { try { return dObj(v).toLocaleDateString(LOC[L()] || "en-US", wd ? { month: "numeric", day: "numeric", weekday: "short" } : { month: "numeric", day: "numeric" }); } catch (e) { return fmt(v); } }
+  /** その地域の今日以降の回。同じ日の会場は 1 つにまとめ、申込期間ごとに subs に分ける。 */
+  function groups(cc) {
+    if (!DATES) return [];
+    const raw = cc === "TW" ? DATES.tw : (DATES.world[cc] || []), t = todayStr(), out = [];
+    raw.forEach((x) => {
+      if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(x.d || "") || x.d < t) return;
+      let g = out.filter((o) => o.d === x.d)[0];
+      if (!g) out.push((g = { d: x.d, d2: x.d2 || "", subs: [] }));
+      g.subs.push({ r1: x.r1 || "", r2: x.r2 || "", p: x.p || [] });
+    });
+    return out.sort((a, b) => (a.d < b.d ? -1 : 1));
+  }
+  /** いちばん近い「まだ申し込める回」。無ければいちばん近い回。 */
+  function nextGroup(cc) {
+    const gs = groups(cc), t = todayStr();
+    return gs.filter((g) => g.subs.some((s) => s.r2 && s.r2 >= t))[0] || gs.filter((g) => g.d > t)[0] || null;   // 今日が試験日で申込も終わっている回は出さない
+  }
+  function regState(s) {
+    const t = todayStr();
+    if (!s.r1 || !s.r2) return null;
+    if (t < s.r1) return { k: "soon", txt: T("regSoon").replace("{d}", md(s.r1)) };
+    if (t > s.r2) return { k: "closed", txt: T("regClosed") };
+    const n = diff(s.r2);
+    return { k: "open", txt: n === 0 ? T("regLast") : T("regOpen").replace("{d}", md(s.r2)).replace("{n}", n) };
+  }
+  function places(p) {
+    if (!p || !p.length) return "";
+    const sep = /^(ja|ko)$/.test(L()) ? "・" : ", ";
+    return p.slice(0, 3).join(sep) + (p.length > 3 ? " " + T("nxMore").replace("{n}", p.length - 3) : "");
+  }
+  function regLines(g) {
+    return `<ul class="ew-nx-l">${g.subs.map((s) => { const st = regState(s), pl = places(s.p); return (st || pl) ? `<li>${pl ? `<span>${esc(pl)}</span>` : ""}${st ? `<em class="${st.k}">${esc(st.txt)}</em>` : ""}</li>` : ""; }).join("")}</ul>`;
+  }
+  function officialUrl(cc) { return DATES ? (cc === "TW" ? DATES.src.tw : DATES.src.world) : "https://tocfl.edu.tw/"; }
+  function regionSelect(id) {
+    const cur = getRegion();
+    return `<select class="ew-nx-reg"${id ? ` id="${id}"` : ""} aria-label="${esc(T("nxRegion"))}" onchange="ExamWidget.setRegion(this.value)">${regionList().map((c) => `<option value="${c}" ${c === cur ? "selected" : ""}>${esc(regionName(c))}</option>`).join("")}</select>`;
+  }
+  /** ハブの「次の TOCFL」カード。受験日を入れていない人だけに出す。 */
+  function officialCard() {
+    loadDates();
+    if (!DATES || officialHidden()) return "";
+    const cc = getRegion(), g = nextGroup(cc);
+    const head = `<div class="ew-nx-h"><b>${esc(T("nxTitle"))}</b>${regionSelect("")}<button class="wn-x" onclick="ExamWidget.hideOfficial()" aria-label="${esc(T("nxHide"))}">✕</button></div>`;
+    const link = `<a class="ew-nx-a" href="${esc(officialUrl(cc))}" target="_blank" rel="noopener">${esc(T("nxOfficial"))} ›</a>`;
+    if (!g) return `<div class="ew-nx">${head}<p class="ew-nx-none">${esc(T("nxNone"))}</p>${link}</div>`;
+    const n = diff(g.d), when = md(g.d, true) + (g.d2 ? "–" + md(g.d2) : "");
+    return `<div class="ew-nx">${head}
+      <div class="ew-nx-m"><div class="ew-nx-d">${esc(when)}</div><div class="ew-exam-n">${n}<small>${esc(T("exDays"))}</small></div></div>
+      ${regLines(g)}
+      <button class="btn primary" style="width:100%" onclick="ExamWidget.setDay('${g.d}')">${esc(T("nxUse"))}</button>
+      ${link}
+      <p class="ew-nx-note">${esc(T("nxNote"))}</p>
+    </div>`;
+  }
+  /** 受験日を入れた人向け：その日が公式日程にあれば、申込期間を 1 行そえる。 */
+  function ownRegLine() {
+    const v = getDay(); if (!v || !DATES) return "";
+    const g = groups(getRegion()).filter((x) => x.d === v || x.d2 === v)[0]; if (!g) return "";
+    const live = g.subs.map(regState).filter((st) => st && st.k !== "closed");
+    return live.length ? `<div class="ew-exam-r">${esc(live[0].txt)}</div>` : "";
+  }
+  /** 受験日ダイアログの「公式日程から選ぶ」 */
+  function picksHtml() {
+    if (!DATES) return "";
+    const gs = groups(getRegion()).slice(0, 6);
+    return `<div class="ew-pk-h"><span>${esc(T("nxPick"))}</span>${regionSelect("ewReg")}</div>` +
+      (gs.length ? `<div class="ew-pk">${gs.map((g) => `<button type="button" onclick="ExamWidget.pick('${g.d}')">${esc(md(g.d, true))}</button>`).join("")}</div>` : `<p class="ew-nx-none">${esc(T("nxNone"))}</p>`);
+  }
+  function paintPicks() { const el = document.getElementById("ewPicks"); if (el) el.innerHTML = picksHtml(); }
+  function pick(v) {
+    const p = v.split("-").map(Number), set = (id, n) => { const el = document.getElementById(id); if (el) el.value = String(n); };
+    set("ewY", p[0]); set("ewM", p[1]); fixDays(); set("ewD", p[2]);
+    const er = document.getElementById("ewErr"); if (er) er.textContent = "";
+  }
 
   // ── ウィジェット案内 ──
   function widgetOK() { const n = window.STAYTW_NATIVE; return !!(n && n.isNativeApp && n.platform === "ios" && n.widgets); }
@@ -99,6 +216,7 @@ const ExamWidget = (() => {
       <p class="ew-note" style="margin-bottom:16px">${esc(T("exAsk"))}</p>
       ${ymdHtml(v)}
       <p class="ew-err" id="ewErr"></p>
+      <div id="ewPicks">${picksHtml()}</div>
       <div class="ew-row">
         <button class="btn" style="flex:1" onclick="ExamWidget.closeHow()">${esc(T("ok"))}</button>
         <button class="btn primary" style="flex:1" onclick="ExamWidget.saveSetter()">${esc(T("exSave"))}</button>
@@ -107,7 +225,7 @@ const ExamWidget = (() => {
     </div>`;
     m.addEventListener("click", (e) => { if (e.target === m) closeHow(); });
     document.body.appendChild(m);
-    fixDays();
+    fixDays(); loadDates();
   }
   function saveSetter() {
     const g = (id) => +(document.getElementById(id) || {}).value || 0, er = document.getElementById("ewErr");
@@ -126,7 +244,10 @@ const ExamWidget = (() => {
     if (n !== null) {
       out += n === 0
         ? `<div class="ew-exam"><div class="ew-exam-t">${esc(T("exToday"))}</div></div>`
-        : `<div class="ew-exam" onclick="ExamWidget.openSetter()"><div class="ew-exam-l"><b>${esc(T("exLeft"))}</b><span>${esc(fmt(getDay()))}</span></div><div class="ew-exam-n">${n}<small>${esc(T("exDays"))}</small></div></div>`;
+        : `<div class="ew-exam" onclick="ExamWidget.openSetter()"><div class="ew-exam-l"><b>${esc(T("exLeft"))}</b><span>${esc(fmt(getDay()))}</span>${ownRegLine()}</div><div class="ew-exam-n">${n}<small>${esc(T("exDays"))}</small></div></div>`;
+      loadDates();
+    } else {
+      out += officialCard();
     }
     if (widgetOK() && !tipSeen()) {
       out += `<div class="wn-card">
@@ -148,7 +269,7 @@ const ExamWidget = (() => {
       ex.innerHTML = `<label>${esc(T("exLabel"))}</label>
         <div class="ew-row"><div class="ew-cur ${v ? "" : "off"}">${esc(v ? fmt(v) : T("exUnset"))}</div>
         <button class="ew-clear" onclick="twCloseSettings();ExamWidget.openSetter()">${esc(v ? T("exChange") : T("exSet"))}</button></div>
-        <p class="set-note">${esc(T("exNote"))}</p>`;
+        <p class="set-note">${esc(T("exNote"))}</p>${officialHidden() ? `<button class="btn" style="width:100%;margin-top:12px" onclick="ExamWidget.showOfficial()">${esc(T("nxShow"))}</button>` : ""}`;
     }
     const w = document.getElementById("setWidgetSec");
     if (w) {
@@ -184,10 +305,35 @@ const ExamWidget = (() => {
 .ew-steps li{counter-increment:ew;position:relative;padding:11px 0 11px 38px;border-bottom:1px solid var(--bd);font-size:14px;line-height:1.6;color:var(--tx)}
 .ew-steps li:last-child{border-bottom:0}
 .ew-steps li::before{content:counter(ew);position:absolute;left:0;top:11px;width:26px;height:26px;border-radius:50%;background:var(--ac-soft);color:var(--ac);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
-.ew-note{font-size:12.5px;color:var(--tx2);line-height:1.6;margin:0 0 16px}`;
+.ew-note{font-size:12.5px;color:var(--tx2);line-height:1.6;margin:0 0 16px}
+.ew-exam-r{font-size:12px;color:var(--ac);font-weight:600;margin-top:6px;line-height:1.5}
+.ew-nx{border:1px solid var(--bd);border-radius:16px;background:var(--bg2);padding:16px}
+.ew-nx,.ew-nx *{box-sizing:border-box}
+.ew-nx-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ew-nx-h b{font-size:14px;color:var(--tx);white-space:nowrap}
+.ew-nx-h .wn-x{margin-left:auto;flex:none}
+.ew-nx-reg{min-width:0;max-width:150px;-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--bd);border-radius:999px;padding:0 26px 0 12px;font:inherit;font-size:13px;font-weight:600;color:var(--tx2);height:32px;text-overflow:ellipsis}
+.ew-nx-m{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:12px}
+.ew-nx-d{font-size:20px;font-weight:800;color:var(--tx);line-height:1.25}
+.ew-nx-l{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--bd)}
+.ew-nx-l:empty{display:none}
+.ew-nx-l li{padding:10px 0;border-bottom:1px solid var(--bd);font-size:13px;line-height:1.5}
+.ew-nx-l span{display:block;color:var(--tx)}
+.ew-nx-l em{display:block;font-style:normal;font-size:12.5px;color:var(--tx3);margin-top:2px}
+.ew-nx-l em.open{color:var(--ac);font-weight:700}
+.ew-nx-l em.soon{color:var(--tx2);font-weight:600}
+.ew-nx-a{display:block;text-align:center;font-size:13px;font-weight:600;color:var(--tx2);text-decoration:none;padding:12px 0 0}
+.ew-nx-note{font-size:11.5px;color:var(--tx3);line-height:1.6;margin:10px 0 0;text-align:center}
+.ew-nx-none{font-size:13px;color:var(--tx2);line-height:1.6;margin:0}
+.ew-pk-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+.ew-pk-h span{font-size:12.5px;font-weight:600;color:var(--tx2)}
+.ew-pk{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.ew-pk button{background:var(--bg2);border:1px solid var(--bd);border-radius:999px;padding:0 14px;height:38px;font:inherit;font-size:13.5px;font-weight:600;color:var(--tx);cursor:pointer}
+#ewPicks:empty{display:none}
+#ewPicks .ew-nx-none{margin-bottom:16px}`;
     document.head.appendChild(st);
   } catch (e) {}
 
-  return { card, paintSettings, setDay, getDay, daysLeft, openHow, closeHow, dismissTip, widgetOK, openSetter, saveSetter, fixDays };
+  return { card, paintSettings, setDay, getDay, daysLeft, openHow, closeHow, dismissTip, widgetOK, openSetter, saveSetter, fixDays, setRegion, hideOfficial, showOfficial, pick };
 })();
 if (typeof window !== "undefined") window.ExamWidget = ExamWidget;   // const は window に乗らない

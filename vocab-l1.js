@@ -168,7 +168,7 @@ const VOCAB_L1 = [
 {w:"頭",py:"tóu",zy:"ㄊㄡˊ",c:"名",m:{j:"頭",e:"head",k:"머리"},ex:{z:"我今天頭有一點痛。",py:"Wǒ jīntiān tóu yǒu yìdiǎn tòng.",j:"今日は頭が少し痛いです。",e:"My head hurts a little today.",k:"오늘 머리가 조금 아픕니다."}},
 {w:"手",py:"shǒu",zy:"ㄕㄡˇ",c:"名",m:{j:"手",e:"hand",k:"손"},ex:{z:"他的手很大。",py:"Tā de shǒu hěn dà.",j:"彼の手はとても大きいです。",e:"His hands are very big.",k:"그의 손은 아주 큽니다."}},
 {w:"腳",py:"jiǎo",zy:"ㄐㄧㄠˇ",c:"名",m:{j:"足・脚",e:"foot; leg",k:"발, 다리"},ex:{z:"走了一天，我的腳很痛。",py:"Zǒu le yì tiān, wǒ de jiǎo hěn tòng.",j:"一日中歩いて、足がとても痛いです。",e:"After walking all day, my feet really hurt.",k:"하루 종일 걸어서 발이 많이 아픕니다."}},
-{w:"眼睛",py:"yǎnjīng",zy:"ㄧㄢˇ ㄐㄧㄥ",c:"名",m:{j:"目",e:"eye",k:"눈"},ex:{z:"她的眼睛很漂亮。",py:"Tā de yǎnjīng hěn piàoliang.",j:"彼女の目はとてもきれいです。",e:"Her eyes are very pretty.",k:"그녀의 눈은 아주 예쁩니다."}},
+{w:"眼睛",py:"yǎnjīng",zy:"ㄧㄢˇ ㄐㄧㄥ",c:"名",m:{j:"目",e:"eye",k:"눈"},ex:{z:"她的眼睛很漂亮。",py:"Tā de yǎnjīng hěn piàoliàng.",j:"彼女の目はとてもきれいです。",e:"Her eyes are very pretty.",k:"그녀의 눈은 아주 예쁩니다."}},
 {w:"耳朵",py:"ěrduo",zy:"ㄦˇ ˙ㄉㄨㄛ",c:"名",m:{j:"耳",e:"ear",k:"귀"},ex:{z:"我的耳朵不太舒服。",py:"Wǒ de ěrduo bú tài shūfu.",j:"耳の調子があまり良くありません。",e:"My ear does not feel very well.",k:"귀가 좀 불편합니다."}},
 {w:"嘴巴",py:"zuǐba",zy:"ㄗㄨㄟˇ ˙ㄅㄚ",c:"名",m:{j:"口",e:"mouth",k:"입"},ex:{z:"醫生說：請打開嘴巴。",py:"Yīshēng shuō: qǐng dǎkāi zuǐba.",j:"医者は「口を開けてください」と言いました。",e:"The doctor said: please open your mouth.",k:"의사가 말했습니다: 입을 벌려 주세요."}},
 // ── 動物 ──

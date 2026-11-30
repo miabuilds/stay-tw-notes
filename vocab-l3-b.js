@@ -2,7 +2,7 @@
 // 形式: w=繁體字, py=拼音, zy=注音, c=品詞, m=訳(j/e/k), ex=例文(z/py/j/e/k)
 const VOCAB_L3_B = [
 // ── 職場・辦公 ──
-{w:"會議",py:"huìyì",zy:"ㄏㄨㄟˋ ㄧˋ",c:"名",m:{j:"会議",e:"meeting",k:"회의"},ex:{z:"下午三點的會議，麻煩你先幫我準備投影片。",py:"Xiàwǔ sān diǎn de huìyì, máfan nǐ xiān bāng wǒ zhǔnbèi tóuyǐngpiàn.",j:"午後3時の会議のために、先にスライドを準備しておいてもらえますか。",e:"For the three o'clock meeting, could you prepare the slides for me first?",k:"오후 3시 회의를 위해 먼저 슬라이드를 준비해 주시겠어요?"}},
+{w:"會議",py:"huìyì",zy:"ㄏㄨㄟˋ ㄧˋ",c:"名",m:{j:"会議",e:"meeting",k:"회의"},ex:{z:"下午三點的會議，麻煩你先幫我準備投影片。",py:"Xiàwǔ sān diǎn de huìyì, máfán nǐ xiān bāng wǒ zhǔnbèi tóuyǐngpiàn.",j:"午後3時の会議のために、先にスライドを準備しておいてもらえますか。",e:"For the three o'clock meeting, could you prepare the slides for me first?",k:"오후 3시 회의를 위해 먼저 슬라이드를 준비해 주시겠어요?"}},
 {w:"同事",py:"tóngshì",zy:"ㄊㄨㄥˊ ㄕˋ",c:"名",m:{j:"同僚",e:"colleague; coworker",k:"동료"},ex:{z:"我的同事下班後常常約我一起去吃宵夜。",py:"Wǒ de tóngshì xiàbān hòu chángcháng yuē wǒ yìqǐ qù chī xiāoyè.",j:"同僚は仕事の後、よく夜食に誘ってくれます。",e:"My colleagues often invite me out for a late-night snack after work.",k:"제 동료는 퇴근 후에 자주 같이 야식을 먹으러 가자고 합니다."}},
 {w:"請假",py:"qǐngjià",zy:"ㄑㄧㄥˇ ㄐㄧㄚˋ",c:"動",m:{j:"休暇を取る・休みを申請する",e:"to ask for leave",k:"휴가를 내다"},ex:{z:"我明天想請假去看醫生，要先跟主管說一聲。",py:"Wǒ míngtiān xiǎng qǐngjià qù kàn yīshēng, yào xiān gēn zhǔguǎn shuō yìshēng.",j:"明日は病院に行くため休みを取りたいので、先に上司に伝えないと。",e:"I want to take leave tomorrow to see a doctor, so I need to tell my manager first.",k:"내일 병원에 가려고 휴가를 내고 싶어서 먼저 상사에게 말해야 해요."}},
 {w:"準時",py:"zhǔnshí",zy:"ㄓㄨㄣˇ ㄕˊ",c:"形",m:{j:"時間どおり・定刻の",e:"on time; punctual",k:"제시간의"},ex:{z:"台灣的高鐵幾乎都很準時，很少誤點。",py:"Táiwān de gāotiě jīhū dōu hěn zhǔnshí, hěn shǎo wùdiǎn.",j:"台湾の高速鉄道はほぼ時間どおりで、遅れることはめったにありません。",e:"Taiwan's high-speed rail is almost always on time and rarely delayed.",k:"대만 고속철도는 거의 다 제시간에 오고 지연되는 일이 드뭅니다."}},

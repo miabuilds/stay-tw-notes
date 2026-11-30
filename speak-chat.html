@@ -138,8 +138,8 @@ main{flex:1;padding:18px}
 .favitem .fzh rt{font-size:10px;color:var(--ac)}
 </style>
 <script src="icons.js?v=2"></script>
-<script src="py2zy.js?v=4"></script>
-<script src="tbcl.js?v=2"></script>
+<script src="py2zy.js?v=5"></script>
+<script src="tbcl.js?v=3"></script>
 <script src="polyphone.js?v=6"></script>
 <script src="ai-consent.js?v=1"></script>
 </head>
@@ -244,7 +244,7 @@ function ttsLoading(on){ var el=document.getElementById("ttsLoad"); if(!el) retu
   else el.classList.remove("on"); }
 async function speak(txt, voice, zya){
   if(!txt) return; if(recording) return;   // 録音中は鳴らさない(自分の声を拾う)
-  var say=ttsText(txt), seq=++_ttsSeq, key="v3|"+(voice||"f")+"|"+say;
+  var say=ttsText(txt), seq=++_ttsSeq, key="v3|"+(voice||"f")+"|"+say;   // ElevenLabs 試聴(管理者だけ el フラグ)は 2026-11-26 終了。全員 Azure
   var ph=(zya&&zya.length)?[...String(txt)].map((c,i)=>zya[i]?{c,ph:zya[i]}:null).filter(Boolean):phOf(say);
   // 読み指定は破音字だけ。全字に当てると Azure の抑揚・軽声・変調が崩れて聲調が不自然になる(ユーザー指摘 2026-10)
   var POLY_CH=new Set((window.POLYPHONE||[]).map(p=>p.c));
@@ -253,7 +253,7 @@ async function speak(txt, voice, zya){
     var b64=_ttsCache[key];
     if(b64===undefined){
       ttsLoading(true);
-      var r=await fetch("/api/tts",{method:"POST",headers:authH(),body:JSON.stringify({el:1,text:say,voice:voice||"f",ph:ph.map(x=>({c:x.c,ph:x.ph,py:(window.zy2py?window.zy2py(x.ph):"")}))})});
+      var r=await fetch("/api/tts",{method:"POST",headers:authH(),body:JSON.stringify({text:say,voice:voice||"f",ph:ph.map(x=>({c:x.c,ph:x.ph,py:(window.zy2py?window.zy2py(x.ph):"")}))})});
       b64 = r.ok ? ((await r.json()).audio||null) : null; _ttsCache[key]=b64;
     }
     if(seq!==_ttsSeq) return;

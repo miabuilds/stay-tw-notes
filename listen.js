@@ -82,7 +82,7 @@
       ".ls-lv{font-size:12px;color:var(--tx3);font-weight:700;letter-spacing:.06em}",
       ".ls-w{font-family:var(--serif);font-size:46px;font-weight:800;line-height:1.2;margin-top:8px}",
       ".ls-zy{font-family:var(--zhuyin);font-size:16px;color:var(--ac2);margin-top:8px}",
-      ".ls-py{font-size:14px;color:var(--tx3);margin-top:3px}",
+      ".ls-py{font-size:16.5px;color:var(--py,var(--tx2));margin-top:4px}",
       ".ls-m{font-size:16px;color:var(--tx);margin-top:12px;line-height:1.6}",
       ".ls-m.hid{filter:blur(7px)}",
       ".ls-ex{margin-top:16px;padding-top:13px;border-top:1px dashed var(--line);font-size:15px;line-height:1.7}",

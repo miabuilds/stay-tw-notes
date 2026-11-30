@@ -13,6 +13,7 @@
 #   いずれも tw-readings.TW_FIX(台灣讀音)と sandhi_fix(一/不)を通す。
 #
 # 使い方: GOOGLE_TTS_KEY=xxx python3 scripts/tts-regen-articles.py [--dry] [--force]
+#   週更記事(articles-wYYYY-MM.js)も対象。線上を止めないよう TTS_RPM=40 WORKERS=1 を付けて走らせる
 #   出力: ~/Documents/GitHub/stay-tw-audio/tts/<md5(z)[:12]>gp.mp3、audio/manifest.json 更新、
 #         生成分を scripts/audio-sync-r2.sh で R2 へ(失敗しても生成結果は残る)
 import json, os, re, sys, glob, hashlib, base64, time, subprocess, urllib.request, importlib.util, threading, unicodedata
@@ -61,7 +62,7 @@ def parts_from_pypinyin(z):
 
 NODE = r'''
 const fs=require("fs");const o={paras:{},words:{}};
-for(const f of fs.readdirSync(".").filter(f=>/^(articles-\d+|reading-l\d+)\.js$/.test(f)).sort()){
+for(const f of fs.readdirSync(".").filter(f=>/^(articles-\d+|articles-w\d{4}-\d{2}|reading-l\d+)\.js$/.test(f)).sort()){
   const t=fs.readFileSync(f,"utf8");
   const re=/(?:\bz|"z")\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*(?:\bpy|"py")\s*:\s*"((?:[^"\\]|\\.)*)"/g;let m;
   while((m=re.exec(t))) o.paras[JSON.parse('"'+m[1]+'"')]=JSON.parse('"'+m[2]+'"');
@@ -89,10 +90,21 @@ def chunks(parts, limit=4300):
         for k in range(0, len(ch), step): fixed.append(ch[k:k + step])
     return fixed
 
+# 全速で回すと Google の分間上限を食い切り、同じ鍵を使う線上の /api/tts が 502 になる(2026-11 に実際に起きた)。
+# TTS_RPM=40 のように渡すと、合成リクエストの間隔を空ける(スレッドをまたいで 1 本の列に並べる)。未指定は今まで通り。
+_RPM = float(os.environ.get("TTS_RPM", "0") or 0); _rl = threading.Lock(); _next = [0.0]
+def _throttle():
+    if _RPM <= 0: return
+    with _rl:
+        now = time.time(); wait = _next[0] - now
+        _next[0] = max(now, _next[0]) + 60.0 / _RPM
+    if wait > 0: time.sleep(wait)
+
 def synth_one(parts):
     body = json.dumps({"input": {"ssml": ttsg.ssml(parts)}, "voice": {"languageCode": "cmn-TW", "name": "cmn-TW-Wavenet-A"}, "audioConfig": {"audioEncoding": "MP3", "speakingRate": 1.0}}).encode()
     msg = ""
     for att in range(4):
+        _throttle()
         try:
             r = json.load(urllib.request.urlopen(urllib.request.Request("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + KEY, data=body, headers={"Content-Type": "application/json"}), timeout=60))
             if r.get("audioContent"): return base64.b64decode(r["audioContent"])

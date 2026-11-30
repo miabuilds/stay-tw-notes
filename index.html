@@ -45,7 +45,7 @@ html,body{touch-action:manipulation}.ph-life{display:flex;align-items:center;gap
    ====================================================== */
 :root {
   --bg: #FAF8F3; --bg2: #FFFFFF; --bg3: #F2EEE5; --hd: #FAF8F3;
-  --tx: #1C1C1E; --tx2: #6A6A6A; --tx-s: #A9A9A9; --tx3: #A9A9A9;
+  --tx: #1C1C1E; --tx2: #6A6A6A; --tx-s: #A9A9A9; --tx3: #A9A9A9; --py: #3A3A3C;
   --ac: #B8362A; --ac-soft: rgba(184,54,42,.08); --ac2: #2F5D7A;
   --ok: #2F7A5D;
   --bd: #E5DECF; --line: #DDD5C0;
@@ -59,7 +59,7 @@ html,body{touch-action:manipulation}.ph-life{display:flex;align-items:center;gap
 html[data-zhfont="sans"]{--serif:"PingFang TC","Hiragino Sans","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 [data-theme="dark"] {
   --bg: #121113; --bg2: #1B1A1C; --bg3: #1F1E20; --hd: #121113;
-  --tx: #EDE8DE; --tx2: #8F8A7E; --tx-s: #5D5A53; --tx3: #5D5A53;
+  --tx: #EDE8DE; --tx2: #8F8A7E; --tx-s: #5D5A53; --tx3: #5D5A53; --py: #D6D0C4;
   --ac: #E4715F; --ac-soft: rgba(228,113,95,.1); --ac2: #7FA5C2;
   --ok: #4C9B7A;
   --bd: #2C2A27; --line: #2C2A27; --sh: none; --sh2: none;
@@ -155,7 +155,7 @@ button{font-family:inherit}
 .fc-mf-eye{width:15px;height:15px;fill:none;stroke:var(--tx3);stroke-width:1.8;stroke-linecap:round;vertical-align:-2px;margin-left:6px;opacity:.75}
 .fc-word{font-family:var(--serif);font-size:clamp(44px,9vw,64px);font-weight:700;line-height:1.2}
 .fc-zy{font-family:var(--zhuyin);font-size:20px;font-weight:600;color:var(--ac);margin-top:10px;letter-spacing:.1em}
-.fc-py{font-size:17px;color:var(--tx2);margin-top:2px}
+.fc-py{font-size:20px;font-weight:500;color:var(--py);margin-top:3px;letter-spacing:.01em}
 #fcReading{cursor:default;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .fc-reveal{display:none}
 #fcReading.hide{cursor:pointer}
@@ -169,7 +169,7 @@ button{font-family:inherit}
 .fc-ex .ex-z{display:block;margin-bottom:7px}
 .fc-ex .ex-r{display:block}
 .exr-zy{display:block;font-family:var(--zhuyin);font-weight:600;color:var(--ac);letter-spacing:.05em;font-size:15.5px;line-height:1.55}
-.exr-py{display:block;color:var(--tx3);font-size:12.5px;line-height:1.4;margin-top:1px}
+.exr-py{display:block;color:var(--py);font-size:15px;line-height:1.45;margin-top:2px}
 .fc-ex .tr{font-size:13.5px;color:var(--tx2);display:block;margin-top:7px}
 .fc-grade{display:flex;gap:8px;margin-top:14px;width:100%}
 .fc-grade button{flex:1;border:1px solid var(--bd);background:var(--bg3);border-radius:12px;padding:9px 4px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--tx);line-height:1.3}
@@ -205,7 +205,7 @@ button{font-family:inherit}
 .vcard-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .vcard-w{font-family:var(--serif);font-size:26px;font-weight:700}
 .vcard-zy{font-family:var(--zhuyin);font-size:15px;font-weight:600;color:var(--ac);letter-spacing:.06em}
-.vcard-py{font-size:14px;color:var(--tx2)}
+.vcard-py{font-size:15.5px;color:var(--py)}
 .vcard-pos{font-size:10.5px;font-weight:700;color:var(--ac);border:1px solid var(--ac);border-radius:5px;padding:0 5px;margin-left:auto}
 .vcard-m{font-size:15px;font-weight:600;margin-top:4px}
 .vcard-ex{font-size:13.5px;color:var(--tx2);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;line-height:1.8;border-radius:6px}
@@ -227,7 +227,7 @@ button{font-family:inherit}
 .g-eg .zh{color:var(--tx);font-weight:500;cursor:pointer;border-radius:6px;padding:1px 4px}
 @media(hover:hover){.g-eg .zh:hover{background:var(--ac-soft)}}
 .g-eg .zh em{font-style:normal;color:var(--ac);font-weight:700}
-.g-eg .py{font-size:12.5px;color:var(--tx3);display:block}
+.g-eg .py{font-size:14.5px;color:var(--py);display:block}
 .g-eg .tr{font-size:13.5px;color:var(--tx2);display:block;margin-bottom:8px}
 
 /* == Phrases == */
@@ -237,14 +237,14 @@ button{font-family:inherit}
 @media(hover:hover){.ph-item:hover{border-color:var(--ac)}}
 .ph-main{flex:1;min-width:0}
 .ph-z{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.5}
-.ph-py{font-size:13px;color:var(--tx3)}
+.ph-py{font-size:15px;color:var(--py)}
 .ph-m{font-size:14.5px;color:var(--tx2);margin-top:3px}
 .ph-note{font-size:12.5px;color:var(--ac);background:var(--ac-soft);border-radius:8px;padding:6px 10px;margin-top:8px;line-height:1.7}
 
 /* == Quiz == */
 .qz{max-width:520px;margin:0 auto;text-align:center}
 .qz-word{font-family:var(--serif);font-size:clamp(40px,8vw,56px);font-weight:700;margin:8px 0 2px;cursor:pointer}
-.qz-py{color:var(--tx2);font-size:15px;margin-bottom:22px}
+.qz-py{color:var(--py);font-size:17px;margin-bottom:22px}
 .qz-opts{display:grid;gap:10px}
 .qz-opt{border:1px solid var(--bd);background:var(--bg2);color:var(--tx);border-radius:12px;padding:13px 16px;font-size:15.5px;font-weight:600;cursor:pointer;text-align:left}
 @media(hover:hover){.qz-opt:hover{border-color:var(--ac)}}
@@ -298,7 +298,7 @@ button{font-family:inherit}
 .zy-cell:active{transform:scale(.93)}
 .zy-cell.play{border-color:var(--ac);background:var(--ac-soft)}
 .zy-cell .zy-z{font-family:var(--zhuyin);font-size:30px;font-weight:700;line-height:1.15;letter-spacing:.03em}
-.zy-cell .zy-py{font-size:12.5px;color:var(--tx2);margin-top:3px}
+.zy-cell .zy-py{font-size:14px;color:var(--py);margin-top:3px}
 .zy-hint{text-align:center;font-size:13px;color:var(--tx3);margin-bottom:16px}
 .zk-lead{color:var(--tx2);font-size:14px;line-height:1.6;max-width:520px;margin-left:auto;margin-right:auto}
 .zk-board{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;max-width:640px;margin:0 auto 14px}
@@ -360,7 +360,7 @@ button{font-family:inherit}
 .ess-card:active{transform:scale(.97)}
 .ess-w{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.25}
 .ess-zy{font-family:var(--zhuyin);font-size:14px;font-weight:600;color:var(--ac);margin-top:5px;letter-spacing:.04em}
-.ess-py{font-size:12px;color:var(--tx3);margin-top:2px}
+.ess-py{font-size:14px;color:var(--py);margin-top:2px}
 .ess-m{font-size:12.5px;color:var(--tx2);margin-top:7px;line-height:1.45}
 .ess-actions{display:flex;gap:9px;justify-content:center;margin-top:18px}
 .ess-quiz{text-align:center;padding:10px 0}
@@ -402,7 +402,7 @@ button{font-family:inherit}
 .spk-card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:30px 26px;box-shadow:var(--sh2)}
 .spk-z{font-family:var(--serif);font-size:clamp(24px,5vw,32px);font-weight:700;line-height:1.6;cursor:pointer}
 @media(hover:hover){.spk-z:hover{color:var(--ac)}}
-.spk-py{color:var(--tx3);font-size:14px;margin-top:6px}
+.spk-py{color:var(--py);font-size:16px;margin-top:6px}
 .spk-tr{color:var(--tx2);font-size:14.5px;margin-top:4px}
 .spk-mic{width:88px;height:88px;border-radius:50%;border:none;background:var(--ac);color:#fff;font-size:36px;cursor:pointer;margin:22px auto 6px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(184,54,42,.3);transition:transform .15s var(--ease)}
 @media(hover:hover){.spk-mic:hover{transform:scale(1.06)}}
@@ -546,7 +546,7 @@ button{font-family:inherit}
 .rd-line.playing{background:var(--ac-soft)}
 .rd-z{font-family:var(--serif);line-height:2;color:var(--tx);text-align:justify}
 .rd-spk{width:17px;height:17px;color:var(--tx3);flex:none}
-.rd-py{font-size:13px;color:var(--tx3);margin-top:3px}
+.rd-py{font-size:15px;color:var(--py);margin-top:3px}
 .rd-tr{font-size:14px;color:var(--tx2);margin-top:5px;line-height:1.7}
 .rd-h4{font-size:14px;font-weight:700;color:var(--tx2);margin:26px 0 12px;letter-spacing:.02em}
 .rd-voc{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:9px 2px;border-bottom:1px dashed var(--line);cursor:pointer}
@@ -595,13 +595,19 @@ button{font-family:inherit}
 .ar-lock{font-size:10.5px;font-weight:700;color:var(--tx2);background:var(--bg3);border:1px solid var(--bd);border-radius:5px;padding:1px 7px;margin-left:4px;letter-spacing:.02em}
 .ar-freetag{font-size:10.5px;font-weight:700;color:#fff;background:var(--ok);border-radius:5px;padding:1px 8px;margin-left:4px}
 .ar-cat{font-size:12px;color:var(--ac);font-weight:700;letter-spacing:.05em;margin-bottom:6px}
+.ar-lv,.ar-new,.ar-sched{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 7px;margin-right:6px;letter-spacing:.02em;line-height:1.5;vertical-align:1px}
+.ar-lv{color:var(--ac2);border:1px solid var(--ac2)}
+.ar-new{color:#fff;background:var(--ac);border:1px solid var(--ac)}
+.ar-sched{color:var(--tx2);background:var(--bg3);border:1px dashed var(--line)}
+.ar-weekly{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.5;color:var(--tx2);background:var(--ac-soft);border-radius:12px;padding:11px 14px;margin:14px 0 12px}
+.ar-weekly svg{flex:none;color:var(--ac)}
 .ar-zhtitle{font-family:var(--serif);font-size:27px;font-weight:700;line-height:1.3}
 .ar-title{font-size:14px;color:var(--tx3);margin-top:5px}
 .ar-intro{font-size:14px;color:var(--tx2);line-height:1.9;margin:14px 0 4px;padding-left:12px;border-left:2px solid var(--bd)}
 .ar-para{padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ar-z{font-family:var(--serif);font-size:19px;line-height:2;color:var(--tx);text-align:left}
 .ar-z .rd-spk{width:16px;height:16px;color:var(--tx3);margin-left:6px;vertical-align:middle}
-.ar-py{font-size:12.5px;color:var(--tx3);margin-top:6px;line-height:1.8}
+.ar-py{font-size:14.5px;color:var(--py);margin-top:6px;line-height:1.8}
 .ar-tr{font-size:14px;color:var(--tx2);margin-top:8px;line-height:1.9}
 .ar-note{margin-top:24px;background:var(--ac-soft);border-radius:14px;padding:16px 18px;font-size:13.5px;color:var(--tx2);line-height:1.95}
 .ar-note-h{font-size:12px;font-weight:700;color:var(--ac);letter-spacing:.06em;margin-bottom:6px}
@@ -624,7 +630,7 @@ button{font-family:inherit}
 .ar-para{position:relative;padding:14px 46px 14px 6px;border-bottom:1px solid var(--line);border-radius:10px;transition:background .2s}
 .ar-para.playing{background:var(--ac-soft)}
 .ar-z{font-family:var(--serif);text-align:left}
-.ar-w{cursor:pointer;border-bottom:1.5px dotted var(--tx3);padding-bottom:1px;-webkit-tap-highlight-color:transparent}
+.ar-w{cursor:pointer;border-bottom:1px dotted var(--bd);padding-bottom:1px;-webkit-tap-highlight-color:transparent}
 .ar-w:active{background:var(--ac-soft)}
 @media(hover:hover){.ar-w:hover{background:var(--ac-soft);border-color:var(--ac)}}
 /* 逐字ルビ：1 文字ごとに読み（拼音/注音）を真上に。文字・読み・ハイライトが縦にそろう */
@@ -645,16 +651,23 @@ html[data-tone="on"] .zy-t2{color:var(--zt2)}
 html[data-tone="on"] .zy-t3{color:var(--zt3)}
 html[data-tone="on"] .zy-t4{color:var(--zt4)}
 html[data-tone="on"] .zy-t5{color:var(--zt5)}   /* 親要素の letter-spacing で符号が離れて見えるぶんを詰める */
-.rc .rcr-p{white-space:nowrap;opacity:.72;font-size:.86em}
+.rc .rcr-p{white-space:nowrap;color:var(--py);font-size:.92em}
+.rc .rcr-py{white-space:nowrap;color:var(--py);font-size:1.1em;letter-spacing:0}
 .rd-story.rmboth,.ar-body.rmboth{line-height:2.75}
+/* 2026-11-27 逐字標音太亂:每個漢字給固定格寬(字距整齊,不隨拼音長短忽寬忽窄)、行與行拉開、生詞底線變淡 */
+.rmboth .rc.rc-h{min-width:1.8em}
+.rmpy .rc.rc-h{min-width:1.95em}
+.rmboth .rc,.rmpy .rc{margin-bottom:.42em}
 .rc .rct{line-height:1.18;display:block}
 .rc.rc-h{margin:0 .5px}
 .rc.tapc.rc-h{cursor:pointer}
 .rc.said .rct{color:var(--tx2)}
 .rc.said .rcr{color:var(--tx3);opacity:.6}
+.rc.said .rcr-p,.rc.said .rcr-py{color:inherit}
 .rc.on{background:var(--ac)}
 .rc.on .rct{color:#fff}
 .rc.on .rcr{color:#fff;opacity:1}
+.rc.on .rcr-p,.rc.on .rcr-py{color:#fff}
 .ar-pctl{position:absolute;right:6px;top:12px;display:flex;flex-direction:column;gap:6px;align-items:center}
 .ar-para-play{width:36px;height:36px;border-radius:50%;border:1px solid var(--bd);background:var(--bg2);color:var(--tx3);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .ar-para-play .ic{width:18px;height:18px}
@@ -684,7 +697,7 @@ html[data-tone="on"] .zy-t5{color:var(--zt5)}   /* 親要素の letter-spacing �
 .poly-seg button.on{background:var(--ac);color:#fff}
 .poly-card{border:1px solid var(--bd);border-radius:14px;padding:13px 15px;margin-bottom:11px;background:var(--bg2)}
 .poly-card-h{display:flex;align-items:center;gap:6px;font-family:var(--serif);margin-bottom:9px}
-.ar-py{font-size:.72em;color:var(--tx3);margin-top:8px;line-height:1.7}
+.ar-py{font-size:.8em;color:var(--py);margin-top:8px;line-height:1.7}
 .ar-tr{font-size:.8em;color:var(--tx2);margin-top:10px;line-height:1.85;padding-left:11px;border-left:2px solid var(--bd)}
 /* 置底ツールバー */
 .ar-bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(160%);opacity:0;pointer-events:none;z-index:150;display:flex;gap:8px;background:color-mix(in srgb,var(--bg2) 94%,transparent);backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%);border:1px solid var(--line);border-radius:999px;padding:7px 9px;box-shadow:0 8px 30px rgba(0,0,0,.18);transition:transform .28s var(--ease),opacity .2s var(--ease)}
@@ -716,7 +729,7 @@ body.more-open .ar-bar{display:none}
 .ws-alt{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,#ddd);opacity:.8}.ws-alt-r{font-weight:700}
 .ws-def::before{content:"漢 ";font-size:10.5px;color:var(--tx3);vertical-align:1px;letter-spacing:.5px}
 .ws-ex{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line);font-family:var(--serif);font-size:16px;line-height:1.95;color:var(--tx);cursor:pointer}
-.ws-ex .py{display:block;font-family:inherit;font-size:12.5px;color:var(--ac);margin-top:3px;letter-spacing:.01em}
+.ws-ex .py{display:block;font-family:inherit;font-size:14.5px;color:var(--py);margin-top:3px;letter-spacing:.01em}
 .ws-ex .tr{display:block;font-family:inherit;font-size:13px;color:var(--tx2);margin-top:4px;line-height:1.7}
 .ws-srs{margin-top:18px;width:100%;padding:13px;border-radius:12px;border:1px solid var(--ac);background:var(--ac-soft);color:var(--ac);font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.02em}
 .ws-srs:active{transform:translateY(1px)}
@@ -1074,7 +1087,7 @@ body.ls-open{overflow:hidden}
 .ls-sheet-b{font-size:14px;color:var(--tx2);line-height:1.8;margin-bottom:18px}
 .ls-sheet-in .btn{width:100%;padding:14px;font-size:15.5px}
 .ls-sheet-no{margin-top:9px;background:none;border:0;color:var(--tx3)}
-.ls-pyx{color:var(--tx3);font-size:.9em;margin-left:4px}
+.ls-pyx{color:var(--py);font-size:.95em;margin-left:4px}
 .ls-card{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:20px;padding:38px 20px;text-align:center;margin:0 0 16px}
 .ls-save{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--tx3);font-size:22px;line-height:1;cursor:pointer}
 .ls-save.on{color:#e2a321;border-color:#f0d49a;background:#fdf6e6}
@@ -1087,7 +1100,7 @@ body.ls-open{overflow:hidden}
 .ls-w{font-family:var(--serif);font-size:58px;font-weight:700;line-height:1.2;cursor:pointer}
 /* カードの外(4択の問題文)でも使うので、中央寄せはここで持つ */
 .ls-zy{color:var(--ac);font-size:18px;margin-top:8px;letter-spacing:.06em;text-align:center}
-.ls-py{color:var(--tx3);font-size:14.5px;margin-top:2px;text-align:center}
+.ls-py{color:var(--py);font-size:17px;margin-top:3px;text-align:center}
 /* 覚える面。品詞・意味・例文＋その読み。音は語と例文でそれぞれ鳴らす */
 .ls-step{text-align:center;font-size:11.5px;letter-spacing:.08em;color:var(--tx3);margin-bottom:10px}
 .ls-mrow{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;flex-wrap:wrap}
@@ -1379,6 +1392,10 @@ html[data-theme="dark"] .hb-fire.risk{color:#f0c674;background:#3a2f18;border-co
 .persona-opt span{font-size:12.5px;color:var(--tx2);line-height:1.6}
 .persona-opt:active{background:var(--ac-soft)}
 @media(hover:hover){.persona-opt:hover{border-color:var(--ac);background:var(--ac-soft)}}
+.phon-opt{grid-template-columns:92px 1fr !important}
+.phon-opt .phon-eg{grid-row:1/3;align-self:center;text-align:center;font-size:17px !important;font-weight:600;color:var(--py) !important;line-height:1.3 !important;white-space:nowrap}
+.phon-opt .phon-eg-zy{font-family:var(--zhuyin);color:var(--ac) !important;font-size:16px !important}
+.phon-opt .phon-eg i{font-style:normal;font-family:inherit;color:var(--py);font-size:15px}
 .persona-skip{margin-top:14px;background:none;border:none;color:var(--tx3);font-size:13px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
 .qhd{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--tx3);margin-bottom:12px}
 .qclose{margin-left:auto;background:none;border:1px solid var(--bd);color:var(--tx2);border-radius:8px;padding:2px 10px;cursor:pointer}
@@ -1389,7 +1406,7 @@ html[data-theme="dark"] .hb-fire.risk{color:#f0c674;background:#3a2f18;border-co
 .srs-meaning{font-size:21px;font-weight:700;margin:12px 0}
 .srs-ex{font-size:14px;line-height:1.8;border-top:1px dashed var(--line);padding-top:10px;border-radius:8px}
 @media(hover:hover){.srs-ex:hover{background:var(--ac-soft)}}
-.srs-ex .py{display:block;font-size:12px;color:var(--tx3)}
+.srs-ex .py{display:block;font-size:14.5px;color:var(--py)}
 .srs-ex .tr{display:block;font-size:12.5px;color:var(--tx2)}
 /* 文法点の復習カード。表は文型だけ、裏で意味と例文 */
 .srs-gt{font-size:26px!important;line-height:1.35}
@@ -1400,7 +1417,7 @@ html[data-theme="dark"] .hb-fire.risk{color:#f0c674;background:#3a2f18;border-co
 @media(hover:hover){.srs-gex:hover{background:var(--ac-soft)}}
 .srs-gex .z{display:block;font-size:17px;color:var(--tx)}
 .srs-gex .z em{font-style:normal;color:var(--ac);border-bottom:1.5px solid var(--ac)}
-.srs-gex .py{display:block;font-size:12px;color:var(--tx3)}
+.srs-gex .py{display:block;font-size:14.5px;color:var(--py)}
 .srs-gex .tr{display:block;font-size:12.5px;color:var(--tx2)}
 .g-srs{margin-top:14px}
 .srs-btns{display:flex;gap:8px;margin-top:18px}
@@ -1506,7 +1523,7 @@ html[data-theme="dark"] .hb-fire.risk{color:#f0c674;background:#3a2f18;border-co
 .mv-top{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
 .mv-w{font-family:var(--serif);font-size:21px;font-weight:700;cursor:pointer}
 .mv-zy{font-size:12.5px;color:var(--tx2)}
-.mv-py{font-size:12.5px;color:var(--tx3)}
+.mv-py{font-size:14.5px;color:var(--py)}
 .mv-b{font-size:9.5px;font-weight:700;border-radius:999px;padding:1px 7px;letter-spacing:.03em}
 .mv-b-c{color:#4A7C8C;background:rgba(74,124,140,.12)}
 .mv-b-a{color:#8a5a00;background:#fdf1d8}
@@ -1693,7 +1710,7 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
   localStorage.setItem("stw-lang", pick||"en");   // ja/en/ko/vi/id 以外は英語を既定に
 }}catch(e){} })();
 // vi/id なら内容訳マップを同期ロード(init の正規化より前に間に合わせる)。他言語では読み込まない＝軽い。
-(function(){ try{ var l=localStorage.getItem("stw-lang"); if(l==="vi"||l==="id"){ document.write('<script src="content-'+l+'.js?v=5"><\/script>'); } }catch(e){} })();
+(function(){ try{ var l=localStorage.getItem("stw-lang"); if(l==="vi"||l==="id"){ document.write('<script src="content-'+l+'.js?v=6"><\/script>'); } }catch(e){} })();
 /* Google ログインボタンの言語をアプリ言語に合わせて読み込む（hl はスクリプト読込時に決まるため） */
 (function(){ var hl=({ja:"ja",en:"en",ko:"ko",vi:"vi",id:"id"})[localStorage.getItem("stw-lang")]||"ja";
   var s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client?hl="+hl; s.async=true; s.defer=true; document.head.appendChild(s); })();
@@ -1926,6 +1943,19 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
   </div>
   <button class="persona-skip" onclick="pickPersona('')" data-i18n="obSkip">スキップ</button>
 </div></div>
+<!-- 初回：拼音か注音か(2026-11 華語教師の声「学習者の多くは拼音」。既定は変えず、本人に選んでもらう) -->
+<div class="quiz-bg" id="phonBg"><div class="quiz-box" id="phonBox" style="max-width:400px;text-align:center">
+  <h3 style="font-family:var(--serif);font-size:20px;font-weight:700;margin:6px 0 4px" data-i18n="obPhQ">読みはどちらで学びますか？</h3>
+  <p style="font-size:13px;color:var(--tx2);margin-bottom:16px" data-i18n="obPhDesc">あとで設定からいつでも変えられます。</p>
+  <div class="persona-opts">
+    <button class="persona-opt phon-opt" onclick="pickPhon('py')"><span class="phon-eg">nǐ hǎo</span>
+      <b data-i18n="obPhPy">ピンイン</b><span data-i18n="obPhPyD">ローマ字で読みを表示</span></button>
+    <button class="persona-opt phon-opt" onclick="pickPhon('zy')"><span class="phon-eg phon-eg-zy">ㄋㄧˇ ㄏㄠˇ</span>
+      <b data-i18n="obPhZy">注音（ボポモフォ）</b><span data-i18n="obPhZyD">台湾で使われている発音記号</span></button>
+    <button class="persona-opt phon-opt" onclick="pickPhon('both')"><span class="phon-eg phon-eg-zy">ㄋㄧˇ<br><i>nǐ</i></span>
+      <b data-i18n="obPhBoth">両方表示</b><span data-i18n="obPhBothD">注音とピンインを並べて表示</span></button>
+  </div>
+</div></div>
 <!-- トースト -->
 <div class="toast" id="toast"></div>
 <!-- 錯題複習 overlay -->
@@ -2099,43 +2129,43 @@ document.addEventListener("click", function (e) {
 });
 </script>
 
-<script src="i18n.js?v=141"></script>
+<script src="i18n.js?v=143"></script>
 <script src="native-ui.js?v=2"></script>
 <script src="tts.js?v=67"></script>
-<script src="tbcl.js?v=2"></script>
-<script src="vocab-l1.js?v=53"></script>
+<script src="tbcl.js?v=3"></script>
+<script src="vocab-l1.js?v=54"></script>
 <script src="vocab-l2.js?v=54"></script>
 <script src="vocab-l3.js?v=54"></script>
 <script src="vocab-l4.js?v=54"></script>
-<script src="vocab-l5.js?v=54"></script>
+<script src="vocab-l5.js?v=55"></script>
 <script src="vocab-l1-b.js?v=54"></script>
-<script src="vocab-l2-b.js?v=54"></script>
-<script src="vocab-l3-b.js?v=55"></script>
+<script src="vocab-l2-b.js?v=55"></script>
+<script src="vocab-l3-b.js?v=56"></script>
 <script src="vocab-l4-b.js?v=55"></script>
 <script src="vocab-l5-b.js?v=57"></script>
 <script src="vocab-l1-c.js?v=58"></script>
-<script src="vocab-l2-c.js?v=58"></script>
+<script src="vocab-l2-c.js?v=59"></script>
 <script src="vocab-l3-c.js?v=57"></script>
-<script src="vocab-l4-c.js?v=60"></script>
-<script src="vocab-l5-c.js?v=61"></script>
-<script src="vocab-l6.js?v=4"></script>
-<script src="vocab-l6-b.js?v=1"></script>
-<script src="vocab-l1-d.js?v=5"></script>
-<script src="vocab-l2-d.js?v=5"></script>
-<script src="vocab-l3-d.js?v=6"></script>
-<script src="vocab-l4-d.js?v=4"></script>
-<script src="vocab-l5-d.js?v=4"></script>
-<script src="vocab-l6-d.js?v=4"></script>
+<script src="vocab-l4-c.js?v=61"></script>
+<script src="vocab-l5-c.js?v=62"></script>
+<script src="vocab-l6.js?v=5"></script>
+<script src="vocab-l6-b.js?v=2"></script>
+<script src="vocab-l1-d.js?v=6"></script>
+<script src="vocab-l2-d.js?v=6"></script>
+<script src="vocab-l3-d.js?v=7"></script>
+<script src="vocab-l4-d.js?v=5"></script>
+<script src="vocab-l5-d.js?v=6"></script>
+<script src="vocab-l6-d.js?v=6"></script>
 <script src="grammar-l1.js?v=56"></script>
-<script src="grammar-l2.js?v=54"></script>
-<script src="grammar-l3.js?v=55"></script>
-<script src="grammar-l4.js?v=54"></script>
-<script src="grammar-l5.js?v=54"></script>
-<script src="grammar-l6.js?v=2"></script>
+<script src="grammar-l2.js?v=55"></script>
+<script src="grammar-l3.js?v=56"></script>
+<script src="grammar-l4.js?v=56"></script>
+<script src="grammar-l5.js?v=55"></script>
+<script src="grammar-l6.js?v=3"></script>
 <script src="phrases-l1.js?v=53"></script>
 <script src="zhuyin.js?v=5"></script>
 <script src="reading-l1.js?v=54"></script>
-<script src="reading-l2.js?v=53"></script>
+<script src="reading-l2.js?v=54"></script>
 <script src="reading-l3.js?v=54"></script>
 <script src="reading-l4.js?v=54"></script>
 <script src="reading-l5.js?v=54"></script>
@@ -2160,9 +2190,11 @@ document.addEventListener("click", function (e) {
 <script src="articles-18.js?v=57"></script>
 <script src="articles-19.js?v=2"></script>
 <script src="articles-20.js?v=2"></script>
-<script src="writing-data.js?v=52"></script>
+<script src="articles-w2026-12.js?v=1"></script>
+<!-- WEEKLY-ARTICLES -->
+<script src="writing-data.js?v=53"></script>
 <script src="icons.js?v=2"></script>
-<script src="paywall.js?v=122"></script>
+<script src="paywall.js?v=123"></script>
 <script>/* 月費調整預告(11/26 前),到期自動不顯示 */ window.PRICE_NOTICE = { lang: function () { return twGetLang(); }, premium: function () { return Paywall.isPremium(); }, open: function () { Paywall.show("menu"); } };</script>
 <script src="price-notice.js?v=1"></script>
 <script src="essentials.js?v=2"></script>
@@ -2171,21 +2203,22 @@ document.addEventListener("click", function (e) {
 <script src="ai-consent.js?v=1"></script>
 <script src="myvocab.js?v=9"></script>
 <script src="whatsnew.js?v=3"></script>
-<script src="examwidget.js?v=3"></script>
-<script src="lessons.js?v=40"></script>
+<script src="examwidget.js?v=4"></script>
+<script src="lessons.js?v=41"></script>
 <script src="placement.js?v=1"></script>
 <script src="tour.js?v=2"></script>
 <script src="onboard-plan.js?v=2"></script>
 <script src="ytshadow.js?v=31"></script>
-<script src="listen.js?v=7"></script>
-<script src="sister-apps.js?v=2"></script>
+<script src="listen.js?v=8"></script>
+<script src="sister-apps.js?v=3"></script>
 <script>twRenderSister();</script>
 <script src="cancelsurvey.js?v=1"></script>
 <script src="trial-card.js?v=1"></script>
-<script src="websync.js?v=70"></script>
+<script src="websync.js?v=71"></script>
 <script src="ref.js?v=1"></script>
 <script src="srs.js?v=62"></script>
 <script src="mock-exam.js?v=61"></script>
+<script src="tocfl-practice.js?v=1"></script>
 <script src="polyphone.js?v=6"></script>
 <script>
 /* ===== テーマ ===== */
@@ -2400,7 +2433,7 @@ function stwLoadExt(cb){
   if (STW_DICT_EXT) { cb && cb(); return; }
   if (_extLoading) { if (cb) _extLoading.push(cb); return; }
   _extLoading = cb ? [cb] : [];
-  fetch("data/dict-ext.json?v=3").then(r => r.json()).then(j => {
+  fetch("data/dict-ext.json?v=4").then(r => r.json()).then(j => {
     STW_DICT_EXT = j; if (typeof window !== "undefined") window.STW_DICT_EXT = j;
     const cbs = _extLoading; _extLoading = null; cbs.forEach(f => { try { f(); } catch(e){} });
   }).catch(() => {
@@ -2690,8 +2723,8 @@ function loadExZy(cb){
   EX_ZY_LOADING = true;
   // 注音＋(台灣読音に修正した)拼音オーバーレイを並行ロード。EX_PY にあれば ex.py より優先。
   Promise.all([
-    fetch("data/ex-zhuyin.json?v=16").then(r => r.ok ? r.json() : null),
-    fetch("data/ex-pinyin.json?v=2").then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch("data/ex-zhuyin.json?v=18").then(r => r.ok ? r.json() : null),
+    fetch("data/ex-pinyin.json?v=3").then(r => r.ok ? r.json() : null).catch(() => null),
     fetch("data/ex-locale.json?v=3").then(r => r.ok ? r.json() : null).catch(() => null)
   ]).then(([zy, py, loc]) => { EX_ZY = zy || {}; EX_PY = py || {}; EX_LOC = loc || null;
     applyExLocale(); EX_ZY_LOADING = false; if (cb) cb();
@@ -2759,7 +2792,7 @@ function loadRubyMap(cb){
   if (RUBYMAP) { if (cb) cb(); return; }
   if (RUBYMAP_LOADING) return;
   RUBYMAP_LOADING = true;
-  fetch("data/reading-ruby.json?v=11").then(r => r.ok ? r.json() : null).then(m => { RUBYMAP = m || {}; RUBYMAP_LOADING = false; if (cb) cb(); }).catch(() => { RUBYMAP_LOADING = false; });
+  fetch("data/reading-ruby.json?v=14").then(r => r.ok ? r.json() : null).then(m => { RUBYMAP = m || {}; RUBYMAP_LOADING = false; if (cb) cb(); }).catch(() => { RUBYMAP_LOADING = false; });
 }
 // その文字（通し番号 ci）のルビ HTML を返す。both は注音（上）＋拼音（下）の 2 行。
 // 注音の整形。入力は生テキスト、出力は HTML。
@@ -2786,7 +2819,7 @@ if (typeof window !== "undefined") window.twZy = twZy;
 function twRubyHtml(ruby, ci){
   if (!ruby || TW_RUBY_MODE === "off") return "";
   const p = (ruby.p && ruby.p[ci]) || "", z = twZyCanon((ruby.z && ruby.z[ci]) || "");   // 輕聲符号は前に(資料に ㄉㄜ˙ と ˙ㄉㄜ が混在)
-  if (TW_RUBY_MODE === "py") return p;
+  if (TW_RUBY_MODE === "py") return p ? `<span class="rcr-py">${p}</span>` : "";
   if (TW_RUBY_MODE === "zy") return z ? `<span class="rcr-z">${twZy(z)}</span>` : "";
   if (!p && !z) return "";   // both
   return `<span class="rcr-z">${twZy(z)}</span><span class="rcr-p">${p}</span>`;
@@ -2931,6 +2964,20 @@ function pickPersona(key){
   // 以前はここで「はじめての流れ」の帯を出していたが、ハブのステージ一覧が同じことを
   // 言っているので撤去した(同じ内容を 2 箇所で言うと、どちらも読まれない)。
   localStorage.setItem("stw-onboarded", "1");
+  // 次に「拼音/注音」をきく(まだ選んでいない人だけ)。選んだら pickPhon が続きを進める
+  let asked = false; try { asked = !!localStorage.getItem("stw_phon"); } catch (e) {}
+  const pb = document.getElementById("phonBg");
+  if (!asked && pb) { _phonNextKey = key; pb.classList.add("show"); return; }
+  personaNext(key);
+}
+let _phonNextKey = "";
+function pickPhon(m){
+  try { twSetPhMode(m); } catch (e) {}
+  try { if (typeof gtag === "function") gtag("event", "onboard_phon", { mode: m }); } catch (e) {}
+  document.getElementById("phonBg").classList.remove("show");
+  personaNext(_phonNextKey);
+}
+function personaNext(key){
   // 目的を選んだ人 → 「1 日何分 → あなたのプラン」(onboard-plan.js、終わったら TOUR を出す)。スキップした人はそのまま TOUR
   if (key && window.OnboardPlan && !(window.Paywall && Paywall.isPremium())) { try { OnboardPlan.start(key); return; } catch (e) {} }
   try { setTimeout(() => TOUR.start(), 400); } catch (e) {}   // 4 ステップのガイド(飛ばせる・1 回だけ)
@@ -3973,6 +4020,7 @@ function updateSrsBadges(){
 function renderExamHome(){
   const hist = MockExam.history().filter(h => h.level === currentLevel).slice(-8).reverse();
   document.getElementById("examBox").innerHTML = `
+    ${(typeof TocflPractice !== "undefined") ? TocflPractice.homeCard() : ""}
     <p style="font-size:14.5px;color:var(--tx2);line-height:1.9">${twT("exIntro")}</p>
     <p style="font-size:13px;color:var(--tx3);margin:8px 0 18px">${currentLevel.toUpperCase()}・⏱ ${{l1:10,l2:10,l3:12,l4:15,l5:15,l6:15}[currentLevel]} ${twT("exMin")}　<a href="tocfl.html" style="color:var(--ac)">TOCFL Guide →</a></p>
     ${Paywall.quotaBadge("exam")}
@@ -4899,6 +4947,7 @@ window.stwBack = function(){
   try {
     // ① 最上面的彈出視窗/全螢幕
     if (document.querySelector(".tour-box")) { TOUR.close(); return "handled"; }
+    if (on("phonBg")) { document.getElementById("phonBg").classList.remove("show"); personaNext(_phonNextKey); return "handled"; }
     if (on("personaBg")) { pickPersona(""); return "handled"; }
     if (window.OnboardPlan && OnboardPlan.isOpen()) { OnboardPlan.free(); return "handled"; }
     if (on("lsSkipSheet", "on")) { LS.skip(false, true); return "handled"; }
@@ -5006,7 +5055,7 @@ const RD = (() => {
         <button class="rd-tg" id="rdPlayBtn" onclick="RD.playAll()">▶ ${twT("rdPlayAll")}</button>
         <button class="rd-tg js-spd" onclick="cycleTtsSpeed()" title="再生速度">${typeof TTS!=="undefined"&&TTS.getRate?TTS.getRate():1}x</button>
       </div>
-      <div class="rd-story ${TW_RUBY_MODE==="both"?"rmboth":""}" style="font-size:${rdFont}px">${lines}</div>
+      <div class="rd-story ${TW_RUBY_MODE==="both"?"rmboth":TW_RUBY_MODE==="py"?"rmpy":""}" style="font-size:${rdFont}px">${lines}</div>
       <h4 class="rd-h4">${twT("rdVocab")}</h4>
       <div class="rd-vocs">${vocab}</div>
       <div id="rdQ"></div>
@@ -5106,7 +5155,35 @@ function twArticles(){
     (typeof ARTICLES_18 !== "undefined" ? ARTICLES_18 : []),
     (typeof ARTICLES_19 !== "undefined" ? ARTICLES_19 : []),
     (typeof ARTICLES_20 !== "undefined" ? ARTICLES_20 : []),
+    twArtWeeklyAll().filter((a) => TW_ART_PREVIEW || twArtLive(a)),   // 週更記事は必ず最後に足す(既存の番号を動かさない)
   ].flat().map((a) => { const g = twArtGroup(a.cat && a.cat.e); return g ? Object.assign({}, a, { cat: g }) : a; });
+}
+// ── 週更記事(articles-wYYYY-MM.js)。pub:"YYYY-MM-DD" の日の 08:00(台湾時間 UTC+8)に公開。見る人の時差に関係なく同じ瞬間 ──
+// pub の無い昔の記事は今まで通り。?artpreview=1 は確認用で、公開前の記事も「公開予定」の札つきで出す
+const TW_ART_PREVIEW = (() => { try { return new URLSearchParams(location.search).get("artpreview") === "1"; } catch (e) { return false; } })();
+function twArtPubMs(a){ return a && a.pub ? Date.parse(a.pub + "T08:00:00+08:00") : 0; }
+function twArtLive(a){ if (!a.pub) return true; const t = twArtPubMs(a); return isFinite(t) && Date.now() >= t; }   // 日付が壊れていたら出さない
+function twArtIsNew(a){ return !!a.pub && twArtLive(a) && Date.now() - twArtPubMs(a) < 7 * 864e5; }                 // 公開から 1 週間は NEW
+// pub の古い順。公開済みが必ず前に並ぶので、後から公開されても既に出ている記事の番号(AR.open の i)は変わらない
+function twArtWeeklyAll(){
+  const w = (typeof window !== "undefined" && window.STW_ART_WEEKLY) || [];
+  return w.filter((a) => a && a.id && a.pub).map((a, i) => [a, i])
+    .sort((x, y) => (x[0].pub < y[0].pub ? -1 : x[0].pub > y[0].pub ? 1 : x[1] - y[1])).map((x) => x[0]);
+}
+// 次の月曜 08:00(UTC+8)。8 時間足して UTC のゲッターで読むと台湾の暦になる
+function twArtNextDrop(){
+  const t = new Date(Date.now() + 8 * 36e5);
+  let add = (8 - t.getUTCDay()) % 7;
+  if (add === 0 && t.getUTCHours() >= 8) add = 7;
+  const d = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + add));
+  return { ymd: d.toISOString().slice(0, 10), md: (d.getUTCMonth() + 1) + "/" + d.getUTCDate() };
+}
+const twArtMD = (pub) => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(pub || ""); return m ? (+m[1]) + "/" + (+m[2]) : ""; };
+// 級の札(L1–2 / L3–4)・NEW・公開予定。lv / pub のある記事だけ
+function twArtChips(a){
+  const lv = a.lv === "L1-2" ? "L1–2" : a.lv === "L3-4" ? "L3–4" : "";
+  return (lv ? `<span class="ar-lv">${lv}</span>` : "") +
+    (a.pub && !twArtLive(a) ? `<span class="ar-sched">${twT("arSched").replace("{d}", twArtMD(a.pub))}</span>` : (twArtIsNew(a) ? `<span class="ar-new">NEW</span>` : ""));
 }
 // 記事の分類は書いた時期ごとに名前がばらけて 22 個(「自然・旅」と「自然・生態」など)になっていた。表示は 6 つの大分類にまとめる
 function twArtGroup(e){   // function 宣言=巻き上げで、twArticles がどこで先に呼ばれても使える
@@ -5137,7 +5214,9 @@ const AR = (() => {
   const parse = (k,d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v==null?d:v; } catch(e){ return d; } };
 
   function render(){ cur = null; hideBar(); closeWord(); renderList(); }
-  function locked(i){ return i !== 0 && !Paywall.isPremium(); }   // 最初の1本は無料、以降はプレミアム
+  // 最初の1本は無料、以降はプレミアム。週更記事は「その週の初級(L1–2)1 本」だけ公開から 1 週間無料(2026-11-27 Mia:每週放一篇免費)
+  function weekFree(a){ return !!(a && a.pub && a.lv === "L1-2" && twArtIsNew(a)); }
+  function locked(i){ return i !== 0 && !Paywall.isPremium() && !weekFree(twArticles()[i]); }
   let arFilter = "all", arCats = [];
   function renderList(){
     const mk = twMKey(), items = twArticles();
@@ -5145,15 +5224,18 @@ const AR = (() => {
     arCats = [...new Set(items.map(a => a.cat.e))];
     const chips = `<div class="ar-filter"><button class="ar-fc ${arFilter==="all"?"on":""}" onclick="AR.filter(-1)">${twT("arAll")}</button>` +
       arCats.map((c,ci)=>{ const lab = (items.find(a=>a.cat.e===c).cat[mk]) || c; return `<button class="ar-fc ${arFilter===c?"on":""}" onclick="AR.filter(${ci})">${lab}</button>`; }).join("") + `</div>`;
-    const cards = items.map((a,i)=>({a,i})).filter(x => arFilter==="all" || x.a.cat.e===arFilter).map(({a,i})=>{
+    // 並び: 週更記事(新しい順)→ 既存の記事。無料の 1 本(番号 0)は、プレミアムでない人には先頭に残す
+    const allIx = items.map((a,i)=>({a,i})), wk = allIx.filter(x => x.a.pub).reverse(), base = allIx.filter(x => !x.a.pub);
+    const sorted = Paywall.isPremium() ? [...wk, ...base] : [...base.slice(0,1), ...wk, ...base.slice(1)];
+    const cards = sorted.filter(x => arFilter==="all" || x.a.cat.e===arFilter).map(({a,i})=>{
       const lk = locked(i);
-      const tag = lk ? `<span class="ar-lock"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg> ${twT("arLocked")}</span>` : (i===0 ? `<span class="ar-freetag">${twT("arFree")}</span>` : "");
+      const tag = lk ? `<span class="ar-lock"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg> ${twT("arLocked")}</span>` : ((i===0 || (weekFree(a) && !Paywall.isPremium())) ? `<span class="ar-freetag">${twT("arFree")}</span>` : "");
       const prev = (a.paras && a.paras[0] ? a.paras[0].z : "").slice(0, 46);
       // 封面(CC0、images/articles/CREDITS.md)。無い時は img を消して色だけ残す
       return `<button class="ar-card ${lk?"locked":""}" onclick="AR.open(${i},'list')">
         <span class="ar-card-im"><img src="images/articles/${a.id}.jpg" alt="" width="600" height="600" loading="lazy" decoding="async" onerror="this.remove()"></span>
         <span class="ar-card-b">
-        <div class="ar-card-cat">${a.cat[mk] || a.cat.e || a.cat.j}${readDone(a.id) ? ` ・ <span class="rd-ok">${twT("rdRead")}</span>` : ""} ${tag}</div>
+        <div class="ar-card-cat">${twArtChips(a)}${a.cat[mk] || a.cat.e || a.cat.j}${readDone(a.id) ? ` ・ <span class="rd-ok">${twT("rdRead")}</span>` : ""} ${tag}</div>
         <div class="ar-card-zh">${a.zhTitle}</div>
         <div class="ar-card-t">${a.title[mk] || a.title.e || a.title.j}</div>
         <div class="ar-card-prev">${prev}…</div>
@@ -5162,7 +5244,13 @@ const AR = (() => {
     }).join("");
     const nFav = artFavList().length;
     const favBtn = `<div style="text-align:center;margin:2px 0 10px"><button class="wb-link" onclick="AR.openFav()">★ ${twT("arFavTitle")}${nFav?` (${nFav})`:""}</button></div>`;
-    box().innerHTML = `<div class="il-lead"><img class="il" src="images/il/09_reading.webp" alt="" width="84" height="84" style="width:84px;height:84px"><p class="rd-lead">${twT("arLead")}</p></div>` + favBtn + chips + cards;
+    box().innerHTML = `<div class="il-lead"><img class="il" src="images/il/09_reading.webp" alt="" width="84" height="84" style="width:84px;height:84px"><p class="rd-lead">${twT("arLead")}</p></div>` + weeklyNote() + favBtn + chips + cards;
+  }
+  // 「毎週月曜に新しい記事 · 次回 M/D」。次回の日付は、その日に公開予定の記事が実際に入っている時だけ出す(無い更新を約束しない)
+  function weeklyNote(){
+    const all = twArtWeeklyAll(); if (!all.length) return "";
+    const nx = twArtNextDrop(), has = all.some(a => a.pub === nx.ymd);
+    return `<div class="ar-weekly">${icon("calendar",{size:15})}<span>${twT("arWeekly")}${has ? ` · ${twT("arWeeklyNext").replace("{d}", nx.md)}` : ""}</span></div>`;
   }
   function filter(ci){ arFilter = ci < 0 ? "all" : arCats[ci]; renderList(); }
   let fromHub = false;
@@ -5197,12 +5285,12 @@ const AR = (() => {
         <div class="ar-fontctl"><button onclick="AR.font(-1)">A<small>−</small></button><button onclick="AR.font(1)">A<small>＋</small></button></div>
       </div>
       <div class="ar-hero"><img src="images/articles/${a.id}.jpg" alt="" width="600" height="600" decoding="async" onerror="this.parentNode.remove()"></div>
-      <div class="ar-cat">${a.cat[mk] || a.cat.e || a.cat.j}</div>
+      <div class="ar-cat">${twArtChips(a)}${a.cat[mk] || a.cat.e || a.cat.j}</div>
       <h3 class="ar-zhtitle">${a.zhTitle}</h3>
       <div class="ar-title">${a.title[mk] || a.title.e || a.title.j}</div>
       <p class="ar-intro">${a.intro[mk] || a.intro.e || a.intro.j}</p>
       <div class="ar-tips">${twT("arTapHint")}</div>
-      <div class="ar-body ${TW_RUBY_MODE==="both"?"rmboth":""}" style="font-size:${arFont}px">${paras}</div>
+      <div class="ar-body ${TW_RUBY_MODE==="both"?"rmboth":TW_RUBY_MODE==="py"?"rmpy":""}" style="font-size:${arFont}px">${paras}</div>
       <h4 class="rd-h4">${twT("rdVocab")}</h4>
       <div class="rd-vocs">${vocab}</div>
       ${(a.vocab&&a.vocab.length)?`<div style="text-align:center;margin:20px 0 4px"><button class="btn primary" onclick="AR.quiz()">${twT("arQuiz")}</button></div>`:""}
@@ -5435,7 +5523,7 @@ function twNormalizeContent(){
   try{ twFillViId(GRAMMAR_BY_LEVEL, s); }catch(e){}
   try{ if(typeof PHRASES_L1!=="undefined") twFillViId(PHRASES_L1, s); }catch(e){}
   try{ [typeof READING_L1!=="undefined"&&READING_L1,typeof READING_L2!=="undefined"&&READING_L2,typeof READING_L3!=="undefined"&&READING_L3,typeof READING_L4!=="undefined"&&READING_L4,typeof READING_L5!=="undefined"&&READING_L5,typeof READING_L6!=="undefined"&&READING_L6].forEach(r=>r&&twFillViId(r,s)); }catch(e){}
-  try{ twFillViId(twArticles(), s); }catch(e){}
+  try{ twFillViId(twArticles(), s); twFillViId(twArtWeeklyAll(), s); }catch(e){}
 }
 (function init(){
   twNormalizeContent();

@@ -20,11 +20,11 @@
 <script src="icons.js?v=2"></script>
 <script src="analytics.js?v=52"></script>
 <style>
-:root{--bg:#FAF8F3;--bg2:#FFFFFF;--bg3:#F2EEE5;--tx:#1C1C1E;--tx2:#6A6A6A;--tx3:#A9A9A9;
+:root{--bg:#FAF8F3;--bg2:#FFFFFF;--bg3:#F2EEE5;--tx:#1C1C1E;--tx2:#6A6A6A;--tx3:#A9A9A9;--py:#3A3A3C;
  --ac:#B8362A;--ac-soft:rgba(184,54,42,.08);--ac2:#2F5D7A;--ok:#2F7A5D;--bd:#E5DECF;--line:#DDD5C0;--hh:56px;
  --serif:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho","游明朝","Songti TC",serif;
  --zhuyin:"PingFang TC","Heiti TC","Microsoft JhengHei","Noto Sans TC","Hiragino Sans",sans-serif}
-[data-theme="dark"]{--bg:#121113;--bg2:#1B1A1C;--bg3:#1F1E20;--tx:#EDE8DE;--tx2:#8F8A7E;--tx3:#5D5A53;
+[data-theme="dark"]{--bg:#121113;--bg2:#1B1A1C;--bg3:#1F1E20;--tx:#EDE8DE;--tx2:#8F8A7E;--tx3:#5D5A53;--py:#D6D0C4;
  --ac:#E4715F;--ac-soft:rgba(228,113,95,.12);--ac2:#7FA5C2;--ok:#4C9B7A;--bd:#2C2A27;--line:#2C2A27}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{overflow-x:hidden}
@@ -62,7 +62,7 @@ h3{font-family:var(--serif);font-size:20px;margin:36px 0 6px}
 .old{color:var(--tx3);text-decoration:line-through}
 .arr{color:var(--tx3);font-size:13px}
 .new{color:var(--ac);font-weight:700}
-.py{font-family:inherit;font-size:12px;color:var(--tx3);font-weight:400}
+.py{font-family:inherit;font-size:14px;color:var(--py);font-weight:400}
 .exw{font-size:12.5px;color:var(--tx2);margin-top:3px}
 .exw b{color:var(--tx);font-weight:600}
 .exw .z{font-family:var(--zhuyin);color:var(--ac2)}
@@ -155,6 +155,8 @@ const T = {
   ctxTing:"地名の「町」は ㄉㄧㄥ。田のあぜ道の意味では ㄊㄧㄥˇ。",
   ctxJin:"「盡快」は ㄐㄧㄣˋ。「儘快」と書くときは ㄐㄧㄣˇ で、別の字です。",
   logH:"修正記録",logSub:"いつ、何を直したか。",
+  log0H:"TOCFL公式語彙表でサイト全体を再点検",
+  log0P:"台湾の華語教師の方からのご指摘を受け、単語・例文・文法・会話・記事・タップ辞書まで、すべての読みを華語文能力測験（TOCFL）の公式語彙表（国家教育研究院・14,452語）と照合しました。約600か所を修正し、音声227件を作り直しています。いちばん多かったのは、例文に残っていた軽声（漂亮・便宜・衣服など）で、公式表どおり本来の声調に直しました。",
   log1H:"例文4つの読みを修正",
   log1P:"全単語・全例文（24,361字）を辞典と突き合わせ、4か所を直しました。注音の表示と音声の両方を作り直しています。",
   log1L:["西門町 <code>ㄉㄧㄥˇ</code> → <code>ㄉㄧㄥ</code>","盡快 <code>ㄐㄧㄣˇ</code> → <code>ㄐㄧㄣˋ</code>","成績 <code>ㄐㄧˋ</code> → <code>ㄐㄧ</code>（台湾の読み）","跡象 <code>ㄐㄧˋ</code> → <code>ㄐㄧ</code>（台湾の読み）"],
@@ -175,6 +177,8 @@ const T = {
   ctxTing:"In place names 町 is ㄉㄧㄥ. Meaning a path between fields, it's ㄊㄧㄥˇ.",
   ctxJin:"盡快 is ㄐㄧㄣˋ. Written 儘快 it's ㄐㄧㄣˇ — a different character.",
   logH:"Correction log",logSub:"What we changed, and when.",
+  log0H:"Whole site re-checked against the official TOCFL word list",
+  log0P:"After feedback from a Mandarin teacher in Taiwan, we compared every reading on the site (words, example sentences, grammar, dialogues, articles and the tap-to-look-up dictionary) with the official TOCFL word list (National Academy for Educational Research, 14,452 words). About 600 places were corrected and 227 audio clips re-recorded. The most common fix: example sentences that still used a neutral tone (漂亮, 便宜, 衣服…) now use the full tone given in the official list.",
   log1H:"Four example-sentence readings fixed",
   log1P:"We checked every word and example sentence (24,361 characters) against the dictionary and corrected four. Both the Zhuyin shown and the audio were regenerated.",
   log1L:["西門町 <code>ㄉㄧㄥˇ</code> → <code>ㄉㄧㄥ</code>","盡快 <code>ㄐㄧㄣˇ</code> → <code>ㄐㄧㄣˋ</code>","成績 <code>ㄐㄧˋ</code> → <code>ㄐㄧ</code> (Taiwan reading)","跡象 <code>ㄐㄧˋ</code> → <code>ㄐㄧ</code> (Taiwan reading)"],
@@ -195,6 +199,8 @@ const T = {
   ctxTing:"지명의 町은 ㄉㄧㄥ. 논두렁이라는 뜻일 때는 ㄊㄧㄥˇ.",
   ctxJin:"盡快는 ㄐㄧㄣˋ. 儘快라고 쓰면 ㄐㄧㄣˇ이고 다른 글자예요.",
   logH:"수정 기록",logSub:"언제 무엇을 고쳤는지.",
+  log0H:"TOCFL 공식 어휘표로 사이트 전체 재점검",
+  log0P:"대만 화어 선생님의 지적을 받고, 단어·예문·문법·회화·기사·탭 사전까지 모든 발음을 화어문능력시험(TOCFL) 공식 어휘표(국가교육연구원, 14,452단어)와 대조했습니다. 약 600곳을 고치고 음성 227개를 다시 만들었어요. 가장 많았던 것은 예문에 남아 있던 경성(漂亮·便宜·衣服 등)으로, 공식 표대로 원래 성조로 고쳤습니다.",
   log1H:"예문 4개의 발음 수정",
   log1P:"모든 단어와 예문(24,361자)을 사전과 대조해 4곳을 고쳤습니다. 표시되는 주음과 음성을 모두 다시 만들었어요.",
   log1L:["西門町 <code>ㄉㄧㄥˇ</code> → <code>ㄉㄧㄥ</code>","盡快 <code>ㄐㄧㄣˇ</code> → <code>ㄐㄧㄣˋ</code>","成績 <code>ㄐㄧˋ</code> → <code>ㄐㄧ</code>(대만 발음)","跡象 <code>ㄐㄧˋ</code> → <code>ㄐㄧ</code>(대만 발음)"],
@@ -215,6 +221,8 @@ const T = {
   ctxTing:"Trong tên địa danh, 町 đọc ㄉㄧㄥ. Khi mang nghĩa bờ ruộng thì đọc ㄊㄧㄥˇ.",
   ctxJin:"盡快 đọc ㄐㄧㄣˋ. Viết là 儘快 thì đọc ㄐㄧㄣˇ, đó là chữ khác.",
   logH:"Nhật ký sửa",logSub:"Sửa gì, sửa lúc nào.",
+  log0H:"Rà soát lại toàn trang theo bảng từ vựng chính thức của TOCFL",
+  log0P:"Sau góp ý của một giáo viên tiếng Hoa ở Đài Loan, chúng mình đối chiếu mọi cách đọc trên trang (từ vựng, câu ví dụ, ngữ pháp, hội thoại, bài viết và từ điển chạm để tra) với bảng từ vựng chính thức của kỳ thi TOCFL (Viện Nghiên cứu Giáo dục Quốc gia, 14.452 từ). Đã sửa khoảng 600 chỗ và thu lại 227 đoạn audio. Nhiều nhất là các câu ví dụ còn đọc thanh nhẹ (漂亮, 便宜, 衣服…), nay đọc đủ thanh điệu theo bảng chính thức.",
   log1H:"Sửa cách đọc trong 4 câu ví dụ",
   log1P:"Chúng mình đối chiếu toàn bộ từ vựng và câu ví dụ (24.361 chữ) với từ điển và sửa 4 chỗ. Cả phần Zhuyin hiển thị lẫn audio đều được tạo lại.",
   log1L:["西門町 <code>ㄉㄧㄥˇ</code> → <code>ㄉㄧㄥ</code>","盡快 <code>ㄐㄧㄣˇ</code> → <code>ㄐㄧㄣˋ</code>","成績 <code>ㄐㄧˋ</code> → <code>ㄐㄧ</code> (cách đọc Đài Loan)","跡象 <code>ㄐㄧˋ</code> → <code>ㄐㄧ</code> (cách đọc Đài Loan)"],
@@ -235,6 +243,8 @@ const T = {
   ctxTing:"Pada nama tempat, 町 dibaca ㄉㄧㄥ. Kalau artinya pematang sawah, dibaca ㄊㄧㄥˇ.",
   ctxJin:"盡快 dibaca ㄐㄧㄣˋ. Kalau ditulis 儘快 dibaca ㄐㄧㄣˇ, itu huruf yang berbeda.",
   logH:"Catatan perbaikan",logSub:"Apa yang diubah dan kapan.",
+  log0H:"Seluruh situs dicek ulang dengan daftar kata resmi TOCFL",
+  log0P:"Setelah mendapat masukan dari seorang guru Mandarin di Taiwan, kami mencocokkan semua cara baca di situs (kosakata, contoh kalimat, tata bahasa, percakapan, artikel, dan kamus ketuk) dengan daftar kata resmi ujian TOCFL (National Academy for Educational Research, 14.452 kata). Sekitar 600 titik diperbaiki dan 227 klip audio direkam ulang. Yang paling banyak: contoh kalimat yang masih memakai nada netral (漂亮, 便宜, 衣服…) kini memakai nada penuh sesuai daftar resmi.",
   log1H:"Perbaikan cara baca di 4 contoh kalimat",
   log1P:"Kami mencocokkan seluruh kosakata dan contoh kalimat (24.361 huruf) dengan kamus dan memperbaiki 4 titik. Zhuyin yang ditampilkan maupun audionya sama-sama dibuat ulang.",
   log1L:["西門町 <code>ㄉㄧㄥˇ</code> → <code>ㄉㄧㄥ</code>","盡快 <code>ㄐㄧㄣˇ</code> → <code>ㄐㄧㄣˋ</code>","成績 <code>ㄐㄧˋ</code> → <code>ㄐㄧ</code> (cara baca Taiwan)","跡象 <code>ㄐㄧˋ</code> → <code>ㄐㄧ</code> (cara baca Taiwan)"],
@@ -305,7 +315,9 @@ function renderCtx(){
   </div>`).join("");
 }
 function renderLog(){
+  const l0=["漂亮 <code>ㄆㄧㄠˋ ˙ㄌㄧㄤ</code> → <code>ㄆㄧㄠˋ ㄌㄧㄤˋ</code>","便宜 <code>ㄆㄧㄢˊ ˙ㄧ</code> → <code>ㄆㄧㄢˊ ㄧˊ</code>","衣服 <code>ㄧ ˙ㄈㄨ</code> → <code>ㄧ ㄈㄨˊ</code>","東西 <code>ㄉㄨㄥ ㄒㄧ</code> → <code>ㄉㄨㄥ ˙ㄒㄧ</code>","切水果 <code>ㄑㄧㄝˋ</code> → <code>ㄑㄧㄝ</code>","一艘船 <code>ㄙㄡ</code> → <code>ㄙㄠ</code>","築巢 <code>ㄓㄨˋ</code> → <code>ㄓㄨˊ</code>","主播 <code>ㄅㄛ</code> → <code>ㄅㄛˋ</code>"];
   const items=[
+    {d:"2026-11-27",h:t("log0H"),p:t("log0P"),l:l0},
     {d:"2026-09-19",h:t("log1H"),p:t("log1P"),l:t("log1L")},
     {d:"2026-09-09",h:t("log2H"),p:t("log2P")},
     {d:"2026-09",h:t("log3H"),p:t("log3P")}

@@ -734,6 +734,23 @@ const LS = (() => {
       `<div class="ls-opts">${q.opts.map((o, i) => `<button class="ls-opt" onclick="LS.pick(${i})">${q.kind === "zhuyin" ? zyOpt(o) : esc(o)}</button>`).join("")}</div><div id="lsAfter"></div>`;
     if (q.kind === "listen") say(v.w);
   }
+  // 並べかえの別解。中国語は「夏天我最愛吃冰淇淋」も「我夏天最愛吃冰淇淋」も正しい
+  // (2026-11 報告:ネイティブに正しいと言われた語順が不正解になった)。
+  // 文頭の「時間詞の並び＋主語」と「主語＋時間詞の並び」を入れ替えた形だけ認める。それ以外の語順は今まで通り。
+  const ORD_TIME = /^(今天|明天|昨天|後天|前天|每天|天天|現在|剛才|剛剛|最近|以前|以後|平常|有時候|早上|上午|中午|下午|晚上|半夜|今年|明年|去年|每年|春天|夏天|秋天|冬天|週末|周末|平日|假日|這個月|下個月|上個月|這個星期|下個星期|上個星期|這個禮拜|下個禮拜|上個禮拜|下次|上次|這次|(星期|禮拜|週|周)[一二三四五六日天])$/;
+  const ORD_SUBJ = /^(我|你|妳|您|他|她|我們|你們|他們|她們|大家|爸爸|媽媽|哥哥|姐姐|姊姊|弟弟|妹妹|老師|朋友)$/;
+  function ordAlt(parts) {
+    const p = parts || [], out = [];
+    let n = 0;
+    if (ORD_SUBJ.test(p[0])) {                       // 主語＋時間詞… → 時間詞…＋主語
+      n = 1; while (n < p.length && ORD_TIME.test(p[n])) n++;
+      if (n > 1 && n < p.length) out.push(p.slice(1, n).concat(p[0], p.slice(n)));
+    } else {                                         // 時間詞…＋主語 → 主語＋時間詞…
+      while (n < p.length && ORD_TIME.test(p[n])) n++;
+      if (n > 0 && n < p.length - 1 && ORD_SUBJ.test(p[n])) out.push([p[n]].concat(p.slice(0, n), p.slice(n + 1)));
+    }
+    return out;
+  }
   // 並べかえ: 押した語を下の枠へ。枠を押すと 1 つ戻す
   function ord(i) {
     const q = queue[idx]; if (!q || q.kind !== "order") return;
@@ -749,7 +766,7 @@ const LS = (() => {
   }
   function ordDone() {
     const q = queue[idx]; if (!q || q.kind !== "order") return;
-    const ok = q.built.join("\u0001") === q.ans;
+    const ok = q.built.join("\u0001") === q.ans || ordAlt(q.parts).some((a) => a.join("\u0001") === q.built.join("\u0001"));
     asked++; if (ok) score++; else wrong[q.w] = 1;
     const v = W[q.w], ex = v && v.ex;
     document.querySelectorAll("#lsStage .ls-chip").forEach((b) => { b.disabled = true; });

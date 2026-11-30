@@ -134,7 +134,7 @@ const VOCAB_L1_D = [
 {"w":"不錯","py":"búcuò","zy":"ㄅㄨˊ ㄘㄨㄛˋ","c":"形","m":{"j":"悪くない、なかなか良い","e":"not bad; pretty good","k":"괜찮다, 나쁘지 않다"},"ex":{"z":"這家店的咖啡不錯。","py":"Zhè jiā diàn de kāfēi búcuò.","j":"この店のコーヒーはなかなか美味しいです。","e":"The coffee at this shop is pretty good.","k":"이 가게 커피는 꽤 괜찮아요."},"pro":1},
 {"w":"低","py":"dī","zy":"ㄉㄧ","c":"形","m":{"j":"低い","e":"low","k":"낮다"},"ex":{"z":"這張桌子很低。","py":"Zhè zhāng zhuōzi hěn dī.","j":"このテーブルはとても低いです。","e":"This table is very low.","k":"이 테이블은 아주 낮아요."},"pro":1},
 {"w":"黑","py":"hēi","zy":"ㄏㄟ","c":"形","m":{"j":"黒い","e":"black","k":"검다, 검은색"},"ex":{"z":"那隻貓是黑色的。","py":"Nà zhī māo shì hēisè de.","j":"あの猫は黒色です。","e":"That cat is black.","k":"저 고양이는 검은색이에요."},"pro":1},
-{"w":"紅","py":"hóng","zy":"ㄏㄨㄥˊ","c":"形","m":{"j":"赤い","e":"red","k":"빨갛다, 빨간색"},"ex":{"z":"我喜歡紅色的衣服。","py":"Wǒ xǐhuān hóngsè de yīfu.","j":"私は赤い色の服が好きです。","e":"I like red clothes.","k":"저는 빨간색 옷을 좋아해요."},"pro":1},
+{"w":"紅","py":"hóng","zy":"ㄏㄨㄥˊ","c":"形","m":{"j":"赤い","e":"red","k":"빨갛다, 빨간색"},"ex":{"z":"我喜歡紅色的衣服。","py":"Wǒ xǐhuān hóngsè de yīfú.","j":"私は赤い色の服が好きです。","e":"I like red clothes.","k":"저는 빨간색 옷을 좋아해요."},"pro":1},
 {"w":"美","py":"měi","zy":"ㄇㄟˇ","c":"形","m":{"j":"美しい","e":"beautiful","k":"아름답다"},"ex":{"z":"這裡的風景很美。","py":"Zhèlǐ de fēngjǐng hěn měi.","j":"ここの景色はとても美しい。","e":"The scenery here is very beautiful.","k":"이곳의 풍경은 매우 아름다워요."},"pro":1},
 {"w":"痛","py":"tòng","zy":"ㄊㄨㄥˋ","c":"形","m":{"j":"痛い","e":"painful; to hurt","k":"아프다"},"ex":{"z":"昨天摔倒，膝蓋很痛。","py":"Zuótiān shuāidǎo, xīgài hěn tòng.","j":"昨日転んで、膝がとても痛い。","e":"I fell yesterday, my knee really hurts.","k":"어제 넘어져서 무릎이 많이 아프다."},"pro":1},
 {"w":"又","py":"yòu","zy":"ㄧㄡˋ","c":"副","m":{"j":"また、再び（すでに起こった動作）","e":"again (referring to a past occurrence)","k":"또, 다시"},"ex":{"z":"他今天又遲到了。","py":"Tā jīntiān yòu chídào le.","j":"彼は今日また遅刻した。","e":"He was late again today.","k":"그는 오늘 또 지각했다."},"pro":1},
@@ -165,7 +165,7 @@ const VOCAB_L1_D = [
 {"w":"哪","py":"nǎ","zy":"ㄋㄚˇ","c":"代","m":{"j":"どの","e":"which","k":"어느"},"ex":{"z":"你要坐哪班公車？","py":"Nǐ yào zuò nǎ bān gōngchē?","j":"あなたはどのバスに乗りたいですか？","e":"Which bus do you want to take?","k":"당신은 어느 버스를 타고 싶어요?"},"pro":1},
 {"w":"怎麼樣","py":"zěnmeyàng","zy":"ㄗㄣˇ ˙ㄇㄜ ㄧㄤˋ","c":"代","m":{"j":"どうですか、どんな様子","e":"how (about it); how is it","k":"어때요"},"ex":{"z":"今天天氣怎麼樣?","py":"Jīntiān tiānqì zěnmeyàng?","j":"今日の天気はどうですか?","e":"How's the weather today?","k":"오늘 날씨 어때요?"},"pro":1},
 {"w":"他們","py":"tāmen","zy":"ㄊㄚ ˙ㄇㄣ","c":"代","m":{"j":"彼ら","e":"they","k":"그들"},"ex":{"z":"他們是我的同學。","py":"Tāmen shì wǒ de tóngxué.","j":"彼らは私のクラスメートです。","e":"They are my classmates.","k":"그들은 제 반 친구입니다."},"pro":1},
-{"w":"妳","py":"nǐ","zy":"ㄋㄧˇ","c":"代","m":{"j":"あなた（女性）","e":"you (female)","k":"당신 (여성)"},"ex":{"z":"妳今天很漂亮。","py":"Nǐ jīntiān hěn piàoliang.","j":"あなたは今日とてもきれいです。","e":"You look beautiful today.","k":"당신은 오늘 정말 예뻐요."},"pro":1},
+{"w":"妳","py":"nǐ","zy":"ㄋㄧˇ","c":"代","m":{"j":"あなた（女性）","e":"you (female)","k":"당신 (여성)"},"ex":{"z":"妳今天很漂亮。","py":"Nǐ jīntiān hěn piàoliàng.","j":"あなたは今日とてもきれいです。","e":"You look beautiful today.","k":"당신은 오늘 정말 예뻐요."},"pro":1},
 {"w":"你們","py":"nǐmen","zy":"ㄋㄧˇ ˙ㄇㄣ","c":"代","m":{"j":"あなたたち","e":"you (plural)","k":"당신들, 여러분"},"ex":{"z":"你們是台灣人嗎?","py":"Nǐmen shì Táiwānrén ma?","j":"あなたたちは台湾人ですか？","e":"Are you (plural) Taiwanese?","k":"여러분은 대만 사람이에요?"},"pro":1},
 {"w":"甚麼","py":"shénme","zy":"ㄕㄣˊ ˙ㄇㄜ","c":"代","m":{"j":"何","e":"what","k":"무엇, 뭐"},"ex":{"z":"你在吃甚麼?","py":"Nǐ zài chī shénme?","j":"何を食べているの？","e":"What are you eating?","k":"뭐 먹고 있어요?"},"pro":1},
 {"w":"它","py":"tā","zy":"ㄊㄚ","c":"代","m":{"j":"それ(人以外を指す)","e":"it (for animals or things)","k":"그것"},"ex":{"z":"這是我的狗,它很可愛。","py":"Zhè shì wǒ de gǒu, tā hěn kěài.","j":"これは私の犬で、とてもかわいい。","e":"This is my dog; it's very cute.","k":"이것은 내 강아지인데, 아주 귀엽다."},"pro":1},
@@ -184,7 +184,7 @@ const VOCAB_L1_D = [
 {"w":"吧","py":"ba","zy":"˙ㄅㄚ","c":"助","m":{"j":"〜しましょう（提案）","e":"(suggestion particle)","k":"~하자(제안)"},"ex":{"z":"我們一起去吧。","py":"Wǒmen yìqǐ qù ba.","j":"一緒に行きましょう。","e":"Let's go together.","k":"우리 같이 가자."},"pro":1},
 {"w":"的","py":"de","zy":"˙ㄉㄜ","c":"助","m":{"j":"〜の（所有・修飾）","e":"(possessive particle)","k":"~의(소유격)"},"ex":{"z":"這是我的腳踏車。","py":"Zhè shì wǒ de jiǎotàchē.","j":"これは私の自転車だ。","e":"This is my bicycle.","k":"이건 제 자전거예요."},"pro":1},
 {"w":"多久","py":"duōjiǔ","zy":"ㄉㄨㄛ ㄐㄧㄡˇ","c":"疑","m":{"j":"どのくらい（時間）","e":"how long","k":"얼마나（시간）"},"ex":{"z":"從這裡到捷運站要多久？","py":"Cóng zhèlǐ dào jiéyùnzhàn yào duōjiǔ?","j":"ここから捷運の駅までどのくらいかかりますか。","e":"How long does it take from here to the MRT station?","k":"여기서 지하철역까지 얼마나 걸려요?"},"pro":1},
-{"w":"為什麼","py":"wèishénme","zy":"ㄨㄟˋ ㄕㄣˊ ˙ㄇㄛ","c":"疑","m":{"j":"なぜ、どうして","e":"why","k":"왜"},"ex":{"z":"你為什麼不吃飯？","py":"Nǐ wèishénme bù chīfàn?","j":"どうしてご飯を食べないの？","e":"Why aren't you eating?","k":"너 왜 밥을 안 먹어?"},"pro":1}
+{"w":"為什麼","py":"wèishénme","zy":"ㄨㄟˋ ㄕㄣˊ ˙ㄇㄜ","c":"疑","m":{"j":"なぜ、どうして","e":"why","k":"왜"},"ex":{"z":"你為什麼不吃飯？","py":"Nǐ wèishénme bù chīfàn?","j":"どうしてご飯を食べないの？","e":"Why aren't you eating?","k":"너 왜 밥을 안 먹어?"},"pro":1}
 ];
 if (typeof window !== "undefined") window.VOCAB_L1_D = VOCAB_L1_D;
 if (typeof module !== "undefined") module.exports = { VOCAB_L1_D };
