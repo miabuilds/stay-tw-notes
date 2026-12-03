@@ -37,7 +37,10 @@ html,body{touch-action:manipulation}.ph-life{display:flex;align-items:center;gap
 <script src="analytics.js?v=52"></script>
 <link rel="apple-touch-icon" href="images/bear.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<!-- 字型樣式不擋畫面(2026-12-03):Google 字型連不上時(某些網路/地區),原本的寫法會讓整頁永遠載不完、App 一直卡在載入畫面。
+     改成先當列印樣式載、載到了再套用;載不到就用系統字型,畫面照樣出來。 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap"></noscript>
 <style>
 /* ======================================================
    台湾華語スタディ StayTW Study — 学習ツール
