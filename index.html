@@ -220,6 +220,11 @@ button{font-family:inherit}
 .gcard[open] summary::after{content:'−'}
 .g-cat{font-size:10.5px;font-weight:700;color:var(--ac);border:1px solid var(--ac);border-radius:5px;padding:0 6px;white-space:nowrap}
 .g-title{font-family:var(--serif);font-size:17px;font-weight:700}
+/* 文字特大・最大:分類ラベルを上の段に、題名を下の段に(横並びだと題名が 1 語ずつ縦に潰れていた) */
+html[data-fs=xlarge] .gcard summary,html[data-fs=xxlarge] .gcard summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+html[data-fs=xlarge] .gcard .g-cat,html[data-fs=xxlarge] .gcard .g-cat{grid-column:1;justify-self:start;white-space:normal}
+html[data-fs=xlarge] .gcard .g-title,html[data-fs=xxlarge] .gcard .g-title{grid-column:1;min-width:0;overflow-wrap:anywhere}
+html[data-fs=xlarge] .gcard summary::after,html[data-fs=xxlarge] .gcard summary::after{grid-column:2;grid-row:1/span 2;align-self:center}
 .g-body{padding:0 20px 18px}
 .g-pattern{display:inline-block;background:var(--ac-soft);color:var(--ac);font-weight:700;font-size:13.5px;border-radius:8px;padding:4px 12px;margin-bottom:10px}
 .g-ex{font-size:14px;color:var(--tx2);line-height:1.9;margin-bottom:12px}
@@ -526,7 +531,7 @@ button{font-family:inherit}
 .pf-daily-bar{height:8px;background:var(--bg3);border-radius:6px;overflow:hidden}
 .pf-daily-bar i{display:block;height:100%;background:var(--ac);border-radius:6px;transition:width .4s var(--ease)}
 .pf-daily.done .pf-daily-bar i{background:var(--ok)}
-.pf-daily-set{margin-top:11px;font-size:12px;color:var(--tx3);display:flex;align-items:center;gap:6px}
+.pf-daily-set{margin-top:11px;font-size:12px;color:var(--tx3);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pf-goal{border:1px solid var(--bd);background:var(--bg);color:var(--tx2);border-radius:7px;padding:2px 10px;font-size:12.5px;cursor:pointer;font-family:inherit}
 .pf-goal.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 /* 読解（分級閲読） */
@@ -549,10 +554,10 @@ button{font-family:inherit}
 .rd-py{font-size:15px;color:var(--py);margin-top:3px}
 .rd-tr{font-size:14px;color:var(--tx2);margin-top:5px;line-height:1.7}
 .rd-h4{font-size:14px;font-weight:700;color:var(--tx2);margin:26px 0 12px;letter-spacing:.02em}
-.rd-voc{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:9px 2px;border-bottom:1px dashed var(--line);cursor:pointer}
+.rd-voc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:9px 2px;border-bottom:1px dashed var(--line);cursor:pointer}
 .rd-voc-w{font-family:var(--serif);font-size:17px;font-weight:700;grid-row:span 2}
 .rd-voc-p{font-size:12px;color:var(--tx3)}
-.rd-voc-m{font-size:13.5px;color:var(--tx2)}
+.rd-voc-m{font-size:13.5px;color:var(--tx2);overflow-wrap:anywhere}
 .rd-q{font-size:15.5px;font-weight:600;margin-bottom:12px;line-height:1.7}
 .rd-opts{display:flex;flex-direction:column;gap:9px}
 .rd-opt{text-align:left;background:var(--bg2);border:1px solid var(--bd);border-radius:11px;padding:12px 15px;font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--tx);transition:border-color .12s}
@@ -570,7 +575,11 @@ button{font-family:inherit}
 .ar-card-im{flex:0 0 112px;height:112px;border-radius:12px;overflow:hidden;background:var(--bg3)}
 .ar-card-im img{width:100%;height:100%;object-fit:cover;display:block}
 .ar-card-b{flex:1;min-width:0;display:block;padding-top:2px}
-@media (max-width:520px){.ar-card{gap:12px;padding:12px}.ar-card-im{flex-basis:84px;height:84px}.ar-card-zh{font-size:17px}.ar-card-prev{display:none}}
+@media (max-width:520px){.ar-card{gap:12px;padding:12px}.ar-card-im{flex-basis:84px;height:84px}.ar-card-zh{font-size:17px}.ar-card-prev{display:none}
+  html[data-fs=xlarge] .ar-card-im,html[data-fs=xxlarge] .ar-card-im{flex-basis:64px;height:64px}}
+.ar-card-cat{overflow-wrap:anywhere}
+/* TOCFL 題型練習:文字特大・最大で狭い画面は 1 列(2 列だと Menyimak 等が単語の途中で折れる) */
+@media(max-width:400px){html[data-fs=xlarge] .tp-band-b,html[data-fs=xxlarge] .tp-band-b{grid-template-columns:minmax(0,1fr)}}
 .ar-hero{margin:4px 0 18px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:var(--bg3)}
 .ar-hero img{width:100%;height:100%;object-fit:cover;display:block}
 .hb-sech{display:flex;align-items:center;justify-content:space-between;margin-bottom:-8px}
@@ -583,8 +592,8 @@ button{font-family:inherit}
 .hb-art-im img{width:100%;height:100%;object-fit:cover;display:block}
 .hb-art-lk{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
 .hb-art-ok{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.92);color:#16a34a;display:grid;place-items:center;font-size:13px;font-weight:800}
-.hb-art-t{display:block;padding:9px 11px 2px;font-family:var(--serif);font-size:15px;font-weight:700;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.hb-art-s{display:block;padding:0 11px 11px;font-size:11.5px;color:var(--tx3);line-height:1.4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hb-art-t{display:block;max-width:100%;padding:9px 11px 2px;font-family:var(--serif);font-size:15px;font-weight:700;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hb-art-s{display:block;max-width:100%;padding:0 11px 11px;font-size:11.5px;color:var(--tx3);line-height:1.4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ar-card:active{transform:scale(.99)}
 .ar-card-prev{font-family:var(--serif);font-size:14px;color:var(--tx3);margin-top:8px;line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(hover:hover){.ar-card:hover{border-color:var(--ac)}}
@@ -706,6 +715,8 @@ body.more-open .ar-bar{display:none}
 .ar-bt{min-width:52px;height:42px;border-radius:999px;border:none;background:transparent;color:var(--tx2);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;padding:0 14px;white-space:nowrap;flex:none}
 .ar-bar{max-width:calc(100vw - 20px)}
 @media(max-width:400px){.ar-bt{padding:0 11px;min-width:46px}.ar-bar{gap:4px}}
+/* 320 幅で英語(Translation)などが入ると 5 個が画面外に出ていた */
+@media(max-width:360px){.ar-bt{padding:0 8px;min-width:40px;font-size:13px}.ar-bt.play{min-width:44px}.ar-bar{gap:2px;padding:6px 6px}}
 .spk-rate{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;flex-wrap:wrap;font-size:13px;color:var(--tx2)}
 .spk-rate span{margin-right:4px;font-weight:600}
 .spk-rate button{min-width:52px;height:38px;border-radius:999px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx2);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
@@ -906,9 +917,9 @@ body.more-open .ar-bar{display:none}
 .hb-ring b{font-family:var(--serif);font-size:26px;line-height:1;color:var(--tx);font-variant-numeric:tabular-nums}
 .hb-ring span{font-size:11px;color:var(--tx3);margin-top:1px}
 .hb-ring small{font-size:9.5px;color:var(--tx3);margin-top:2px;max-width:64px;text-align:center;line-height:1.2}
-.hb-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
-.hb-wd{display:flex;flex-direction:column;align-items:center;gap:4px}
-.hb-wd-c{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line);color:#fff}
+.hb-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.hb-wd{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.hb-wd-c{width:100%;max-width:30px;aspect-ratio:1;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line);color:#fff}
 .hb-wd.on .hb-wd-c{border:0;background:linear-gradient(180deg,#f2994a,var(--ac))}
 .hb-wd.today .hb-wd-c{border:2px solid var(--ac)}
 .hb-wd.today.on .hb-wd-c{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
@@ -1686,10 +1697,22 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
   .levels .lv-label{display:none}
   .lv-btn{flex:1;min-width:0;padding:6px 2px;font-size:12.5px;border-radius:11px}
   .lv-btn small{font-size:9px;letter-spacing:0}
+  /* 6 等分は grid で。英語等の長い名前(Intermediate)は枠からはみ出さず折り返す。
+     英・越・尼(名前が長い)と、文字を大きくした時(大は 360px 以下、特大・最大は常に)は 3×2 にする */
+  .levels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch}
+  .lv-btn,.lv-btn small{white-space:normal;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+  html[lang=en] .levels,html[lang=vi] .levels,html[lang=id] .levels,
+  html[data-fs=xlarge] .levels,html[data-fs=xxlarge] .levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  html[lang=en] .lv-btn,html[lang=vi] .lv-btn,html[lang=id] .lv-btn,
+  html[data-fs=xlarge] .lv-btn,html[data-fs=xxlarge] .lv-btn{padding:6px 1px}
   .voice-sel{display:none}
   .search{font-size:16px}          /* 16px 未満だと iOS がフォーカス時にズームする */
   .pos-btn{padding:7px 15px;font-size:13px}
   .fc-grade button{padding:12px 4px}
+}
+@media(max-width:360px){
+  html[data-fs=large] .levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  html[data-fs=large] .lv-btn{padding:6px 2px}
 }
 @media(max-width:600px){
   .hd-inner{padding:0 12px;gap:8px}
@@ -1717,6 +1740,48 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
 </script>
 </head>
 <body>
+<script>
+// 黑屏保險+出錯自動回報(2026-12-03,跟 BirdSpeak 同一套;起因:用戶回報「黑屏無法使用」「練習時當機」但重現不了、也沒有紀錄可查)。
+// ① 開了 12 秒畫面還是空的 → 自動重新載入一次;再不行顯示「重新載入」卡片(不會無限重載)
+// ② 從背景回來畫面是空的 → 重新載入
+// ③ 頁面丟出沒接住的錯誤 → 記一筆到 /api/hit(路徑 /__jserr/…;只有錯誤訊息、檔名、行號,同一頁最多 5 筆)
+(function () {
+  var K = "boot_retry", sent = 0, seen = {};
+  function hit(p) { try { fetch("/api/hit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: "/__jserr/" + p, ref: "", app: !!window.ReactNativeWebView }), keepalive: true }).catch(function () {}); } catch (e) {} }
+  function alive() { try { return !!window.__booted || (document.body.innerText || "").replace(/\s/g, "").length > 200; } catch (e) { return true; } }
+  function card() {
+    if (document.getElementById("bootFail")) return;
+    var l = (navigator.language || "en").toLowerCase();
+    var T = /^zh/.test(l) ? ["畫面沒有順利載入", "通常是網路不穩造成的，按下面重新載入就會好。", "重新載入"] : /^ja/.test(l) ? ["うまく読み込めませんでした", "通信が不安定な場合に起こります。下のボタンで再読み込みしてください。", "再読み込み"] : /^ko/.test(l) ? ["화면을 불러오지 못했어요", "네트워크가 불안정할 때 생길 수 있어요. 아래 버튼으로 다시 불러와 주세요.", "다시 불러오기"] : ["It didn't load properly", "This is usually a network hiccup. Tap below to reload.", "Reload"];
+    var d = document.createElement("div"); d.id = "bootFail";
+    d.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#f7f5f0;font-family:-apple-system,system-ui,sans-serif";
+    d.innerHTML = '<div style="max-width:320px;text-align:center"><div style="font-size:17px;font-weight:700;color:#222;margin-bottom:8px">' + T[0] + '</div><div style="font-size:14px;color:#666;line-height:1.6;margin-bottom:18px">' + T[1] + '</div><button type="button" style="font:inherit;font-size:16px;font-weight:700;color:#fff;background:#333;border:0;border-radius:12px;padding:13px 28px" onclick="try{sessionStorage.removeItem(\'' + K + '\')}catch(e){};location.reload()">' + T[2] + "</button></div>";
+    document.body.appendChild(d);
+  }
+  setTimeout(function () {
+    if (alive()) { try { sessionStorage.removeItem(K); } catch (e) {} return; }
+    var tried = ""; try { tried = sessionStorage.getItem(K) || ""; } catch (e) {}
+    if (!tried) { hit("boot_timeout_reload"); try { sessionStorage.setItem(K, "1"); } catch (e) { card(); return; } location.reload(); }
+    else { hit("boot_timeout_card"); card(); }
+  }, 12000);
+  var hiddenAt = 0;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!hiddenAt || Date.now() - hiddenAt < 30000) return;
+    try { if ((document.body.innerText || "").replace(/\s/g, "").length < 20) { hit("resume_blank_reload"); location.reload(); } } catch (e) {}
+  });
+  function report(kind, msg, src, line) {
+    try {
+      msg = String(msg || "").replace(/https?:\/\/[^\s)]+/g, function (u) { return u.split("/").pop().split("?")[0]; }).slice(0, 110);
+      var file = String(src || "").split("/").pop().split("?")[0], key = kind + "|" + msg + "|" + file + ":" + (line || 0);
+      if (!msg || seen[key] || sent >= 5 || /Script error\.?$/.test(msg)) return; seen[key] = 1; sent++;
+      hit(kind + "/" + encodeURIComponent(msg) + "/" + file + ":" + (line || 0));
+    } catch (e) {}
+  }
+  window.addEventListener("error", function (e) { if (e && e.message) report("err", e.message, e.filename, e.lineno); });
+  window.addEventListener("unhandledrejection", function (e) { var r = e && e.reason, st = r && r.stack ? String(r.stack) : ""; report("rej", r && (r.message || r), (st.match(/([\w.-]+\.js)/) || [])[1] || "", (st.match(/\.js[^\n]*?:(\d+):\d+/) || [])[1] || 0); });
+})();
+</script>
 
 <header class="hd">
   <div class="hd-inner">
@@ -2129,7 +2194,7 @@ document.addEventListener("click", function (e) {
 });
 </script>
 
-<script src="i18n.js?v=143"></script>
+<script src="i18n.js?v=144"></script>
 <script src="native-ui.js?v=2"></script>
 <script src="tts.js?v=67"></script>
 <script src="tbcl.js?v=3"></script>
@@ -2194,7 +2259,7 @@ document.addEventListener("click", function (e) {
 <!-- WEEKLY-ARTICLES -->
 <script src="writing-data.js?v=53"></script>
 <script src="icons.js?v=2"></script>
-<script src="paywall.js?v=123"></script>
+<script src="paywall.js?v=124"></script>
 <script>/* 月費調整預告(11/26 前),到期自動不顯示 */ window.PRICE_NOTICE = { lang: function () { return twGetLang(); }, premium: function () { return Paywall.isPremium(); }, open: function () { Paywall.show("menu"); } };</script>
 <script src="price-notice.js?v=1"></script>
 <script src="essentials.js?v=2"></script>
@@ -2218,7 +2283,7 @@ document.addEventListener("click", function (e) {
 <script src="ref.js?v=1"></script>
 <script src="srs.js?v=62"></script>
 <script src="mock-exam.js?v=61"></script>
-<script src="tocfl-practice.js?v=1"></script>
+<script src="tocfl-practice.js?v=2"></script>
 <script src="polyphone.js?v=6"></script>
 <script>
 /* ===== テーマ ===== */
@@ -2248,7 +2313,7 @@ function twApplyFs(){
   // 闖關の全画面(#lsPlay)は main.wrap の外に出してあり、zoom はかからない。
   // 代わりに中身(#lsStage の子)だけをこの倍率で拡大する(--fsz)。
   // 全画面ごと zoom すると position:fixed の枠が画面より大きくなって、下のボタンが画面外に出ていた。
-  try { document.documentElement.style.setProperty("--fsz", String(z)); } catch(e){}
+  try { document.documentElement.style.setProperty("--fsz", String(z)); document.documentElement.dataset.fs = twGetFs(); } catch(e){}
   const el = document.querySelector("main.wrap"); if(!el) return; el.style.zoom = (z===1) ? "" : z;
 }
 function twSetFs(v){ localStorage.setItem("stw-fs", v); twApplyFs(); twRenderSettings(); }
@@ -3895,6 +3960,7 @@ function renderProfile(){
       <div style="flex:1;min-width:0;overflow:hidden"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.name || u.email || "")}</b><span style="display:block;font-size:12.5px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.email || ""}</span></div>
       <button class="pf-logout" onclick="STW_WEB.logout();renderProfile()">${twT("acLogout")}</button></div>
       <p class="pf-sync">✓ ${twT("pfSynced")}</p>
+      ${window.ReactNativeWebView || (window.STAYTW_NATIVE && STAYTW_NATIVE.isNativeApp) ? "" : `<p style="margin:6px 0 0"><a href="#" onclick="if(window.StayPay)StayPay.manage();return false" style="font-size:13px;color:var(--tx3);text-decoration:underline">${window.StayPay && StayPay.t ? StayPay.t("mgLink") : "Manage monthly plan"}</a></p>`}
       <label class="pf-mailopt" style="display:flex;align-items:flex-start;gap:10px;margin:10px 0 4px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;font-size:13.5px;color:var(--tx2);line-height:1.6;cursor:pointer">
         <input type="checkbox" id="pfMailOpt" onchange="twSetMailOpt(this.checked)" disabled style="width:17px;height:17px;margin-top:2px;flex-shrink:0;accent-color:var(--ac)">
         <span>${twT("pfMailOpt")}</span></label>
