@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>小劇場試看（核對用）</title>
+<!-- 核對用的試看頁：不進闖關、沒有每日額度，直接點任何一集播。只放預覽站，不進正式站（review/ 不會被打包）。
+     用法：部署預覽時把這個檔複製到 dist/skit-all.html。 -->
+<style>
+:root{--bg:#F8F6F0;--bg2:#fff;--bd:#E4DFD3;--tx:#1E1E1E;--tx2:#5A5A5A;--tx3:#8A8A8A;--ac:#B8362A;--py:#3A3A3C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:20px;margin:6px 0 4px}
+.note{font-size:13.5px;color:var(--tx2);line-height:1.7;margin:0 0 14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.bar label{font-size:13px;color:var(--tx2);display:flex;align-items:center;gap:6px}
+select{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx)}
+h2{font-size:14px;color:var(--tx2);margin:20px 0 8px}
+.ep{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:13px 14px;margin-bottom:8px;cursor:pointer;color:var(--tx)}
+.ep b{flex:none;min-width:34px;font-size:13px;color:var(--ac)}
+.ep span{flex:1;font-size:16px}
+.ep small{flex:none;font-size:12px;color:var(--tx3)}
+.ep.seen{opacity:.55}
+.ep i{font-style:normal;font-size:12px;color:var(--tx3)}
+.btn{border:1px solid var(--bd);background:var(--bg2);color:var(--tx);border-radius:999px;padding:9px 20px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+#play{display:none}
+#play .back{border:0;background:none;font:inherit;font-size:15px;color:var(--tx2);padding:10px 0;margin-bottom:8px;cursor:pointer}
+#play .nav{display:flex;gap:10px;margin-top:16px}
+#play .nav .btn{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="list">
+    <h1>小劇場試看</h1>
+    <p class="note">核對用。點任何一集直接播，不用進闖關、沒有每天 2 課的限制。看過的會變淡（只記在這台裝置）。</p>
+    <div class="bar">
+      <label>翻譯 <select id="lang"><option value="ja">日文</option><option value="en">英文</option><option value="ko">韓文</option><option value="vi">越南文</option><option value="id">印尼文</option></select></label>
+      <label>標音 <select id="phon"><option value="both">注音＋拼音</option><option value="zy">注音</option><option value="py">拼音</option></select></label>
+    </div>
+    <div id="eps"></div>
+  </div>
+  <div id="play">
+    <button class="back" onclick="back()">← 回列表</button>
+    <div id="stage"></div>
+    <div class="nav"><button class="btn" onclick="go(-1)">上一集</button><button class="btn" onclick="go(1)">下一集</button></div>
+  </div>
+</div>
+<script>
+var LANG = "ja", PHON = "both";
+function twGetLang(){ return LANG; }
+function twPhMode(){ return PHON; }
+</script>
+<script src="icons.js"></script>
+<script src="skit-art.js?nc=1"></script>
+<script src="skit.js?nc=1"></script>
+<script>
+(function(){
+  var LV = "l1", keys = [], cur = -1, seen = {};
+  try { seen = JSON.parse(localStorage.getItem("skit_all_seen") || "{}"); } catch (e) {}
+  var ord = function(k){ var m = /^u(\d+):(\d+)$/.exec(k); return (+m[1]) * 100 + (+m[2]); };
+  function draw(){
+    var d = window.TWSKIT_DATA[LV], html = "", unit = "";
+    keys = Object.keys(d).sort(function(a, b){ return ord(a) - ord(b); });
+    keys.forEach(function(k, i){
+      var u = k.split(":")[0].slice(1);
+      if (u !== unit) { unit = u; html += "<h2>第 " + u + " 單元</h2>"; }
+      var e = d[k];
+      html += '<button class="ep' + (seen[k] ? " seen" : "") + '" onclick="openEp(' + i + ')"><b>' + (i + 1) + '</b><span>' + e.title.zh + '</span><small>' + (e.focus ? "文法・" : "") + e.lines.length + " 句" + '</small></button>';
+    });
+    document.getElementById("eps").innerHTML = html;
+  }
+  window.openEp = function(i){
+    cur = i; var k = keys[i];
+    document.getElementById("list").style.display = "none";
+    document.getElementById("play").style.display = "block";
+    seen[k] = 1; try { localStorage.setItem("skit_all_seen", JSON.stringify(seen)); } catch (e) {}
+    TWSkit.mount(document.getElementById("stage"), LV, k, { onDone: function(){ if (cur + 1 < keys.length) openEp(cur + 1); else back(); } });
+    window.scrollTo(0, 0);
+  };
+  window.go = function(n){ var i = cur + n; if (i >= 0 && i < keys.length) openEp(i); };
+  window.back = function(){ TWSkit.stop(); document.getElementById("stage").innerHTML = ""; document.getElementById("play").style.display = "none"; document.getElementById("list").style.display = "block"; draw(); };
+  document.getElementById("lang").onchange = function(){ LANG = this.value; };
+  document.getElementById("phon").onchange = function(){ PHON = this.value; };
+  TWSkit.ensure(LV).then(function(ok){ if (ok) draw(); else document.getElementById("eps").textContent = "資料載不到"; });
+})();
+</script>
+</body>
+</html>

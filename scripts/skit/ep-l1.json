@@ -701,7 +701,8 @@
      "ko": "네, 우리 집은 타이베이에 있어요.",
      "vi": "Đúng, nhà mình ở Đài Bắc.",
      "id": "Iya, rumahku di Taipei."
-    }
+    },
+    "lite": true
    },
    {
     "who": "q",

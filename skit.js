@@ -10,7 +10,7 @@
 // 用法：TWSkit.on()／TWSkit.ensure(lv)／TWSkit.has(lv,key)／TWSkit.mount(box, lv, key, { onDone })／TWSkit.stop()
 const TWSkit = (() => {
   const LIVE = true;
-  const VER = { l1: 3 };                       // 資料檔版本；重產後 +1
+  const VER = { l1: 7 };                       // 資料檔版本；重產後 +1
   const AUDIO_V = 1;
   const GAIN = { talk: 0.22, idle: 0.6 };
   const WIN = 0.04;
@@ -142,9 +142,15 @@ html[data-fs="xlarge"] .tsk,html[data-fs="xxlarge"] .tsk{gap:9px}
   function zHtml(z, r, hl) {
     const m = phon(), chars = Array.from(z), mark = new Array(chars.length).fill(false);
     (hl || []).forEach((w) => { let from = 0, at; while (w && (at = z.indexOf(w, from)) >= 0) { const a = Array.from(z.slice(0, at)).length, n = Array.from(w).length; for (let k = 0; k < n; k++) mark[a + k] = true; from = at + w.length; } });
-    let k = 0, out = "";
+    let k = 0, out = "", last = -1;            // last = 上一個字在 out 裡的起點（標點要黏著它，不要自己掉到下一行）
     chars.forEach((c, i) => {
-      if (!isHan(c)) { out += `<span class="tsk-p">${esc(c)}</span>`; return; }
+      if (!isHan(c)) {
+        const pz = `<span class="tsk-p">${esc(c)}</span>`;
+        if (last >= 0 && !mark[i - 1]) { out = out.slice(0, last) + `<span class="tsk-w">` + out.slice(last) + pz + `</span>`; last = -1; }
+        else out += pz;
+        return;
+      }
+      last = out.length;
       const rd = (r && r[k]) || ["", ""]; k++;
       if (mark[i] && !(i && mark[i - 1])) out += `<span class="tsk-w">`;      // 標亮的詞整個包起來，不在詞中間換行
       out += `<span class="tsk-c${mark[i] ? " tsk-hl" : ""}">${m !== "py" ? `<i>${esc(rd[1])}</i>` : ""}${m !== "zy" ? `<i class="py">${esc(rd[0])}</i>` : ""}<b>${esc(c)}</b></span>`;

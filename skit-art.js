@@ -73,7 +73,7 @@ const TWSkitArt = (() => {
       <path d="M120 212v-52" stroke="#4A5568" stroke-width="5"/><circle cx="120" cy="156" r="9" fill="#FFE27A" stroke="#4A5568" stroke-width="4"/>${floor("#CFCFD4", "#B5B5BC")}`,
     classroom: `<rect width="400" height="300" fill="#FFF1DC"/><rect x="70" y="36" width="260" height="120" rx="6" fill="#3F6B55" stroke="#B9825A" stroke-width="8"/>
       <text x="104" y="108" font-size="42" font-weight="700" fill="#F4F4EC" opacity=".9">ㄅㄆㄇ</text><path d="M250 96q16-18 32 0t32 0" fill="none" stroke="#FFE27A" stroke-width="4" stroke-linecap="round"/>
-      <rect x="110" y="156" width="40" height="6" fill="#B9825A"/><circle cx="364" cy="60" r="18" fill="#fff" stroke="#9AA6B4" stroke-width="4"/><path d="M364 50v10l7 5" stroke="#1E2430" stroke-width="3" stroke-linecap="round"/>
+      <rect x="110" y="156" width="40" height="6" fill="#B9825A"/><circle cx="364" cy="118" r="18" fill="#fff" stroke="#9AA6B4" stroke-width="4"/><path d="M364 108v10l7 5" stroke="#1E2430" stroke-width="3" stroke-linecap="round"/>
       ${floor("#D9B48F", "#C49A72")}`,
     // 有老師的教室：梅花鹿老師站在黑板前（台詞講到「她／老師」時畫面上要看得到人）
     "classroom-t": `<rect width="400" height="300" fill="#FFF1DC"/><rect x="70" y="36" width="260" height="120" rx="6" fill="#3F6B55" stroke="#B9825A" stroke-width="8"/>
@@ -85,6 +85,32 @@ const TWSkitArt = (() => {
         <circle cx="-13" cy="-104" r="1.8" fill="#fff"/><circle cx="12" cy="-105" r="1.8" fill="#fff"/><circle cx="0" cy="-106" r="1.6" fill="#fff"/>
         <path d="M17 -46l20 -14" stroke="#D9A06B" stroke-width="7" stroke-linecap="round"/><path d="M36 -60l14 -22" stroke="#F4F4EC" stroke-width="3" stroke-linecap="round"/></g>
       ${floor("#D9B48F", "#C49A72")}`,
+    // 小吃店／餐廳：牆上菜單、桌上兩碗
+    restaurant: `<rect width="400" height="300" fill="#F3E1C7"/><rect y="150" width="400" height="62" fill="#C98F6B"/><path d="M0 150h400" stroke="#A8744F" stroke-width="4"/>
+      <path d="M120 0v30M280 0v30" stroke="#555" stroke-width="2"/><path d="M104 46q16-22 32 0zM264 46q16-22 32 0z" fill="#E8676B"/>
+      <rect x="140" y="52" width="120" height="74" rx="6" fill="#fff" stroke="#B8362A" stroke-width="5"/><path d="M154 72h60M154 88h80M154 104h50" stroke="#C9A27A" stroke-width="4" stroke-linecap="round"/><path d="M226 72h20M226 104h20" stroke="#B8362A" stroke-width="4" stroke-linecap="round"/>
+      <rect x="136" y="176" width="128" height="10" rx="4" fill="#8E5E3D"/><rect x="194" y="186" width="12" height="26" fill="#7A4B2A"/>
+      <path d="M156 164h34q-2 12-17 12t-17-12z" fill="#fff" stroke="#C9D2DC" stroke-width="2"/><path d="M210 164h34q-2 12-17 12t-17-12z" fill="#fff" stroke="#C9D2DC" stroke-width="2"/><path d="M166 158q3-5 0-9M178 158q3-5 0-9M222 158q3-5 0-9" fill="none" stroke="#C9D2DC" stroke-width="2" stroke-linecap="round"/>
+      ${plant(372, 188, .8)}${floor("#B9825A", "#9C6A45")}`,
+    // 夜市：晚上、一串燈籠、兩個攤子
+    nightmarket: `<rect width="400" height="300" fill="#2B2F55"/><circle cx="330" cy="46" r="16" fill="#FFF3C4"/>${[40, 100, 180, 260].map((x, i) => `<circle cx="${x + i * 7}" cy="${24 + (i % 2) * 20}" r="1.6" fill="#fff" opacity=".8"/>`).join("")}
+      <path d="M0 70q100 26 200 0t200 0" fill="none" stroke="#8E5E3D" stroke-width="2"/>${[30, 90, 150, 250, 310, 370].map((x, i) => `<ellipse cx="${x}" cy="${86 - Math.abs(3 - i) * 2}" rx="11" ry="13" fill="${i % 2 ? "#FFC857" : "#E8676B"}"/><rect x="${x - 5}" y="${71 - Math.abs(3 - i) * 2}" width="10" height="4" fill="#8E5E3D"/>`).join("")}
+      <rect x="110" y="128" width="84" height="84" fill="#F6D27A"/><path d="M100 128h104l-10-24h-84z" fill="#E8676B"/><rect x="122" y="150" width="60" height="8" rx="3" fill="#8E5E3D"/>${cup(130, 126, "#C89B66")}${cup(156, 126, "#E8C9A0")}
+      <rect x="206" y="128" width="84" height="84" fill="#9FC5E8"/><path d="M196 128h104l-10-24h-84z" fill="#FFC857"/><rect x="218" y="150" width="60" height="8" rx="3" fill="#8E5E3D"/><circle cx="234" cy="142" r="7" fill="#E9A45A"/><circle cx="250" cy="142" r="7" fill="#E9A45A"/><circle cx="266" cy="142" r="7" fill="#E9A45A"/>
+      ${floor("#4A4E78", "#3A3E66")}`,
+    // 房間：床、書桌、書、窗外
+    room: `<rect width="400" height="300" fill="#E6F0E4"/><path d="M0 150h400" stroke="#D3E2D0" stroke-width="4"/>${win(40, 40, 96, 84, "#CDE9FF")}
+      <rect x="150" y="150" width="130" height="40" rx="8" fill="#F2A7B5"/><rect x="150" y="136" width="40" height="26" rx="8" fill="#fff"/><rect x="146" y="186" width="138" height="14" rx="4" fill="#B9825A"/><rect x="152" y="200" width="8" height="12" fill="#8E5E3D"/><rect x="270" y="200" width="8" height="12" fill="#8E5E3D"/>
+      <rect x="300" y="150" width="96" height="8" rx="3" fill="#B9825A"/><rect x="306" y="158" width="6" height="54" fill="#8E5E3D"/><rect x="384" y="158" width="6" height="54" fill="#8E5E3D"/>
+      <rect x="312" y="132" width="26" height="18" rx="2" fill="#7FB0FF"/><rect x="342" y="138" width="30" height="6" rx="2" fill="#E8676B"/><rect x="344" y="144" width="26" height="6" rx="2" fill="#FFC857"/><path d="M380 150v-22" stroke="#3B2E23" stroke-width="3" stroke-linecap="round"/>
+      <rect x="312" y="60" width="70" height="8" rx="3" fill="#B9825A"/><rect x="318" y="38" width="10" height="22" fill="#9EDB9A"/><rect x="330" y="42" width="10" height="18" fill="#FF8FA3"/><rect x="342" y="36" width="10" height="24" fill="#7FB0FF"/>
+      ${floor("#E2C29E", "#CFAE88")}`,
+    // 商店：貨架、櫃台
+    store: `<rect width="400" height="300" fill="#F4F8FF"/><rect y="0" width="400" height="26" fill="#3FA773"/><rect y="26" width="400" height="6" fill="#F08A4B"/>
+      ${[70, 124, 178].map((y) => `<rect x="110" y="${y}" width="180" height="6" fill="#C9D2DC"/>`).join("")}
+      ${[[118, 24, "#7FB0FF"], [144, 30, "#FF8FA3"], [170, 22, "#9EDB9A"], [196, 32, "#FFC857"], [222, 26, "#B4A7D6"], [248, 30, "#E8676B"]].map(([x, h, c], i) => [70, 124, 178].map((y, j) => `<rect x="${x}" y="${y - h + ((i + j) % 3) * 4}" width="20" height="${h - ((i + j) % 3) * 4}" rx="3" fill="${j === 1 && i % 2 ? "#F3E3C8" : c}"/>`).join("")).join("")}
+      <rect x="110" y="184" width="180" height="28" fill="#E3E9F2"/>
+      ${floor("#E7ECF3", "#CBD3DE")}`,
     home: `<rect width="400" height="300" fill="#FBE3E3"/><path d="M0 150h400" stroke="#F2CACA" stroke-width="4"/>${win(262, 40, 104, 88, "#CDE9FF")}
       <rect x="150" y="44" width="92" height="66" rx="4" fill="#fff" stroke="#C9A27A" stroke-width="5"/>
       <g fill="#3B3A3E"><circle cx="174" cy="82" r="11"/><circle cx="196" cy="76" r="13"/><circle cx="220" cy="84" r="10"/><rect x="164" y="90" width="66" height="18"/></g>

@@ -4,6 +4,7 @@
 # 用法：
 #   python3 scripts/skit/pathskit-build.py l1 --check   只檢查劇本，不配音、不寫檔
 #   python3 scripts/skit/pathskit-build.py l1           檢查＋配音＋寫 data/pathskit-l1.js
+#   python3 scripts/skit/pathskit-build.py l1 --check --part scripts/skit/parts/l1-u3.json   只檢查一批
 #   python3 scripts/skit/pathskit-build.py l1 --hear    配完後用本機語音辨識把每句聽一遍（抓整個字念錯）
 #
 # 劇本正本 scripts/skit/ep-<lv>.json，一集一個物件：
@@ -27,15 +28,19 @@ spec = importlib.util.spec_from_file_location("ttsg", os.path.join(ROOT, "script
 ttsg = importlib.util.module_from_spec(spec); spec.loader.exec_module(ttsg)
 
 LANGS = ["ja", "en", "ko", "vi", "id"]
-SCENES = ["street", "classroom", "classroom-t", "home", "park", "farm", "shop", "station"]
+SCENES = ["street", "classroom", "classroom-t", "restaurant", "nightmarket", "room", "store", "home", "park", "farm", "shop", "station"]
 ACTS = ["wave", "happy", "think", "surprise", "sad", "laugh"]
 # 熊熊＝男聲、小藍＝女聲（跟單字錄音同一個聲音）。稍微放慢，入門級聽得清楚
 VOICE = {"b": ("cmn-TW-Wavenet-C", 0.9, 1.5), "q": ("cmn-TW-Wavenet-A", 0.9, 1.0)}
+PROC = "p2"                                  # 後製版本；改後製方式就改這個，音檔全部重產
 NAMES = {"熊熊", "小藍"}                       # 角色名，不算超綱
 FF = "/opt/homebrew/bin/ffmpeg" if os.path.exists("/opt/homebrew/bin/ffmpeg") else "ffmpeg"
 KEY = os.environ.get("GOOGLE_TTS_KEY")
 GAP = 60.0 / max(1, int(os.environ.get("TTS_RPM", "40")))   # 跟線上即時語音共用上限，不能跑太快
 
+PART = None
+if "--part" in sys.argv:
+    i = sys.argv.index("--part"); PART = sys.argv[i + 1]; del sys.argv[i:i + 2]
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 CHECK = "--check" in sys.argv
 HEAR = "--hear" in sys.argv
@@ -50,9 +55,9 @@ def zy_of(base, tone):
     if not z: return None
     return ("˙" + z) if tone == 5 else z + TM[tone]
 
-def syl(py):
-    """拼音字串 → ((base, tone), …)；切不出來回 None"""
-    s = ttsg.syllables(py)
+def syl(py, w=None):
+    """拼音字串 → ((base, tone), …)；切不出來回 None。有給漢字就用它驗切法（晚安 wǎn'ān 不要切成 wa+nan）"""
+    s = ttsg._pick(w, py) if w else ttsg.syllables(py)
     return tuple(s) if s else None
 
 # ── 官方詞表 ──
@@ -67,12 +72,12 @@ def load_tbcl():
             if n != len(w) or not n: continue
             cands = [ps[i]] if len(ps) == len(ws) else ps
             for p in cands:
-                s = syl(p)
+                s = syl(p, w)
                 if s and len(s) == n: words.setdefault(w, set()).add(s)
             level[w] = min(level.get(w, 9), lv)
     ov = json.load(open(os.path.join(ROOT, "data", "tbcl", "overrides.json"), encoding="utf-8")).get("zy", {})
     for w, o in ov.items():
-        s = syl(o.get("py", ""))
+        s = syl(o.get("py", ""), w)
         if s and len(s) == len(w): words[w] = {s}
     return words, level
 
@@ -99,14 +104,17 @@ def check_level(lv):
     app = json.loads(subprocess.check_output(["node", "-e", NODE, lv], cwd=ROOT))
     APP = {}
     for w, p in app["all"].items():
-        s = syl(p)
-        if s and len(s) == len([c for c in w if ishan(c)]) == len(w): APP[w] = s
+        s = syl(p, w) if all(ishan(c) for c in w) else None
+        if s and len(s) == len(w): APP[w] = s
     TC = {}
     for w, ss in TW.items():
         for s in ss:
             for c, x in zip(w, s): TC.setdefault(c, set()).add(x)
     lvn = int(lv[1:])
-    eps = json.load(open(os.path.join(SRC, f"ep-{lv}.json"), encoding="utf-8"))
+    # 劇本 = ep-<lv>.json ＋ parts/<lv>-*.json（分批寫的）。--part <檔> 只檢查那一批
+    import glob
+    files = [PART] if PART else [os.path.join(SRC, f"ep-{lv}.json")] + sorted(glob.glob(os.path.join(SRC, "parts", f"{lv}-*.json")))
+    eps = [e for f in files for e in json.load(open(f, encoding="utf-8"))]
     errs, warns, review, out = [], [], [], {}
     poly = {}
     for e in eps:
@@ -125,7 +133,8 @@ def check_level(lv):
             if bad: errs.append(f"{k}: used 不是這一課的字 {bad}")
             miss = [w for w in used if w not in allz]
             if miss: errs.append(f"{k}: used 沒出現在台詞 {miss}")
-            if len(used) < 2: errs.append(f"{k}: 這一課的字至少用 2 個（現在 {len(used)}）")
+            need = min(2, len(L["words"]))        # 整課只有一個字的課，用到那一個就好
+            if len(used) < need: errs.append(f"{k}: 這一課的字至少用 {need} 個（現在 {len(used)}）")
         else:
             foc = e.get("focus") or []
             if not foc: errs.append(f"{k}: 文法課要有 focus")
@@ -163,6 +172,8 @@ def check_level(lv):
                     hit = None
                     for n in range(min(6, len(sg) - j), 1, -1):
                         w = "".join(hz[p] for p in sg[j:j + n])
+                        if w in (l.get("noseg") or []): continue                       # 這一句指定不要當成一個詞（切詞誤判用）
+                        if w == "個人" and j and hz[sg[j - 1]] in "一二兩三四五六七八九十幾這那哪每": continue   # 六個人＝六＋個＋人
                         if w in TW or w in APP: hit = (w, n); break
                     if hit:
                         w, n = hit
@@ -199,10 +210,30 @@ def check_level(lv):
                 if ishan(c):
                     b, t = sy[si]; parts.append((c, b + str(t))); r.append([toks[si].lower(), zy_of(b, t)]); si += 1
                 else: parts.append((c, None))
+            if l.get("lite"):
+                # 「每個字都指定讀音」偶爾會讓韻尾變糊（錢→像情、熱→像認，2026-12 試聽抓到）。
+                # 標了 lite 的句子只指定必要的字：破音字、一／不、輕聲、以及跟一般字典猜的讀音不一樣的字；其他交給引擎
+                from pypinyin import lazy_pinyin, Style
+                guess = lazy_pinyin("".join(hzc for hzc in z if ishan(hzc)), style=Style.TONE3, neutral_tone_with_five=True)
+                lite, gi = [], 0
+                for c, ph in parts:
+                    if ph is None: lite.append((c, None)); continue
+                    g = guess[gi].replace("v", "ü") if gi < len(guess) else ""; gi += 1
+                    if l["lite"] == "none": lite.append((c, None)); continue      # 整句都不指定（只給沒有破音字的短句用，靠試聽把關）
+                    need = c in "一不" or ph.endswith("5") or g != ph or len({x[0] for x in TC.get(c, set())} | {x[1] for x in TC.get(c, set())}) > 2
+                    lite.append((c, ph if need else None))
+                parts = lite
+            # 「小藍」不指定讀音：逐字指定時「小」會念成平的、不像三聲（2026-12 Mia 聽出來，量音高確認）。
+            # 兩個字都只有一種讀法，交給引擎念才有正常的三聲＋二聲。
+            zi = [c for c, _ in parts]
+            for q in range(len(zi) - 1):
+                if zi[q] == "小" and zi[q + 1] == "藍": parts[q] = ("小", None); parts[q + 1] = ("藍", None)
             parts = ttsg.sandhi_fix(ttsg._tw_fix(parts))
             ssml = ttsg.ssml(parts)
+            # 句首喊名字「小藍，」：逗號會讓「小」的音高拉平，改成停頓標記
+            if ssml.startswith("<speak>小藍，"): ssml = "<speak>小藍<break time='220ms'/>" + ssml[len("<speak>小藍，"):]
             v = VOICE[l["who"]]
-            au = hashlib.sha1(("|".join(map(str, v)) + "|" + ssml).encode()).hexdigest()[:16]
+            au = hashlib.sha1((PROC + "|" + "|".join(map(str, v)) + "|" + ssml).encode()).hexdigest()[:16]
             review.append((tag, l["who"], z, " ".join(b + str(t) for b, t in sy)))
             olines.append({"who": l["who"], "act": l.get("act"), "z": z, "r": r, "t": l["t"], "au": au, "_ssml": ssml, "_sy": sy})
         o = {"scene": e.get("scene"), "title": e.get("title"), "lines": olines}
@@ -240,10 +271,16 @@ def hear(out):
             fp = os.path.join(OUT, l["au"] + ".mp3")
             txt = mlx_whisper.transcribe(fp, path_or_hf_repo="mlx-community/whisper-small-mlx", language="zh",
                                          initial_prompt="以下是台灣華語的日常對話。")["text"]
-            got = [p.replace("v", "ü") for p in lazy_pinyin("".join(c for c in txt if ishan(c)))]
+            NUM = "〇零一二兩三四五六七八九十百千萬"
+            hz = [c for c in l["z"] if ishan(c)]; heard = [c for c in txt if ishan(c)]
             want = [b for b, t in l["_sy"]]
-            eq = lambda x: [{"shui": "shei"}.get(p, p) for p in x]     # 誰：辨識端的字典只給 shui
-            ok = eq(got) == eq(want)
+            if re.search(r"\d", txt):           # 辨識把數字寫成 50、6月10日 → 兩邊都拿掉數字再比
+                want = [b for c, b in zip(hz, want) if c not in NUM]; heard = [c for c in heard if c not in NUM]
+                hz = [c for c in hz if c not in NUM]
+            got = [p.replace("v", "ü") for p in lazy_pinyin("".join(heard))]
+            # 辨識端字典的讀法跟台灣讀音不同、或同音不同字的：和 hàn、睡覺 jiào、誰 shéi
+            alt = {"和": {"he"}, "覺": {"jue"}, "誰": {"shui"}}
+            ok = len(got) == len(want) and all(g == w or g in alt.get(c, ()) for c, g, w in zip(hz, got, want))
             if not ok: bad += 1
             print(("  ok  " if ok else "  ??  ") + f"{k}#{i + 1} {l['z']}" + ("" if ok else f"\n        聽到：{txt.strip()}（{' '.join(got)}）"))
     print(f"試聽：{bad} 句跟劇本對不上（?? 的要人聽；辨識模型對很短的句子常聽錯，不一定是念錯）")
@@ -260,7 +297,7 @@ for lv in args:
     if errs:
         print("\n劇本有問題，停：\n  " + "\n  ".join(errs)); sys.exit(1)
     print(f"\n讀音檢查通過：{sum(len(e['lines']) for e in out.values())} 句都跟官方詞表一致")
-    if CHECK: continue
+    if CHECK or PART: continue      # 分批檔只檢查，配音一律整級一起跑
     os.makedirs(OUT, exist_ok=True)
     made = 0
     for e in out.values():
@@ -271,10 +308,14 @@ for lv in args:
             v = VOICE[l["who"]]
             wav = synth(l["_ssml"], *v); tmp = fp + ".tmp.wav"
             open(tmp, "wb").write(wav)
-            # 去頭尾空白 → 音量統一 -16 LUFS → 單聲道 mp3
+            # 後製（PROC 改了要一起改，音檔會全部重產）：
+            #   句首只裁真正的靜音；句尾不裁——輕聲的「麼、呢、嗎」音量很小，裁掉會讓「什麼」聽起來像「神了」
+            #   音量用整句等比例放大到固定峰值，不用會壓縮動態的 loudnorm（短句會把字頭字尾壓糊）
+            det = subprocess.run([FF, "-hide_banner", "-i", tmp, "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+            m = re.search(r"max_volume: (-?[\d.]+) dB", det); gain = (-2.0 - float(m.group(1))) if m else 0.0
             subprocess.check_call([FF, "-y", "-loglevel", "error", "-i", tmp, "-af",
-                "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,loudnorm=I=-16:TP=-1.5:LRA=11",
-                "-ar", "24000", "-ac", "1", "-b:a", "48k", fp])
+                f"silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.06,volume={gain:.2f}dB,apad=pad_dur=0.12",
+                "-ar", "24000", "-ac", "1", "-b:a", "64k", fp])
             os.remove(tmp); made += 1
     if HEAR: hear(out)
     slim = {k: {**{x: y for x, y in e.items() if x != "lines"},
