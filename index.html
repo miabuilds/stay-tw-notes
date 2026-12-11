@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="google-site-verification" content="9wjeCDTfS5zg3ooXHMMPhWE6gCM1qQJ7eGY6q6rPSkY">
 <script>
+/* 設定鈕在主程式讀完前就能按：先記下來，主程式讀到後自己打開 */
+window.twOpenSettings = function(){ window.__twWantSet = 1; };
 /* ルート(/)の出し分けは functions/_middleware.js がサーバ側で行う（初回訪問者→ランディング、
    ?app=1 / cookie stw_app=1 / ネイティブアプリ→このツール）。ここでは「ツールに入った」印の cookie を
    置くだけ。以前の location.replace("/home") は ?utm/?lang を落としていたので廃止。 */
@@ -24,13 +26,13 @@ html,body{touch-action:manipulation}.ph-life{display:flex;align-items:center;gap
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="台湾華語スタディ StayTW">
 <meta property="og:url" content="https://staytw.pages.dev/">
-<meta property="og:title" content="台湾華語スタディ StayTW — 台湾華語を、ゼロから無料で">
+<meta property="og:title" content="台湾華語スタディ StayTW — 台湾華語を、ゼロから。無料で始められます">
 <meta property="og:description" content="繁体字＋注音＋拼音で学ぶ台湾華語。単語・文法・フレーズ・分級リーディング・深掘り記事・クイズ・模試まで。ブラウザですぐ、登録不要。日英韓対応。">
 <meta property="og:image" content="https://staytw.pages.dev/images/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="台湾華語スタディ StayTW — 台湾華語を、ゼロから無料で">
+<meta name="twitter:title" content="台湾華語スタディ StayTW — 台湾華語を、ゼロから。無料で始められます">
 <meta name="twitter:description" content="繁体字＋注音＋拼音。単語・文法・フレーズ・リーディング・記事・模試。ブラウザですぐ、登録不要。">
 <meta name="twitter:image" content="https://staytw.pages.dev/images/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -177,6 +179,9 @@ button{font-family:inherit}
 .fc-grade{display:flex;gap:8px;margin-top:14px;width:100%}
 .fc-grade button{flex:1;border:1px solid var(--bd);background:var(--bg3);border-radius:12px;padding:9px 4px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--tx);line-height:1.3}
 .fc-grade button small{display:block;font-weight:500;font-size:10.5px;color:var(--tx3)}
+/* 小螢幕＋最大字級:三顆評分鈕並排時「わからない」會被擠成三行 → 改成直排一顆一行(複習頁那三顆也一樣) */
+@media(max-width:400px){html[data-fs=xxlarge] .fc-grade,html[data-fs=xxlarge] .srs-btns{flex-direction:column}}
+@media(max-width:340px){html[data-fs=xlarge] .fc-grade,html[data-fs=xlarge] .srs-btns{flex-direction:column}}
 .fc-grade .g-ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--bd))}
 .fc-grade .g-mid{color:#B07A1F}
 .fc-grade .g-ng{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}
@@ -914,6 +919,12 @@ body.more-open .ar-bar{display:none}
 .hb-hero{display:block !important}
 .hb-hero-top{display:flex;align-items:center;gap:12px}
 .hb-hero-top .hb-hi{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+/* 字級開到特大／最大時(整頁 zoom 1.3 倍以上)，熊＋字＋圓環三個擠一排，中間的字會被擠成一個字一行(2026-12-05 Mia 截圖)。
+   改成兩層:上面熊和圓環各靠一邊，招呼語那一塊移到下面佔整排。 */
+@media(max-width:560px){
+  html[data-fs=xlarge] .hb-hero-top,html[data-fs=xxlarge] .hb-hero-top{flex-wrap:wrap;justify-content:space-between;row-gap:10px}
+  html[data-fs=xlarge] .hb-hero-top .hb-hi,html[data-fs=xxlarge] .hb-hero-top .hb-hi{order:3;flex:1 0 100%}
+}
 .hb-ring{--p:0;flex:none;width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
   background:radial-gradient(closest-side,var(--bg2) 79%,transparent 80% 100%),conic-gradient(var(--ac) calc(var(--p)*1%),var(--bg3) 0)}
 .hb-ring.ok{background:radial-gradient(closest-side,var(--bg2) 79%,transparent 80% 100%),conic-gradient(var(--ok) calc(var(--p)*1%),var(--bg3) 0)}
@@ -1238,6 +1249,7 @@ body.ls-open{overflow:hidden}
 .ls-opts{display:grid;gap:10px;margin:18px 0 4px}
 .ls-opt{padding:15px 16px;border:1px solid var(--bd);border-radius:13px;background:var(--bg2);color:var(--tx);
  font:inherit;font-size:15.5px;text-align:left;cursor:pointer;line-height:1.6}
+.ls-opt.sel{border-color:var(--tx);box-shadow:inset 0 0 0 1.5px var(--tx);font-weight:700}
 .ls-opt.ok{border-color:#3F7D53;background:rgba(63,125,83,.1);font-weight:700}
 .ls-opt.ng{border-color:var(--ac);background:var(--ac-soft)}
 .ls-opt:disabled{cursor:default;opacity:1}
@@ -1736,7 +1748,7 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
   localStorage.setItem("stw-lang", pick||"en");   // ja/en/ko/vi/id 以外は英語を既定に
 }}catch(e){} })();
 // vi/id なら内容訳マップを同期ロード(init の正規化より前に間に合わせる)。他言語では読み込まない＝軽い。
-(function(){ try{ var l=localStorage.getItem("stw-lang"); if(l==="vi"||l==="id"){ document.write('<script src="content-'+l+'.js?v=6"><\/script>'); } }catch(e){} })();
+(function(){ try{ var l=localStorage.getItem("stw-lang"); if(l==="vi"||l==="id"){ document.write('<script src="content-'+l+'.js?v=7"><\/script>'); } }catch(e){} })();
 /* Google ログインボタンの言語をアプリ言語に合わせて読み込む（hl はスクリプト読込時に決まるため） */
 (function(){ var hl=({ja:"ja",en:"en",ko:"ko",vi:"vi",id:"id"})[localStorage.getItem("stw-lang")]||"ja";
   var s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client?hl="+hl; s.async=true; s.defer=true; document.head.appendChild(s); })();
@@ -2197,9 +2209,10 @@ document.addEventListener("click", function (e) {
 });
 </script>
 
-<script src="i18n.js?v=144"></script>
+<script src="i18n.js?v=145"></script>
 <script src="native-ui.js?v=2"></script>
-<script src="tts.js?v=67"></script>
+<script src="tts.js?v=68"></script>
+<script src="repeat.js?v=1"></script>
 <script src="tbcl.js?v=3"></script>
 <script src="vocab-l1.js?v=54"></script>
 <script src="vocab-l2.js?v=54"></script>
@@ -2221,7 +2234,7 @@ document.addEventListener("click", function (e) {
 <script src="vocab-l1-d.js?v=6"></script>
 <script src="vocab-l2-d.js?v=6"></script>
 <script src="vocab-l3-d.js?v=7"></script>
-<script src="vocab-l4-d.js?v=5"></script>
+<script src="vocab-l4-d.js?v=7"></script>
 <script src="vocab-l5-d.js?v=6"></script>
 <script src="vocab-l6-d.js?v=6"></script>
 <script src="grammar-l1.js?v=56"></script>
@@ -2262,27 +2275,30 @@ document.addEventListener("click", function (e) {
 <!-- WEEKLY-ARTICLES -->
 <script src="writing-data.js?v=53"></script>
 <script src="icons.js?v=2"></script>
-<script src="paywall.js?v=124"></script>
+<script src="paywall.js?v=126"></script>
 <script>/* 月費調整預告(11/26 前),到期自動不顯示 */ window.PRICE_NOTICE = { lang: function () { return twGetLang(); }, premium: function () { return Paywall.isPremium(); }, open: function () { Paywall.show("menu"); } };</script>
 <script src="price-notice.js?v=1"></script>
 <script src="essentials.js?v=2"></script>
 <script src="essentials-ui.js?v=6"></script>
-<script src="fortune.js?v=5"></script>
+<script src="fortune.js?v=6"></script>
 <script src="ai-consent.js?v=1"></script>
 <script src="myvocab.js?v=9"></script>
-<script src="whatsnew.js?v=3"></script>
-<script src="examwidget.js?v=4"></script>
-<script src="lessons.js?v=41"></script>
+<script src="whatsnew.js?v=4"></script>
+<script src="examwidget.js?v=6"></script>
+<script src="skit-art.js?v=2"></script>
+<script src="skit.js?v=4"></script>
+<script src="lessons.js?v=43"></script>
 <script src="placement.js?v=1"></script>
-<script src="tour.js?v=2"></script>
-<script src="onboard-plan.js?v=2"></script>
+<script src="tour.js?v=3"></script>
+<script src="onboard-plan.js?v=3"></script>
 <script src="ytshadow.js?v=31"></script>
 <script src="listen.js?v=8"></script>
 <script src="sister-apps.js?v=3"></script>
 <script>twRenderSister();</script>
-<script src="cancelsurvey.js?v=1"></script>
+<script src="cancelsurvey.js?v=2"></script>
+<script src="winback.js?v=1"></script>
 <script src="trial-card.js?v=1"></script>
-<script src="websync.js?v=71"></script>
+<script src="websync.js?v=72"></script>
 <script src="ref.js?v=1"></script>
 <script src="srs.js?v=62"></script>
 <script src="mock-exam.js?v=61"></script>
@@ -2385,6 +2401,8 @@ window.stwReminderResult = function(ok, time){
   } catch (e) {}
 };
 function twOpenSettings(){ twRenderSettings(); document.body.classList.add("set-open"); }
+// 頁面還在載入時就按了設定（那時這支還沒讀到，以前會報 twOpenSettings is not defined、按了沒反應）→ 讀到後補開
+if (window.__twWantSet) { window.__twWantSet = 0; try { twOpenSettings(); } catch (e) {} }
 function twCloseSettings(){ document.body.classList.remove("set-open"); }
 function twRenderSettings(){
   const th = twGetTheme(), fs = twGetFs(), ac = twGetAccent(), lg = twGetLang();
@@ -4609,7 +4627,7 @@ const PA = (() => {
     <div class="hb-quick">
       <button class="hot" onclick="Listen.open()"><span class="qi">${icon("headphones",{size:18})}</span>${esc(twT("lsTitle"))}</button>
       <button onclick="SRS.start('${currentLevel}')"><span class="qi">${icon("refresh",{size:18})}</span>${esc(twT("toolSrs"))}</button>
-      <button onclick="switchPanel('fc')"><span class="qi">🃏</span>${esc(twT("toolVocabCard"))}</button>
+      <button onclick="switchPanel('fc')"><span class="qi">${icon("book",{size:18})}</span>${esc(twT("toolVocabCard"))}</button>
       <button onclick="switchPanel('quiz')"><span class="qi">${icon("edit",{size:18})}</span>${esc(twT("toolQuiz"))}</button>
       <button onclick="switchPanel('zhuyin')"><span class="qi">ㄅ</span>${esc(twT("toolZhuyin"))}</button>
       <a href="life?utm_source=hub"><span class="qi">${icon("chat",{size:18})}</span>${esc(twT("hbLife"))}</a>

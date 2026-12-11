@@ -460,6 +460,7 @@ const LS = (() => {
     saveRun();
   }
 
+  const CLOZE_CLOSED = ["代", "量", "數", "助", "疑", "介", "連", "嘆"];
   function mkQ(w, kind) {
     const v = W[w], ex = v && v.ex;
     // 並べかえ。選ぶだけの問題ばかりだと、読めるのに一言も作れない人ができる
@@ -489,8 +490,13 @@ const LS = (() => {
       return { kind: "speak", w, z, py: (z === v.w ? (v.py || "") : (ex.py || "")) };
     }
     const conf = (k) => twConfusable(v, W[k]);   // 同音・同義の誤答は正解と区別できない(i18n.js)
-    if (kind === "cloze" && ex && ex.z && ex.z.indexOf(v.w) >= 0)
-      return { kind, w, ans: v.w, opts: shuf([v.w].concat(distract((x) => x.w, w, 3, conf))) };
+    if (kind === "cloze" && ex && ex.z && ex.z.indexOf(v.w) >= 0) {
+      // 代名詞・量詞などは同じ品詞の語を入れても文が通ってしまう(2026-12-06 実測:「＿是台灣人。」に 您/你/她/妳)。
+      // 閉じた品詞のときは同じ品詞の語を誤答にしない。訳文も問題に出す(draw)ので、どの語かは訳で決まる。
+      const closed = CLOZE_CLOSED.indexOf(v.c) >= 0;
+      const bad = (k) => conf(k) || (closed && W[k] && W[k].c === v.c);
+      return { kind, w, ans: v.w, opts: shuf([v.w].concat(distract((x) => x.w, w, 3, bad))) };
+    }
     if (kind === "zhuyin" && v.zy)
       return { kind, w, ans: v.zy, opts: shuf([v.zy].concat(distract((x) => x.zy, w, 3))) };
     if (kind === "reverse" || kind === "listen")
@@ -498,6 +504,15 @@ const LS = (() => {
     return { kind: "meaning", w, ans: mean(v), opts: shuf([mean(v)].concat(distract((x) => mean(x), w, 3, conf))) };
   }
 
+  // 今天已經扣過額度、停在課前小劇場的課(還沒進到第一題,所以沒有「途中」紀錄)
+  function skitSeen(lv, key, set) {
+    try {
+      let o = JSON.parse(sessionStorage.getItem("stw_ls_skit") || "{}"); if (o.d !== today()) o = { d: today(), k: [] };
+      const id = lv + ":" + key;
+      if (set && o.k.indexOf(id) < 0) { o.k.push(id); sessionStorage.setItem("stw_ls_skit", JSON.stringify(o)); }
+      return o.k.indexOf(id) >= 0;
+    } catch (e) { return false; }
+  }
   function start(lv, key) {
     ensure(lv);
     const item = flat(lv).find((x) => x.key === key);
@@ -505,8 +520,10 @@ const LS = (() => {
     L = item; W = words(lv);
     const run = loadRun(lv, key);
     if (!run && !doneOf(lv)[key]) {                          // 新しく開く課だけ数える。続き・やり直しは無料
-      if (quotaLeft() <= 0) { L = null; locked(); return; }
-      quotaBump();
+      if (!skitSeen(lv, key)) {
+        if (quotaLeft() <= 0) { L = null; locked(); return; }
+        quotaBump();
+      }
     }
     if (run) {
       queue = run.queue; idx = run.idx; score = run.score || 0; asked = run.asked || 0; wrong = run.wrong || {}; skipped = run.skipped || {};
@@ -535,6 +552,21 @@ const LS = (() => {
     $("lsTitle").textContent = T("lsUnit", "第 {n} 単元").replace("{n}", L.unit.no) + " · " + (L.short || L.title);
     $("lsSkipBtn").textContent = T("lsSkip", "もう知っている");
     $("lsSkipBtn").style.display = "";
+    // 課前小劇場(skit.js):新開的課才演,接續的課直接進。資料晚到最多等 2.5 秒,等的時候先把面板開著
+    if (!run && window.TWSkit && TWSkit.on()) {
+      $("lsBar").style.width = "0%"; $("lsCount").textContent = "";
+      skitSeen(lv, key, 1);   // 小劇場看到一半關掉再開同一課:不再扣一次今天的免費額度
+      $("lsStage").innerHTML = `<div class="ls-skel">${esc(T("lsLoading", "…"))}</div>`;
+      let went = false;
+      const go = (ok) => {
+        if (went || L !== item) return; went = true;
+        if (ok && TWSkit.has(lv, key)) TWSkit.mount($("lsStage"), lv, key, { onDone: () => { if (L === item) draw(); } });
+        else draw();
+      };
+      TWSkit.ensure(lv).then(go, () => go(false));
+      setTimeout(() => go(false), 2500);
+      return;
+    }
     draw();
   }
 
@@ -568,6 +600,7 @@ const LS = (() => {
   }
   function quit() {
     if (recording) stopRec();
+    try { if (window.TWSkit) TWSkit.stop(); } catch (e) {}
     if (L && L.kind === "placement") { L = null; try { Placement.reset(); } catch (e) {} }
     document.body.classList.remove("ls-open");
     $("lsPlay").classList.remove("on");
@@ -601,9 +634,10 @@ const LS = (() => {
   const gmapOf = (lv) => gmap(lv);
 
   function draw() {
+    if (!L) return;                                  // 課已經關掉後才到的點擊／計時（錯誤回報：L.ws of null）
     if (idx >= queue.length) { finish(); return; }
     try { $("lsStage").scrollTop = 0; } catch (e) {}   // 前の問題の位置が残ると、開いた瞬間 下から始まる
-    saveRun();
+    saveRun(); sel = -1;
     const q = queue[idx], v = W[q.w], ex = v && v.ex;
     const pct = Math.min(100, Math.round(idx / queue.length * 100));
     $("lsBar").style.width = pct + "%";
@@ -644,7 +678,7 @@ const LS = (() => {
            <div class="ls-mid2">${esc(dispT(g.t))}</div>
            <div class="ls-gsub">${esc(gTxt(g.p))}</div>`;
       $("lsStage").innerHTML = again + head +
-        `<div class="ls-opts">${q.opts.map((o, i) => `<button class="ls-opt" onclick="LS.pick(${i})">${esc(o)}</button>`).join("")}</div><div id="lsAfter"></div>`;
+        `<div class="ls-opts">${q.opts.map((o, i) => `<button class="ls-opt" onclick="LS.pick(${i})">${esc(o)}</button>`).join("")}</div><button class="btn primary ls-cta" id="lsSubmit" onclick="LS.submit()" disabled>${esc(T("lsCheck2", "答え合わせ"))}</button><div id="lsAfter"></div>`;
       return;
     }
     if (q.kind === "learn") {
@@ -729,9 +763,10 @@ const LS = (() => {
     else if (q.kind === "reverse") head = `<div class="ls-q">${esc(T("lsAskWord", "どの語?"))}</div><div class="ls-mid2">${esc(mean(v))}</div>`;
     else if (q.kind === "zhuyin") head = `<div class="ls-q">${esc(T("lsAskZy", "読み方は?"))}</div><div class="ls-big">${esc(v.w)}</div>`;
     else if (q.kind === "listen") head = `<div class="ls-q">${esc(T("lsAskListen", "聞こえたのは?"))}</div><button class="ls-spk" onclick="LS.say('${esc(v.w)}')">${icon("volume", { size: 30 })}</button>`;
-    else head = `<div class="ls-q">${esc(T("lsAskBlank", "空いているのは?"))}</div><div class="ls-cloze">${esc(ex.z).split(esc(v.w)).join('<b>　</b>')}</div>`;
+    else head = `<div class="ls-q">${esc(T("lsAskBlank", "空いているのは?"))}</div><div class="ls-cloze">${esc(ex.z).split(esc(v.w)).join('<b>　</b>')}</div>
+      <div class="ls-gsub">${esc(ex[MK()] || ex.e || ex.j || "")}</div>`;
     $("lsStage").innerHTML = again + head +
-      `<div class="ls-opts">${q.opts.map((o, i) => `<button class="ls-opt" onclick="LS.pick(${i})">${q.kind === "zhuyin" ? zyOpt(o) : esc(o)}</button>`).join("")}</div><div id="lsAfter"></div>`;
+      `<div class="ls-opts">${q.opts.map((o, i) => `<button class="ls-opt" onclick="LS.pick(${i})">${q.kind === "zhuyin" ? zyOpt(o) : esc(o)}</button>`).join("")}</div><button class="btn primary ls-cta" id="lsSubmit" onclick="LS.submit()" disabled>${esc(T("lsCheck2", "答え合わせ"))}</button><div id="lsAfter"></div>`;
     if (q.kind === "listen") say(v.w);
   }
   // 並べかえの別解。中国語は「夏天我最愛吃冰淇淋」も「我夏天最愛吃冰淇淋」も正しい
@@ -804,11 +839,28 @@ const LS = (() => {
     nextStep();
   }
 
+  // 選ぶ → 「答え合わせ」を押す → 解説 → 自分で次へ。押した瞬間に判定しない(押し間違いで不正解になる、Mia の出題ルール)
+  let sel = -1;
   function pick(i) {
+    if (!L || !queue[idx]) return;
+    const sb = $("lsSubmit"); if (!sb) return;               // もう判定済み
+    sel = i;
+    document.querySelectorAll("#lsStage .ls-opt").forEach((b, n) => b.classList.toggle("sel", n === i));
+    sb.disabled = false;
+  }
+  function submit() {
+    if (!L || !queue[idx] || sel < 0) return;
+    const sb = $("lsSubmit"); if (!sb) return;
+    const i = sel; sel = -1; sb.remove();
+    judge(i);
+  }
+  function judge(i) {
+    if (!L || !queue[idx]) return;
     const q = queue[idx], v = W[q.w], ok = q.opts[i] === q.ans;
     asked++; if (ok) score++; else wrong[q.w || q.g] = 1;
     document.querySelectorAll("#lsStage .ls-opt").forEach((b, n) => {
       b.disabled = true;
+      b.classList.remove("sel");
       if (q.opts[n] === q.ans) b.classList.add("ok"); else if (n === i) b.classList.add("ng");
     });
     if (q.kind === "gcloze" || q.kind === "gmean") {
@@ -853,6 +905,7 @@ const LS = (() => {
         <div class="ls-ans-w">${esc(v.w)} <span>${zyp(v)}</span></div>
         <div class="ls-ans-m">${esc(mean(v))}</div>
         ${ex && ex.z ? `<div class="ls-ans-ex tz">${esc(ex.z)}</div>` : ""}
+        ${ex && ex.z && (ex[MK()] || ex.e || ex.j) ? `<div class="ls-ans-ex">${esc(ex[MK()] || ex.e || ex.j)}</div>` : ""}
       </div>
       <button class="btn primary ls-cta" onclick="LS.next()">${esc(idx + 1 < queue.length ? T("lsNext", "次へ") : T("lsResult", "結果"))}</button>`;
   }
@@ -886,6 +939,7 @@ const LS = (() => {
   }
 
   function finish() {
+    if (!L) return;
     if (L.kind === "placement") {                             // 程度測驗:一輪答完交回去判升降,不記進度、不進 SRS
       const ok = score, of = asked; L = null;
       try { Placement.roundDone(ok, of); } catch (e) { quit(); }
@@ -971,6 +1025,6 @@ const LS = (() => {
 
   function again() { const nx = next(L.lv); if (nx) start(nx.lv, nx.key); else quit(); }
 
-  return { section, ensure, start, quit, next: nextStep, placementOpen, placementRound, gmapOf, choose, pickCancel, pickStart, pick, say, again, locked, flat, nextOf: next, tog, togAll, save, skip, ord, ordUndo, ordDone, mic, spkSkip, quota, peek };
+  return { section, ensure, start, quit, next: nextStep, placementOpen, placementRound, gmapOf, choose, pickCancel, pickStart, pick, submit, say, again, locked, flat, nextOf: next, tog, togAll, save, skip, ord, ordUndo, ordDone, mic, spkSkip, quota, peek };
 })();
 if (typeof window !== "undefined") window.LS = LS;   // const は window に乗らない
