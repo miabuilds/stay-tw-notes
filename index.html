@@ -1883,11 +1883,11 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
       <button class="btn" onclick="fcMove(-1)" data-i18n="btnPrev">← 前へ</button>
       <button class="tts-btn" onclick="event.stopPropagation();speakZh(deck[fcIdx].w)" title="発音"><svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.3 8.7a4.5 4.5 0 0 1 0 6.6"/></svg></button>
       <button class="btn primary" onclick="fcMove(1)" data-i18n="btnNext">次へ →</button>
-      <button class="btn" onclick="fcShuffle()" data-i18n="btnShuffle">シャッフル</button>
       <button class="btn" id="fcFav" onclick="event.stopPropagation();toggleFavCard()" aria-pressed="false" data-i18n-aria="favToggle" aria-label="収藏" style="min-width:44px;font-size:18px;line-height:1">♡</button>
       <button class="btn js-spd" onclick="event.stopPropagation();cycleTtsSpeed()" data-i18n-aria="speedToggle" aria-label="再生速度" title="再生速度" style="min-width:48px">1x</button>
       <button class="btn js-ruby" onclick="event.stopPropagation();cycleRuby()" title="拼音／注音" aria-label="拼音／注音" style="min-width:44px">拼</button>
       <button class="btn js-hidepron" onclick="event.stopPropagation();toggleHidePron()" data-i18n-aria="hidePronToggle" aria-label="発音を隠す" title="発音を隠す" style="min-width:44px"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68M6.6 6.6A13.5 13.5 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg></button>
+      <button class="btn" id="fcShufBtn" onclick="fcShuffle()" data-i18n="btnShuffle">シャッフル</button>
     </div>
     <button type="button" class="fc-prog" id="fcProg" onclick="fcJumpOpen()"></button>
     <div class="kbd-hint" data-i18n="kbdHint">Space:めくる ／ ←→:前後 ／ 1・2・3:評価</div>
