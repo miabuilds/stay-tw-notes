@@ -2753,8 +2753,7 @@ function markSeen(){
 // OL_PREF = 本人が切替ボタンで選んだ値("1"=学んだ語だけ / "0"=全部)。選んでいなければ null。
 // 選んでいない人の既定(2026-11 Mia 決定:既定は「学んだ語だけ」):
 //   ・クイズ … 学んだ語が 1 つでもあれば「学んだ語だけ」。無ければ全部(空の画面にしない)。
-//   ・単語カード … 全部のまま。カードは「見たら学んだ」になる場所なので、既定で絞ると
-//     1 枚見た瞬間に山がその 1 枚だけになり、次の語へ進めなくなる(実際に確認した)。
+//   ・単語カード … 全部のまま。カードは新しい語に出会う場所なので、既定で絞ると先へ進めなくなる。
 //   本人が選んだ後は、カードもクイズもその選択に従う。
 let OL_PREF = (function(){ try { const v = localStorage.getItem("stw_only_learned"); return (v === "1" || v === "0") ? v : null; } catch(e){ return null; } })();
 function twScoped(forDeck){
@@ -2765,14 +2764,15 @@ function twScoped(forDeck){
 }
 function twLearnedSet(lv){
   const set = new Set();
-  (_lsGet(SEEN_KEY,{})[lv] || []).forEach(w => set.add(w));
+  // 2026-12 Mia 決定(回報 #58):「見ただけ」は学んだ語に入れない。1 回でも正解した語だけ
+  // (クイズ正解・カードの「覚えた」・課での正解)。眺めただけの語がクイズに出て、一覧が信用できなくなっていた。
   try {
     const d = (window.SRS && SRS.getData) ? SRS.getData() : {}, pf = lv + ":";
     for (const key in d) {
       if (key.indexOf(pf) !== 0) continue;
       const w = key.slice(pf.length), e = d[key] || {};
       if (SRS.isGrammarKey && SRS.isGrammarKey(w)) continue;
-      if (!(e.reviews > 0) || e.correct > 0) set.add(w);
+      if (e.correct > 0) set.add(w);
     }
   } catch (e) {}
   return set;
