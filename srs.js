@@ -144,7 +144,7 @@ const SRS = (() => {
       learned: entries.filter(([, v]) => v && v.correct > 0).length,   // 画面の「学んだ語」はこちら(1 回でも正解した語)。total は「記録のある語」
       due: entries.filter(([, v]) => isDue(v, now)).length,
       mastered: entries.filter(([, v]) => v.interval >= 21).length,
-      learning: entries.filter(([, v]) => v.interval > 0 && v.interval < 21).length,
+      learning: entries.filter(([, v]) => v.correct > 0 && !(v.interval >= 21)).length,   // 学んだ語 − 定着
       gTotal: gs.length,
       gDue: gs.filter(([, v]) => isDue(v, now)).length,
       gMastered: gs.filter(([, v]) => v.interval >= 21).length
