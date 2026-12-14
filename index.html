@@ -2008,6 +2008,16 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
   </div>
 </div></div>
 
+<!-- 学習進度の重設(確認) -->
+<div class="quiz-bg" id="rstBg"><div class="quiz-box" style="max-width:360px">
+  <h3 style="font-family:var(--serif);font-size:19px;font-weight:700;margin:0 0 10px" data-i18n="rstTitle">学習進度をリセットしますか？</h3>
+  <p style="font-size:13.5px;color:var(--tx2);line-height:1.85;margin-bottom:20px" data-i18n="rstBody">学んだ単語・復習の記録・課の完了・読了の印・模試の履歴が消えます。</p>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <button class="dax-btn dax-del" onclick="twDoReset()" data-i18n="rstBtn">リセットする</button>
+    <button class="dax-btn dax-cancel" onclick="twCloseReset()" data-i18n="delAccCancel">キャンセル</button>
+  </div>
+</div></div>
+
 <!-- 初回：目的をきいてレベルを提案 -->
 <div class="quiz-bg" id="personaBg"><div class="quiz-box" id="personaBox" style="max-width:400px;text-align:center">
   <img src="images/bear.svg" alt="" style="width:56px;height:auto;margin:2px 0 4px">
@@ -2209,7 +2219,7 @@ document.addEventListener("click", function (e) {
 });
 </script>
 
-<script src="i18n.js?v=145"></script>
+<script src="i18n.js?v=146"></script>
 <script src="native-ui.js?v=2"></script>
 <script src="tts.js?v=68"></script>
 <script src="repeat.js?v=1"></script>
@@ -2298,7 +2308,7 @@ document.addEventListener("click", function (e) {
 <script src="cancelsurvey.js?v=2"></script>
 <script src="winback.js?v=1"></script>
 <script src="trial-card.js?v=1"></script>
-<script src="websync.js?v=72"></script>
+<script src="websync.js?v=73"></script>
 <script src="ref.js?v=1"></script>
 <script src="srs.js?v=62"></script>
 <script src="mock-exam.js?v=61"></script>
@@ -4024,7 +4034,8 @@ function renderProfile(){
       return `<div class="pf-lv"><span class="pf-lvn">${lvName[lv]}</span><div class="pf-bar pf-bar2"><i class="m" style="width:${pm}%"></i><i class="l" style="width:${pl}%"></i></div><span class="pf-lvc">${per[lv].t} / ${tot || "—"}</span></div>`; }).join("")}
       <div class="pf-lvkey"><span><i class="m"></i>${twT("srsMastered")}</span><span><i class="l"></i>${twT("srsLearning")}</span></div></div>
     ${exam.length ? `<h3 class="pf-h">${twT("exHistory")}</h3><div class="ex-hist">${exam.slice(-8).reverse().map(h =>
-      `<div class="ex-hist-item"><span>${new Date(h.ts).toLocaleDateString()}</span><b>${h.score} / ${h.total}</b><span>${Math.round(h.score / h.total * 100)}%</span></div>`).join("")}</div>` : ""}`;
+      `<div class="ex-hist-item"><span>${new Date(h.ts).toLocaleDateString()}</span><b>${h.score} / ${h.total}</b><span>${Math.round(h.score / h.total * 100)}%</span></div>`).join("")}</div>` : ""}
+    <div style="text-align:center;margin-top:22px"><button class="pf-del" onclick="twResetProgress()">${twT("rstLink")}</button></div>`;
   try { renderRefBlock(); } catch (e) {}
   try { if (window.STWRef) { STWRef.render(); STWRef.sync(); } } catch (e) {}
   if (li && STW_WEB.mailOpt) STW_WEB.mailOpt().then(on => {
@@ -4048,6 +4059,17 @@ function twDeleteAccount(){
   document.getElementById("delAccBg").classList.add("show");
 }
 function twCloseDelAcc(){ document.getElementById("delAccBg").classList.remove("show"); }
+// 学習進度の重設(2026-12 回報 #58:カードを眺めただけの語が「学んだ語」に入っていて、最初からやり直したい)
+function twResetProgress(){ document.getElementById("rstBg").classList.add("show"); }
+function twCloseReset(){ document.getElementById("rstBg").classList.remove("show"); }
+async function twDoReset(){
+  const btn = document.querySelector("#rstBg .dax-del");
+  if (btn){ btn.disabled = true; btn.textContent = "…"; }
+  try { await STW_WEB.resetProgress(); } catch(e){}
+  try { sessionStorage.setItem("stw_rst_done", "1"); } catch(e){}
+  location.reload();   // 画面のあちこちが古い記録を握っているので、読み直すのが一番確実
+}
+try { if (sessionStorage.getItem("stw_rst_done")) { sessionStorage.removeItem("stw_rst_done"); setTimeout(function(){ try { showToast(twT("rstDone")); } catch(e){} }, 900); } } catch(e){}
 // プロフィールの「アップグレード」入口。App 内なら原生 paywall を直接開く(審査員が内購をすぐ見つけられる)、Web なら方案シート。
 function twUpgrade(){
   if (!window.Paywall) return;
