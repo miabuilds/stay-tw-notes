@@ -2310,7 +2310,7 @@ document.addEventListener("click", function (e) {
 <script src="trial-card.js?v=1"></script>
 <script src="websync.js?v=73"></script>
 <script src="ref.js?v=1"></script>
-<script src="srs.js?v=62"></script>
+<script src="srs.js?v=63"></script>
 <script src="mock-exam.js?v=61"></script>
 <script src="tocfl-practice.js?v=2"></script>
 <script src="polyphone.js?v=6"></script>
@@ -3976,7 +3976,8 @@ if (typeof window !== "undefined") window.twCopyRef = twCopyRef;
 function renderProfile(){
   const parse = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const srs = parse("stw_srs", {}), exam = parse("stw_exam_history", []);
-  const keys = Object.keys(srs);
+  // 「学んだ語」は 1 回でも正解した語だけ(2026-12、単語カードの絞り込みと同じ数え方)
+  const keys = Object.keys(srs).filter(k => srs[k] && srs[k].correct > 0);
   const total = keys.length, mastered = keys.filter(k => srs[k].interval >= 21).length, learning = total - mastered;
   const per = { l1:{t:0,m:0}, l2:{t:0,m:0}, l3:{t:0,m:0}, l4:{t:0,m:0}, l5:{t:0,m:0}, l6:{t:0,m:0} };
   keys.forEach(k => { const lv = k.split(":")[0]; if (per[lv]) { per[lv].t++; if (srs[k].interval >= 21) per[lv].m++; } });
@@ -4104,7 +4105,7 @@ function renderSrsHome(){
   document.getElementById("srsHome").innerHTML = `
     <p style="font-size:14.5px;color:var(--tx2);line-height:1.9">${twT("srsIntro")}</p>
     <div class="srs-stats-grid">
-      <div class="srs-stat"><b>${st.total}<span style="font-size:13px;color:var(--tx3)"> / ${total}</span></b><span>${twT("srsLearned")}</span></div>
+      <div class="srs-stat"><b>${st.learned}<span style="font-size:13px;color:var(--tx3)"> / ${total}</span></b><span>${twT("srsLearned")}</span></div>
       <div class="srs-stat ${due ? "hot" : ""}"><b>${due}</b><span>${twT("srsDue")}（ALL）</span></div>
       <div class="srs-stat"><b>${st.learning}</b><span>${twT("srsLearning")}</span></div>
       <div class="srs-stat"><b>${st.mastered}</b><span>${twT("srsMastered")}</span></div>
