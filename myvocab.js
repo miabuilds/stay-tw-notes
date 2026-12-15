@@ -150,6 +150,7 @@ const MyVocab = (() => {
       ${n ? `<div class="mv-tools">
         <button class="btn primary mv-qbtn" onclick="MyVocab.startQuiz()" ${n < 4 ? "disabled" : ""}>${icon("edit", { size: 16 })} ${esc(T("mvQuizBtn", "この単語帳でテスト"))}</button>
         ${n < 4 ? `<span class="mv-qneed">${esc(T("mvQuizNeed", "4 語以上入れるとテストできます"))}</span>` : ""}
+        <button class="btn mv-exp" onclick="MyVocab.exportList()">${esc(XT().btn)}</button>
       </div>` : ""}
       <div class="mv-head"><span>${esc(T("mvList", "自分の語"))}</span>${lim}</div>
       ${n > 1 ? `<div class="mv-sort"><button class="${sortMode === "new" ? "on" : ""}" onclick="MyVocab.setSort('new')">${esc(T("mvSortNew", "新しい順"))}</button><button class="${sortMode === "weak" ? "on" : ""}" onclick="MyVocab.setSort('weak')">${esc(T("mvSortWeak", "よく間違える順"))}</button></div>` : ""}
@@ -292,6 +293,46 @@ const MyVocab = (() => {
     </div>`;
   }
 
-  return { render, submit, remove, askDel, cancelDel, setSort, startQuiz, qPick, qSubmit, qNext, qQuit, list, count, has, add, saveFromDict, FREE_MAX };
+  // ── 匯出(2026-12-15 用戶回饋:想把自己建的單字表也放到電腦上)──
+  //   瀏覽器:下載 CSV(開頭加 BOM,Excel 直接開不會亂碼)。
+  //   App 內(WebView 沒辦法存檔):整份複製成「Tab 分隔」的文字,貼到試算表就是一格一格;另外提示電腦登入網頁版可以下載檔案(單字本跟著帳號同步)。
+  const XS = {
+    ja: { btn: "書き出す", done: "{n} 語を CSV でダウンロードしました。", copied: "{n} 語をコピーしました。表計算ソフトに貼り付けると列に分かれます。ファイルでほしいときは、パソコンで staytw.pages.dev に同じアカウントでログインすると CSV をダウンロードできます。", fail: "コピーできませんでした。パソコンで staytw.pages.dev に同じアカウントでログインすると CSV をダウンロードできます。" },
+    en: { btn: "Export", done: "Downloaded {n} words as a CSV file.", copied: "Copied {n} words. Paste into a spreadsheet and they land in columns. For a file, open staytw.pages.dev on a computer, sign in with the same account, and download the CSV from here.", fail: "Couldn't copy. Open staytw.pages.dev on a computer, sign in with the same account, and download the CSV from here." },
+    ko: { btn: "내보내기", done: "{n}개 단어를 CSV 파일로 내려받았어요.", copied: "{n}개 단어를 복사했어요. 스프레드시트에 붙여 넣으면 칸별로 들어갑니다. 파일이 필요하면 컴퓨터에서 staytw.pages.dev 에 같은 계정으로 로그인해 CSV를 내려받으세요.", fail: "복사하지 못했어요. 컴퓨터에서 staytw.pages.dev 에 같은 계정으로 로그인하면 CSV를 내려받을 수 있어요." },
+    vi: { btn: "Xuất", done: "Đã tải {n} từ về dạng tệp CSV.", copied: "Đã sao chép {n} từ. Dán vào bảng tính là tự chia cột. Nếu cần tệp, hãy mở staytw.pages.dev trên máy tính, đăng nhập cùng tài khoản rồi tải CSV tại đây.", fail: "Không sao chép được. Hãy mở staytw.pages.dev trên máy tính, đăng nhập cùng tài khoản rồi tải CSV tại đây." },
+    id: { btn: "Ekspor", done: "{n} kata diunduh sebagai file CSV.", copied: "{n} kata disalin. Tempel ke spreadsheet dan otomatis terbagi per kolom. Untuk file, buka staytw.pages.dev di komputer, masuk dengan akun yang sama, lalu unduh CSV dari sini.", fail: "Gagal menyalin. Buka staytw.pages.dev di komputer, masuk dengan akun yang sama, lalu unduh CSV dari sini." },
+  };
+  const XT = () => XS[langKey()] || XS.en;
+  function exportRows() {
+    const head = ["Word", "Zhuyin", "Pinyin", "Meaning", "Example", "Example translation"];
+    const rows = list().map((it) => [it.w || "", it.zy || "", it.py || "", it.m || "", (it.ex && it.ex.z) || "", (it.ex && it.ex.t) || ""]);
+    return [head].concat(rows);
+  }
+  async function copyText(t) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return true; } } catch (e) {}
+    try { const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); const ok = document.execCommand("copy"); ta.remove(); return !!ok; } catch (e) { return false; }
+  }
+  async function exportList() {
+    const rows = exportRows(), n = rows.length - 1, x = XT();
+    if (n < 1) return;
+    const native = !!(window.ReactNativeWebView || window.STAYTW_NATIVE);
+    if (native) {
+      const clean = (v) => String(v).replace(/[\t\r\n]+/g, " ");
+      const ok = await copyText(rows.map((r) => r.map(clean).join("\t")).join("\n"));
+      msg(`<span class="${ok ? "mv-ok" : "mv-warn"}">${esc((ok ? x.copied : x.fail).replace("{n}", n))}</span>`);
+      return;
+    }
+    const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+    const csv = "\ufeff" + rows.map((r) => r.map(q).join(",")).join("\r\n");
+    try {
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a"); a.href = url; a.download = "staytw-my-words-" + new Date().toISOString().slice(0, 10) + ".csv";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+      msg(`<span class="mv-ok">${esc(x.done.replace("{n}", n))}</span>`);
+    } catch (e) { msg(`<span class="mv-warn">${esc(x.fail)}</span>`); }
+  }
+
+  return { exportList, render, submit, remove, askDel, cancelDel, setSort, startQuiz, qPick, qSubmit, qNext, qQuit, list, count, has, add, saveFromDict, FREE_MAX };
 })();
 if (typeof window !== "undefined") window.MyVocab = MyVocab;   // const は window に乗らない
