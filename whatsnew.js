@@ -1,34 +1,56 @@
-/* StayTW — 新機能のお知らせ
+/* StayTW — 新功能介紹（2026-12-15 重做）
  *
- * app-version.json の「新しい版が出ています」は “更新してね” を言うだけで、
- * 何が増えたのかは誰にも伝わっていなかった。ここは中身の方を出す。
+ * Mia：「我們的 App 打開網頁感還是太強，人家的連新功能通知都那麼絲滑有質感」。
+ * 原本是首頁一張條列文字的小卡 → 改成整頁的介紹：從下面滑上來、每頁上半是會動的示意、
+ * 左右滑換頁（跟著手指走）、底下點點＋一顆大按鈕，關掉時滑下去。
  *
- * ・NEWS の先頭 nid を見ていなければハブに 1 枚だけ出す。閉じたら二度と出さない。
- * ・web でもアプリでも同じものが出る（本文は web 側で共通なので）。
- * ・新しい項目は先頭に足す。nid は日付にして、過去分は消さずに残す。
+ * ・NEWS 最前面那筆的 nid 沒看過才出現，看過（按完或關掉）就不再出現。
+ * ・今天才第一次來的人不出（他不知道舊版長怎樣）。
+ * ・新的介紹加在 NEWS 最前面，nid 用日期；每頁 demo 指定上半要播哪一段示意。
+ * ・只動 transform / opacity；系統開了「減少動態效果」就不播循環動畫、換頁不滑動。
+ * ・介面不用 emoji、不用原生 alert；高度不用 dvh。
  */
 const WhatsNew = (() => {
   const K = "stw_news_seen";
   const esc = (x) => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const L = () => { try { return twGetLang(); } catch (e) { return "ja"; } };
-  const T = (k, fb) => { try { const v = twT(k); return v && v !== k ? v : fb; } catch (e) { return fb; } };
 
-  // 先頭が最新。t=見出し / b=箇条書き / go=押したら開くパネル
+  const UI = {
+    ja: { title: "新機能", next: "次へ", done: "OK", close: "閉じる" },
+    en: { title: "What's new", next: "Next", done: "Got it", close: "Close" },
+    ko: { title: "새 기능", next: "다음", done: "확인", close: "닫기" },
+    vi: { title: "Có gì mới", next: "Tiếp", done: "Đã hiểu", close: "Đóng" },
+    id: { title: "Yang baru", next: "Lanjut", done: "Oke", close: "Tutup" },
+  };
+
+  // 最前面是最新的。pages 每頁：demo=上半示意、各語言 [標題, 說明]
   const NEWS = [
     {
-      nid: "2026-09-21",   // ★ id にしない:同じオブジェクトの id(インドネシア語)に潰される
-      go: "myvocab",
-      ja: { t: "新しく増えたもの", b: ["My単語帳：気になった語を自分で足して複習にまわせます", "毎日の打卡と今日の運勢（宜・忌と幸運の一字）", "必修の基礎に 13〜19 を追加、クイズに「なぜ間違えたか」の解説"] },
-      en: { t: "What's new", b: ["My words: add your own words and send them to review", "Daily check-in with a Taiwan-style fortune", "Numbers 13–19 added, and quizzes now explain why you missed it"] },
-      ko: { t: "새로 생긴 것", b: ["내 단어장: 마주친 단어를 직접 추가해 복습으로", "매일 출석과 오늘의 운세 (宜·忌와 행운의 글자)", "필수 기초에 13~19 추가, 퀴즈에 «왜 틀렸는지» 해설"] },
-      vi: { t: "Có gì mới", b: ["Sổ từ của tôi: tự thêm từ và đưa vào ôn tập", "Điểm danh mỗi ngày kèm quẻ vận may kiểu Đài Loan", "Thêm số 13–19, trắc nghiệm nay giải thích vì sao bạn sai"] },
-      id: { t: "Yang baru", b: ["Kata saya: tambah katamu sendiri lalu kirim ke pengulangan", "Absen harian dengan ramalan ala Taiwan", "Angka 13–19 ditambahkan, kuis kini menjelaskan kenapa kamu salah"] },
+      nid: "2026-12-15",
+      pages: [
+        { demo: "skit",
+          ja: ["レッスンの前にミニ劇場", "入門レベルの各レッスンの前に、短い会話劇が流れます。これから習うフレーズを、先に場面ごと耳で聞けます。"],
+          en: ["A mini skit before each lesson", "Beginner lessons now open with a short scene, so you hear the phrases in a real situation before you study them."],
+          ko: ["레슨 전에 미니 상황극", "입문 레벨의 각 레슨 앞에 짧은 대화극이 나와요. 배울 표현을 장면과 함께 먼저 들을 수 있어요."],
+          vi: ["Tiểu phẩm ngắn trước mỗi bài", "Mỗi bài ở cấp nhập môn mở đầu bằng một đoạn hội thoại ngắn, để bạn nghe trước các câu sắp học trong tình huống thật."],
+          id: ["Sandiwara singkat sebelum pelajaran", "Tiap pelajaran tingkat pemula kini dibuka dengan adegan pendek, jadi kamu mendengar frasanya dalam situasi nyata sebelum belajar."] },
+        { demo: "deck",
+          ja: ["「学習済み」は正解した語だけ", "カードをめくっただけの語は数えなくなりました。クイズや復習で正解した語だけが「学習済み」になります。"],
+          en: ["“Learned” now means you got it right", "Words you only flipped past no longer count. A word is learned once you answer it correctly in a quiz or review."],
+          ko: ["맞힌 단어만 ‘학습 완료’", "카드만 넘겨 본 단어는 더 이상 세지 않아요. 퀴즈나 복습에서 맞힌 단어만 학습 완료가 됩니다."],
+          vi: ["“Đã học” nghĩa là bạn trả lời đúng", "Những từ bạn chỉ lật qua sẽ không còn được tính. Một từ chỉ được tính là đã học khi bạn trả lời đúng trong bài kiểm tra hoặc ôn tập."],
+          id: ["“Sudah dipelajari” berarti kamu menjawab benar", "Kata yang hanya kamu lewati tidak lagi dihitung. Kata dianggap sudah dipelajari setelah kamu menjawabnya dengan benar di kuis atau pengulangan."] },
+        { demo: "reset",
+          ja: ["最初からやり直せます", "プロフィールのいちばん下に「学習の進み具合をリセット」を追加しました。連続日数とMy単語帳はそのまま残ります。"],
+          en: ["Start over whenever you like", "There is now a “Reset my progress” option at the bottom of your profile. Your streak and My words stay as they are."],
+          ko: ["처음부터 다시 시작할 수 있어요", "프로필 맨 아래에 ‘학습 진도 초기화’가 생겼어요. 연속 학습 일수와 내 단어장은 그대로 남아요."],
+          vi: ["Bắt đầu lại bất cứ lúc nào", "Cuối trang hồ sơ đã có mục “Đặt lại tiến độ học”. Chuỗi ngày học và Sổ từ của tôi vẫn được giữ nguyên."],
+          id: ["Mulai dari awal kapan saja", "Di bagian bawah profil kini ada “Reset progres belajar”. Streak dan Kata saya tetap tersimpan."] },
+      ],
     },
   ];
 
   function seen() { try { return localStorage.getItem(K) || ""; } catch (e) { return ""; } }
-  // 今日はじめて来た人に「新しく増えたもの」を見せても意味が無い（前の版を知らない）。
-  // 履歴がまったく無い＝新規とみなし、既読にして出さない。
   function brandNew() {
     const any = (k) => { try { const v = localStorage.getItem(k); return !!v && v !== "[]" && v !== "{}"; } catch (e) { return false; } };
     return !any("stw_srs") && !any("stw_streak") && !any("stw_checkin") && !any("stw_daylog");
@@ -39,32 +61,250 @@ const WhatsNew = (() => {
     if (brandNew()) { try { localStorage.setItem(K, n.nid); } catch (e) {} return null; }
     return seen() !== n.nid ? n : null;
   }
-  function dismiss() {
-    const n = latest(); if (!n) return;
-    try { localStorage.setItem(K, n.nid); } catch (e) {}
-    try { PA.render(); } catch (e) {}
-  }
-  function open(panel) {
-    dismiss();
-    try { switchPanel(panel); } catch (e) {}
+  function markSeen() { const n = latest(); if (!n) return; try { localStorage.setItem(K, n.nid); } catch (e) {} }
+
+  // ───────── 樣式（只注入一次）─────────
+  const CSS = `
+.wn2{position:fixed;inset:0;z-index:4000;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,16,12,0);transition:background .32s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.wn2.in{background:rgba(20,16,12,.34)}
+.wn2-sheet{position:relative;width:100%;max-width:520px;height:100%;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;transform:translate3d(0,100%,0);transition:transform .52s cubic-bezier(.32,.72,0,1);will-change:transform}
+.wn2.in .wn2-sheet{transform:none}
+.wn2.out .wn2-sheet{transform:translate3d(0,100%,0);transition-duration:.36s;transition-timing-function:cubic-bezier(.4,0,.8,.4)}
+@media(min-width:560px){.wn2{align-items:center}.wn2-sheet{height:min(860px,92%);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.22)}}
+.wn2-top{flex:none;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:calc(env(safe-area-inset-top) + 18px) 56px 6px;font-size:16px;font-weight:800;color:var(--tx);letter-spacing:.02em}
+.wn2-top>svg{width:15px;height:15px;color:var(--ac);animation:wn2Twinkle 2.6s ease-in-out infinite}
+.wn2-x{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);width:44px;height:44px;border:0;background:none;color:var(--tx2);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
+.wn2-x svg{width:18px;height:18px}
+.wn2-x:active{opacity:.5}
+.wn2-view{flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
+.wn2-track{display:flex;height:100%;will-change:transform;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.wn2-track.drag{transition:none}
+.wn2-page{flex:0 0 100%;min-width:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.wn2-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 24px 6px}
+.wn2-txt{flex:none;padding:10px 26px 14px;min-height:132px}
+.wn2-h{font-size:21px;line-height:1.35;font-weight:800;color:var(--tx);letter-spacing:.01em}
+.wn2-b{margin-top:10px;font-size:14px;line-height:1.75;color:var(--tx2)}
+.wn2-page .wn2-h,.wn2-page .wn2-b{opacity:0;transform:translate3d(0,10px,0);transition:opacity .45s ease,transform .5s cubic-bezier(.22,1,.36,1)}
+.wn2-page.on .wn2-h{opacity:1;transform:none;transition-delay:.12s}
+.wn2-page.on .wn2-b{opacity:1;transform:none;transition-delay:.2s}
+.wn2-dots{flex:none;display:flex;justify-content:center;gap:6px;padding:6px 0 16px}
+.wn2-dots i{display:block;height:5px;width:5px;border-radius:3px;background:var(--bd);transition:width .38s cubic-bezier(.22,1,.36,1),background .3s ease}
+.wn2-dots i.on{width:18px;background:var(--tx)}
+.wn2-foot{flex:none;padding:0 22px calc(env(safe-area-inset-bottom) + 20px)}
+.wn2-btn{display:block;width:100%;height:54px;border:0;border-radius:27px;background:var(--tx);color:var(--bg);font:inherit;font-size:16px;font-weight:800;letter-spacing:.04em;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.4,.6,1),opacity .18s ease}
+.wn2-btn:active{transform:scale(.965);opacity:.88}
+.wn2-btn span{display:inline-block;transition:opacity .16s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.wn2-btn.sw span{opacity:0;transform:translate3d(0,6px,0)}
+@keyframes wn2Twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.22) rotate(18deg)}}
+
+/* 示意共用：一張「手機裡的卡片」 */
+.wn2-card{background:var(--bg2);border:1px solid var(--bd);border-radius:22px;box-shadow:0 14px 34px rgba(60,40,20,.10),0 2px 6px rgba(60,40,20,.05)}
+.wn2-demo{position:relative;width:min(280px,74%);aspect-ratio:5/6;max-height:100%}
+.wn2-page .wn2-demo{opacity:0;transform:translate3d(0,14px,0) scale(.96);transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+.wn2-page.on .wn2-demo{opacity:1;transform:none}
+
+/* ① 課前小劇場：兩個角色輪流說話 */
+.wn2-skit{position:absolute;inset:0;padding:16px 14px;display:flex;flex-direction:column;gap:11px;overflow:hidden}
+.wn2-skit .sc{height:40%;border-radius:14px;background:linear-gradient(180deg,#CFE6EE 0%,#EAF3E4 68%,#D9E7C8 100%);position:relative;overflow:hidden;flex:none}
+[data-theme="dark"] .wn2-skit .sc{background:linear-gradient(180deg,#27404A 0%,#2D3B33 68%,#26332A 100%)}
+.wn2-skit .sc>svg{position:absolute;inset:0;width:100%;height:100%}
+.wn2-skit .sc b{position:absolute;bottom:2%;width:27%;display:block}
+.wn2-skit .sc b svg{display:block;width:100%;height:auto}
+.wn2-skit .sc b.a{left:17%}
+.wn2-skit .sc b.c{right:17%}
+.wn2-skit .sc b.fb{bottom:-6px;width:44px;height:44px;border-radius:50%;background:#3A3A3C}
+.wn2-skit .sc b.fb.c{background:#3E7FB8}
+.wn2-skit .bb{max-width:82%;padding:9px 12px;border-radius:15px;font-family:var(--serif);font-size:15px;line-height:1.3;color:var(--tx);background:var(--bg3);opacity:0;transform:translate3d(0,8px,0) scale(.9);transform-origin:0 100%}
+.wn2-skit .bb small{display:block;font-family:var(--zhuyin);font-size:9.5px;color:var(--tx2);letter-spacing:.06em;margin-bottom:2px}
+.wn2-skit .bb.r{align-self:flex-end;background:var(--ac);color:#fff;transform-origin:100% 100%}
+.wn2-skit .bb.r small{color:rgba(255,255,255,.8)}
+.wn2-page.on .wn2-skit .bb{animation:wn2Bub 5.4s cubic-bezier(.22,1,.36,1) infinite}
+.wn2-page.on .wn2-skit .bb.r{animation-name:wn2Bub2}
+.wn2-page.on .wn2-skit .sc b.a{animation:wn2Nod 5.4s ease-in-out infinite}
+.wn2-page.on .wn2-skit .sc b.c{animation:wn2Nod2 5.4s ease-in-out infinite}
+@keyframes wn2Bub{0%,6%{opacity:0;transform:translate3d(0,8px,0) scale(.9)}14%,84%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate3d(0,-4px,0) scale(.98)}}
+@keyframes wn2Bub2{0%,34%{opacity:0;transform:translate3d(0,8px,0) scale(.9)}42%,84%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate3d(0,-4px,0) scale(.98)}}
+@keyframes wn2Nod{0%,6%,30%,100%{transform:none}12%,22%{transform:translate3d(0,-5px,0)}17%{transform:translate3d(0,-2px,0)}}
+@keyframes wn2Nod2{0%,34%,58%,100%{transform:none}40%,50%{transform:translate3d(0,-5px,0)}45%{transform:translate3d(0,-2px,0)}}
+
+/* ② 答對才算學過：三張單字卡輪流到最前面 */
+.wn2-deck{position:absolute;inset:0}
+.wn2-deck .wn2-card{position:absolute;inset:6% 9%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.wn2-deck .zy{font-family:var(--zhuyin);font-size:12px;color:var(--tx2);letter-spacing:.14em}
+.wn2-deck .hz{font-family:var(--serif);font-size:46px;line-height:1.1;color:var(--tx)}
+.wn2-deck .mk{margin-top:10px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--tx3)}
+.wn2-deck .mk svg{width:18px;height:18px}
+.wn2-deck .ok .mk{background:var(--ok);color:#fff}
+.wn2-deck .wn2-card:nth-child(1){transform:translate3d(0,0,0);z-index:3}
+.wn2-deck .wn2-card:nth-child(2){transform:translate3d(0,-10px,0) scale(.94);z-index:2}
+.wn2-deck .wn2-card:nth-child(3){transform:translate3d(0,-20px,0) scale(.88);z-index:1}
+.wn2-page.on .wn2-deck .wn2-card{animation:wn2Deck 6.6s cubic-bezier(.45,0,.2,1) infinite}
+.wn2-page.on .wn2-deck .wn2-card:nth-child(2){animation-delay:-4.4s}
+.wn2-page.on .wn2-deck .wn2-card:nth-child(3){animation-delay:-2.2s}
+.wn2-page.on .wn2-deck .ok .mk{animation:wn2Pop 6.6s cubic-bezier(.3,1.5,.6,1) infinite;animation-delay:inherit}
+@keyframes wn2Deck{
+  0%,24%{transform:translate3d(0,0,0) rotate(0) scale(1);z-index:3}
+  31%{transform:translate3d(36%,1%,0) rotate(8deg) scale(.98);z-index:3}
+  33.4%{transform:translate3d(36%,1%,0) rotate(8deg) scale(.96);z-index:1}
+  41%,57%{transform:translate3d(0,-20px,0) rotate(0) scale(.88);z-index:1}
+  66.6%{transform:translate3d(0,-10px,0) rotate(0) scale(.94);z-index:2}
+  90%{transform:translate3d(0,-10px,0) rotate(0) scale(.94);z-index:2}
+  100%{transform:translate3d(0,0,0) rotate(0) scale(1);z-index:3}
+}
+@keyframes wn2Pop{0%,3%{transform:scale(.4)}9%,100%{transform:scale(1)}}
+
+/* ③ 重設進度：圓環退回 0 */
+.wn2-reset{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.wn2-ring{position:relative;width:62%;aspect-ratio:1}
+.wn2-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.wn2-ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.wn2-ring .bg{stroke:var(--bg3)}
+.wn2-ring .fg{stroke:var(--ac);stroke-dasharray:264;stroke-dashoffset:74}
+.wn2-ring .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums}
+.wn2-ring .n.z{opacity:0}
+.wn2-reset .keep{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 14px}
+.wn2-reset .keep span{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:var(--bg3);color:var(--tx2);font-size:11.5px;font-weight:700}
+.wn2-reset .keep svg{width:13px;height:13px;color:var(--ok)}
+.wn2-page.on .wn2-ring .fg{animation:wn2Ring 5s cubic-bezier(.5,0,.2,1) infinite}
+.wn2-page.on .wn2-ring .n.a{animation:wn2NumA 5s ease infinite}
+.wn2-page.on .wn2-ring .n.z{animation:wn2NumZ 5s ease infinite}
+@keyframes wn2Ring{0%,28%{stroke-dashoffset:74}52%,86%{stroke-dashoffset:264}100%{stroke-dashoffset:74}}
+@keyframes wn2NumA{0%,34%{opacity:1;transform:none}44%,90%{opacity:0;transform:translate3d(0,-8px,0)}100%{opacity:1;transform:none}}
+@keyframes wn2NumZ{0%,38%{opacity:0;transform:translate3d(0,8px,0)}50%,86%{opacity:1;transform:none}96%,100%{opacity:0;transform:translate3d(0,8px,0)}}
+
+@media(prefers-reduced-motion:reduce){
+  .wn2-sheet,.wn2-track,.wn2-page .wn2-demo,.wn2-page .wn2-h,.wn2-page .wn2-b{transition-duration:.01s}
+  .wn2 *{animation:none!important}
+  .wn2-skit .bb{opacity:1;transform:none}
+}
+@media(max-height:620px){.wn2-txt{min-height:112px}.wn2-h{font-size:19px}.wn2-b{font-size:13px;line-height:1.65}.wn2-btn{height:50px}}
+`;
+  function css() {
+    if (document.getElementById("wn2-css")) return;
+    const s = document.createElement("style"); s.id = "wn2-css"; s.textContent = CSS; document.head.appendChild(s);
   }
 
-  /** ハブに差し込むカード。見るものが無ければ空文字。 */
-  function card() {
-    const n = pending();
-    if (!n) return "";
-    const c = n[L()] || n.en || n.ja;
-    return `<div class="wn-card">
-      <div class="wn-head">
-        <span class="wn-tag">${esc(T("wnTag", "NEW"))}</span>
-        <span class="wn-t">${esc(c.t)}</span>
-        <button class="wn-x" onclick="WhatsNew.dismiss()" aria-label="${esc(T("wnClose", "閉じる"))}">✕</button>
-      </div>
-      <ul class="wn-l">${c.b.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-      ${n.go ? `<button class="wn-go" onclick="WhatsNew.open('${esc(n.go)}')">${esc(T("wnGo", "見てみる"))} ›</button>` : ""}
+  const IC = {
+    spark: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 6.3a2 2 0 0 0 1.3 1.3L21.5 12l-6.3 2.4a2 2 0 0 0-1.3 1.3L12 22l-1.9-6.3a2 2 0 0 0-1.3-1.3L2.5 12l6.3-2.4a2 2 0 0 0 1.3-1.3z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>',
+  };
+  const KEEP = {
+    ja: ["連続日数", "My単語帳"], en: ["Streak", "My words"], ko: ["연속 일수", "내 단어장"], vi: ["Chuỗi ngày", "Sổ từ"], id: ["Streak", "Kata saya"],
+  };
+  const DEMO = {
+    skit: () => {   // 角色和場景用小劇場本來的圖（skit-art.js）；還沒載到就用兩個圓代替
+      const A = window.TWSkitArt, art = !!(A && A.who && A.scene);
+      return `<div class="wn2-demo wn2-card"><div class="wn2-skit">
+        <div class="sc">${art ? A.scene("park") : ""}<b class="a${art ? "" : " fb"}">${art ? A.who("b") : ""}</b><b class="c${art ? "" : " fb"}">${art ? A.who("q") : ""}</b></div>
+        <div class="bb"><small>ㄋㄧˇ ㄏㄠˇ</small>你好！</div>
+        <div class="bb r"><small>ㄨㄛˇ ㄕˋ ㄒㄧㄠˇ ㄌㄢˊ</small>我是小藍。</div>
+      </div></div>`; },
+    deck: () => `<div class="wn2-demo"><div class="wn2-deck">
+        <div class="wn2-card ok"><span class="zy">ㄒㄧㄝˋ ˙ㄒㄧㄝ</span><span class="hz">謝謝</span><span class="mk">${IC.check}</span></div>
+        <div class="wn2-card"><span class="zy">ㄆㄥˊ ˙ㄧㄡ</span><span class="hz">朋友</span><span class="mk">${IC.dash}</span></div>
+        <div class="wn2-card ok"><span class="zy">ㄒㄩㄝˊ ㄒㄧㄠˋ</span><span class="hz">學校</span><span class="mk">${IC.check}</span></div>
+      </div></div>`,
+    reset: () => { const k = KEEP[L()] || KEEP.en; return `<div class="wn2-demo wn2-card"><div class="wn2-reset">
+        <div class="wn2-ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42"/></svg><span class="n a">128</span><span class="n z">0</span></div>
+        <div class="keep"><span>${IC.check}${esc(k[0])}</span><span>${IC.check}${esc(k[1])}</span></div>
+      </div></div>`; },
+  };
+
+  // ───────── 開／關 ─────────
+  let el = null, idx = 0, total = 0;
+  function show(force) {
+    const n = force ? latest() : pending();
+    if (!n || el) return false;
+    css();
+    const lang = L(), ui = UI[lang] || UI.en;
+    total = n.pages.length; idx = 0;
+    el = document.createElement("div");
+    el.className = "wn2"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", ui.title);
+    el.innerHTML = `<div class="wn2-sheet">
+      <div class="wn2-top">${esc(ui.title)}${IC.spark}<button class="wn2-x" type="button" aria-label="${esc(ui.close)}">${IC.x}</button></div>
+      <div class="wn2-view"><div class="wn2-track">${n.pages.map((p, i) => { const c = p[lang] || p.en || p.ja; return `<section class="wn2-page${i === 0 ? "" : ""}" data-i="${i}">
+          <div class="wn2-stage">${(DEMO[p.demo] || (() => ""))()}</div>
+          <div class="wn2-txt"><div class="wn2-h">${esc(c[0])}</div><div class="wn2-b">${esc(c[1])}</div></div>
+        </section>`; }).join("")}</div></div>
+      <div class="wn2-dots">${n.pages.map(() => "<i></i>").join("")}</div>
+      <div class="wn2-foot"><button class="wn2-btn" type="button"><span></span></button></div>
     </div>`;
+    document.body.appendChild(el);
+    el.querySelector(".wn2-x").addEventListener("click", close);
+    el.querySelector(".wn2-btn").addEventListener("click", () => { if (idx < total - 1) go(idx + 1); else close(); });
+    el.addEventListener("click", (e) => { if (e.target === el) close(); });
+    swipe(el.querySelector(".wn2-view"), el.querySelector(".wn2-track"));
+    document.addEventListener("keydown", onKey);
+    paint(true);
+    // 三頁的文字區取最高的那頁，換頁時上半的示意位置才不會上下跳
+    try { let mx = 0; const tx = el.querySelectorAll(".wn2-txt"); tx.forEach((t) => { mx = Math.max(mx, t.offsetHeight); }); tx.forEach((t) => { t.style.minHeight = mx + "px"; }); } catch (e) {}
+    // 兩格之後才加 .in，轉場才會跑
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (el) el.classList.add("in"); }));
+    return true;
+  }
+  function onKey(e) { if (!el) return; if (e.key === "Escape") close(); else if (e.key === "ArrowRight") go(idx + 1); else if (e.key === "ArrowLeft") go(idx - 1); }
+  function paint(first) {
+    if (!el) return;
+    const ui = UI[L()] || UI.en;
+    el.querySelector(".wn2-track").style.transform = `translate3d(${-idx * 100}%,0,0)`;
+    el.querySelectorAll(".wn2-page").forEach((p, i) => p.classList.toggle("on", i === idx));
+    el.querySelectorAll(".wn2-dots i").forEach((d, i) => d.classList.toggle("on", i === idx));
+    const btn = el.querySelector(".wn2-btn"), sp = btn.firstElementChild, label = idx < total - 1 ? ui.next : ui.done;
+    if (first || sp.textContent === label) { sp.textContent = label; return; }
+    btn.classList.add("sw");
+    setTimeout(() => { if (!el) return; sp.textContent = label; btn.classList.remove("sw"); }, 150);
+  }
+  function go(i) { if (!el) return; i = Math.max(0, Math.min(total - 1, i)); if (i === idx) { paint(); return; } idx = i; paint(); }
+  function close() {
+    if (!el) return;
+    markSeen();
+    const dead = el; el = null;
+    document.removeEventListener("keydown", onKey);
+    dead.classList.remove("in"); dead.classList.add("out");
+    setTimeout(() => { try { dead.remove(); } catch (e) {} }, 400);
+  }
+  // 跟著手指左右滑；放開時看距離和速度決定換不換頁，頭尾有阻尼
+  function swipe(view, track) {
+    let x0 = 0, y0 = 0, dx = 0, t0 = 0, on = false, lock = "";
+    const W = () => view.clientWidth || 1;
+    view.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button !== 0) return; on = true; lock = ""; x0 = e.clientX; y0 = e.clientY; dx = 0; t0 = Date.now(); });
+    view.addEventListener("pointermove", (e) => {
+      if (!on) return;
+      const mx = e.clientX - x0, my = e.clientY - y0;
+      if (!lock) { if (Math.abs(mx) < 6 && Math.abs(my) < 6) return; lock = Math.abs(mx) > Math.abs(my) ? "x" : "y"; if (lock === "x") { track.classList.add("drag"); try { view.setPointerCapture(e.pointerId); } catch (_) {} } }
+      if (lock !== "x") return;
+      dx = mx;
+      if ((idx === 0 && dx > 0) || (idx === total - 1 && dx < 0)) dx *= 0.3;
+      track.style.transform = `translate3d(calc(${-idx * 100}% + ${dx}px),0,0)`;
+    });
+    const end = () => {
+      if (!on) return; on = false;
+      if (lock !== "x") return;
+      track.classList.remove("drag");
+      const v = Math.abs(dx) / Math.max(1, Date.now() - t0), far = Math.abs(dx) > W() * 0.22 || v > 0.45;
+      go(far ? idx + (dx < 0 ? 1 : -1) : idx);
+    };
+    view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end);
   }
 
-  return { card, dismiss, open, pending };
+  // 首頁畫好之後叫一次：有沒看過的介紹、畫面上又沒有別的視窗，就滑上來
+  let timer = 0;
+  function busy() {
+    const sel = "#pwBg,#tzTip,#wsBg,#personaBg,#rstBg,.tw-skit,.tour-box,.modal-bg,.quiz-bg,.wb-bg,.tour-bg,.aic-bg";
+    for (const x of document.querySelectorAll(sel)) { const cs = getComputedStyle(x); if (cs.display !== "none" && cs.visibility !== "hidden" && x.offsetParent !== null && parseFloat(cs.opacity || "1") > 0.05) return true; }
+    return false;
+  }
+  function maybeShow() {
+    if (el || timer || !pending()) return;
+    timer = setTimeout(() => { timer = 0; if (!busy()) show(); }, 900);
+  }
+
+  /** 首頁原本插小卡的位置：現在不畫卡片，只負責觸發整頁介紹。 */
+  function card() { try { maybeShow(); } catch (e) {} return ""; }
+  function dismiss() { close(); markSeen(); }
+
+  return { card, dismiss, pending, show, close };
 })();
-if (typeof window !== "undefined") window.WhatsNew = WhatsNew;   // const は window に乗らない
+if (typeof window !== "undefined") window.WhatsNew = WhatsNew;   // const 不會自己掛到 window

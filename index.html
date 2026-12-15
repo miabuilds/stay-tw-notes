@@ -2293,7 +2293,7 @@ document.addEventListener("click", function (e) {
 <script src="fortune.js?v=6"></script>
 <script src="ai-consent.js?v=1"></script>
 <script src="myvocab.js?v=9"></script>
-<script src="whatsnew.js?v=4"></script>
+<script src="whatsnew.js?v=5"></script>
 <script src="examwidget.js?v=6"></script>
 <script src="skit-art.js?v=4"></script>
 <script src="skit.js?v=9"></script>
@@ -5056,6 +5056,7 @@ window.stwBack = function(){
   const vis = (e) => !!(e && e.offsetParent !== null);
   try {
     // ① 最上面的彈出視窗/全螢幕
+    if (document.querySelector(".wn2")) { WhatsNew.close(); return "handled"; }   // 新功能介紹（整頁）
     if (document.querySelector(".tour-box")) { TOUR.close(); return "handled"; }
     if (on("phonBg")) { document.getElementById("phonBg").classList.remove("show"); personaNext(_phonNextKey); return "handled"; }
     if (on("personaBg")) { pickPersona(""); return "handled"; }
