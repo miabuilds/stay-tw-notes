@@ -11,7 +11,7 @@ export async function onRequest(context) {
   const cache = caches.default;
   const cacheKey = new Request(new URL(request.url).toString(), { method: "GET" });
   const hit = await cache.match(cacheKey);
-  if (hit) return hit;
+  if (hit) return withRange(request, hit);   // 快取命中也要照 Range 切,不然只有第一次請求會是 206
 
   let res = null;
   if (env.AUDIO) {
@@ -39,5 +39,20 @@ export async function onRequest(context) {
     res.headers.set("Cache-Control", "public, max-age=31536000, immutable");
   }
   context.waitUntil(cache.put(cacheKey, res.clone()));
-  return res;
+  return withRange(request, res);
+}
+
+// Safari／iOS 播音檔前會先送 Range: bytes=0-1，回整檔 200 有些裝置會播不出來 → 照 Range 切成 206
+async function withRange(request, res) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") || "");
+  if (!m || res.status !== 200) return res;
+  const buf = await res.arrayBuffer();
+  const size = buf.byteLength;
+  let start = m[1] === "" ? Math.max(0, size - (+m[2] || 0)) : +m[1];
+  let end = m[1] === "" || m[2] === "" ? size - 1 : Math.min(+m[2], size - 1);
+  const h = new Headers(res.headers);
+  if (start >= size || start > end) { h.set("Content-Range", `bytes */${size}`); return new Response(null, { status: 416, headers: h }); }
+  h.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  h.set("Content-Length", String(end - start + 1));
+  return new Response(request.method === "HEAD" ? null : buf.slice(start, end + 1), { status: 206, headers: h });
 }
