@@ -268,6 +268,7 @@ a:hover{text-decoration:underline}
 .voice-card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .voice-stars{color:var(--ac);font-size:14px;letter-spacing:2px}
 .voice-quote{font-size:15px;line-height:1.85;color:var(--tx)}
+.voice-tr{font-size:13.5px;line-height:1.75;color:var(--tx2);border-left:2px solid var(--line);padding-left:10px;margin-top:-4px}
 .voice-src{font-size:12.5px;color:var(--tx2);margin-top:auto}
 .voice-note{font-size:12.5px;color:var(--tx3);margin-top:16px}
 .pr-life-note{font-size:12.5px;color:var(--tx2);margin:-2px 0 10px;line-height:1.6}
@@ -549,11 +550,11 @@ a:hover{text-decoration:underline}
     <div class="eyebrow reveal" data-i18n="eyeVoices">VOICES · レビュー</div>
     <h2 class="section-title reveal" data-i18n-html="voicesTitle">使っている人の<em>声</em>。</h2>
     <div class="voices reveal reveal-d1">
-      <div class="voice-card"><div class="voice-stars" aria-label="5 / 5">★★★★★</div><p class="voice-quote" lang="ja">「すごくわかりやすく 台湾独特の注音も学べてTOCFL対策で利用させてもらってます」</p><div class="voice-src">N*** · App Store（日本）</div></div>
-      <div class="voice-card"><div class="voice-stars" aria-label="5 / 5">★★★★★</div><p class="voice-quote" lang="ko">「대만 중국어 공부 어플 너무너무너무 필요했는데 감사합니다 !!!! 체계적으로 배우기 쉽게 구성되어있어요」</p><div class="voice-src">Ji*** · App Store（한국）</div></div>
-      <div class="voice-card"><div class="voice-stars" aria-label="5 / 5">★★★★★</div><p class="voice-quote" lang="en">“It’s great to see Taiwan specific content which is super helpful for getting around and daily conversations.”</p><div class="voice-src">Ro*** · App Store (US)</div></div>
+      <div class="voice-card"><div class="voice-stars" aria-label="5 / 5">★★★★★</div><p class="voice-quote" lang="ja">「すごくわかりやすく 台湾独特の注音も学べてTOCFL対策で利用させてもらってます」</p><p class="voice-tr" data-voice-tr="ja" data-i18n="voice1Tr" hidden></p><div class="voice-src">N*** · App Store（日本）</div></div>
+      <div class="voice-card"><div class="voice-stars" aria-label="5 / 5">★★★★★</div><p class="voice-quote" lang="ko">「대만 중국어 공부 어플 너무너무너무 필요했는데 감사합니다 !!!! 체계적으로 배우기 쉽게 구성되어있어요」</p><p class="voice-tr" data-voice-tr="ko" data-i18n="voice2Tr" hidden></p><div class="voice-src">Ji*** · App Store（한국）</div></div>
+      <div class="voice-card"><div class="voice-stars" aria-label="5 / 5">★★★★★</div><p class="voice-quote" lang="en">“It’s great to see Taiwan specific content which is super helpful for getting around and daily conversations.”</p><p class="voice-tr" data-voice-tr="en" data-i18n="voice3Tr" hidden></p><div class="voice-src">Ro*** · App Store (US)</div></div>
     </div>
-    <p class="voice-note" data-i18n="voicesNote">※ App Store に投稿されたレビューを原文のまま掲載しています（絵文字と改行のみ省略、投稿者名は一部を伏せています）。</p>
+    <p class="voice-note" data-i18n="voicesNote">※ App Store に投稿されたレビューを原文のまま掲載しています（絵文字と改行のみ省略、投稿者名は一部を伏せています）。訳は当サイトによるものです。</p>
   </div>
 </section>
 
@@ -602,9 +603,14 @@ function stwRenderPrices(){
   var num=function(v){return parseFloat(String(v).replace(/,/g,""));}, yrs=Math.round(num(c.l)/num(c.y)), ln=document.getElementById("prLn");
   if(ln){ if(yrs>=2&&isFinite(yrs)){ var lnT=(typeof twT==="function"?twT("prLifeNote"):"")||"買い切りは年額の約 {n} 年分。{n} 年以上使うなら買い切りのほうがお得です。"; ln.textContent=lnT.replace(/\{n\}/g,yrs); ln.hidden=false; } else ln.hidden=true; }
 }
+/* 評價的翻譯：介面語言跟原文不同才顯示 */
+function stwVoiceTr(){
+  var l=(typeof twGetLang==="function"?twGetLang():(localStorage.getItem("stw-lang")||"ja"));
+  document.querySelectorAll("[data-voice-tr]").forEach(function(el){ el.hidden = (el.getAttribute("data-voice-tr")===l) || !el.textContent; });
+}
 document.addEventListener("DOMContentLoaded", function(){
-  stwRenderPrices();
-  if (typeof twCycleLang==="function") { var _c=twCycleLang; twCycleLang=function(){ _c(); stwRenderPrices(); }; }
+  stwRenderPrices(); stwVoiceTr();
+  if (typeof twCycleLang==="function") { var _c=twCycleLang; twCycleLang=function(){ _c(); stwRenderPrices(); stwVoiceTr(); }; }
 });
 </script>
 
@@ -682,7 +688,7 @@ document.addEventListener("DOMContentLoaded", function(){
   </div>
 </footer>
 
-<script src="i18n.js?v=136"></script>
+<script src="i18n.js?v=137"></script>
 <script>
 function toggleTheme(){
   const d = document.documentElement.dataset.theme === "dark";
