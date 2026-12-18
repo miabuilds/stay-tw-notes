@@ -16,15 +16,28 @@ const WhatsNew = (() => {
   const L = () => { try { return twGetLang(); } catch (e) { return "ja"; } };
 
   const UI = {
-    ja: { title: "新機能", next: "次へ", done: "OK", close: "閉じる" },
-    en: { title: "What's new", next: "Next", done: "Got it", close: "Close" },
-    ko: { title: "새 기능", next: "다음", done: "확인", close: "닫기" },
-    vi: { title: "Có gì mới", next: "Tiếp", done: "Đã hiểu", close: "Đóng" },
-    id: { title: "Yang baru", next: "Lanjut", done: "Oke", close: "Tutup" },
+    ja: { upd: "アップデート", title: "新機能", next: "次へ", done: "OK", close: "閉じる" },
+    en: { upd: "Update", title: "What's new", next: "Next", done: "Got it", close: "Close" },
+    ko: { upd: "업데이트", title: "새 기능", next: "다음", done: "확인", close: "닫기" },
+    vi: { upd: "Cập nhật", title: "Có gì mới", next: "Tiếp", done: "Đã hiểu", close: "Đóng" },
+    id: { upd: "Pembaruan", title: "Yang baru", next: "Lanjut", done: "Oke", close: "Tutup" },
   };
 
   // 最前面是最新的。pages 每頁：demo=上半示意、各語言 [標題, 說明]
+  const OLD_NID = "2026-12-15";
   const NEWS = [
+    {
+      // 2026-12-18 Mia：「有更新或修復，user 打開 app 時要跳顯示」。12/15 那則還沒看過的人，下面會接在後面一起看
+      nid: "2026-12-18", kind: "fix",
+      pages: [
+        { demo: "sound",
+          ja: ["音声の修正", "音声ファイルの読み込み方を見直し、一部の iPhone で再生が安定しました。今後、音声が再生できないとき（端末に台湾華語の音声がない場合など）は、無音のままにせずメッセージを表示します。"],
+          en: ["Audio fixes", "Audio loading was reworked, so playback is more reliable on some iPhones. From now on, if a sentence can't be played (for example, your phone has no Taiwanese Mandarin voice), you'll see a notice instead of silence."],
+          ko: ["소리 관련 수정", "음성 파일을 불러오는 방식을 바꿔서 일부 iPhone에서 재생이 더 안정적이에요. 앞으로 소리가 재생되지 않을 때(기기에 대만 중국어 음성이 없는 경우 등)는 조용히 넘어가지 않고 안내가 표시돼요."],
+          vi: ["Sửa lỗi âm thanh", "Cách tải tệp âm thanh đã được điều chỉnh nên phát ổn định hơn trên một số iPhone. Từ giờ, nếu một câu không phát được (ví dụ máy không có giọng tiếng Trung Đài Loan), bạn sẽ thấy thông báo thay vì im lặng."],
+          id: ["Perbaikan suara", "Cara memuat file audio diperbarui sehingga pemutaran lebih stabil di sebagian iPhone. Mulai sekarang, kalau sebuah kalimat tidak bisa diputar (misalnya ponselmu tidak punya suara Mandarin Taiwan), akan muncul pemberitahuan, bukan hening."] },
+      ],
+    },
     {
       nid: "2026-12-15",
       pages: [
@@ -50,6 +63,7 @@ const WhatsNew = (() => {
     },
   ];
 
+  try { if (localStorage.getItem(K) !== OLD_NID && NEWS[1]) { NEWS[0].pages = NEWS[0].pages.concat(NEWS[1].pages); NEWS[0].kind = ""; } } catch (e) {}
   function seen() { try { return localStorage.getItem(K) || ""; } catch (e) { return ""; } }
   function brandNew() {
     const any = (k) => { try { const v = localStorage.getItem(k); return !!v && v !== "[]" && v !== "{}"; } catch (e) { return false; } };
@@ -172,7 +186,21 @@ const WhatsNew = (() => {
 @keyframes wn2NumA{0%,34%{opacity:1;transform:none}44%,90%{opacity:0;transform:translate3d(0,-8px,0)}100%{opacity:1;transform:none}}
 @keyframes wn2NumZ{0%,38%{opacity:0;transform:translate3d(0,8px,0)}50%,86%{opacity:1;transform:none}96%,100%{opacity:0;transform:translate3d(0,8px,0)}}
 
+/* 通用：喇叭＋聲波（修正公告用）*/
+.wn2-snd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ac)}
+.wn2-snd svg{width:46%;max-width:150px;height:auto;overflow:visible}
+.wn2-snd .w{opacity:.18}
+.wn2-snd .ok{position:absolute;right:16%;bottom:18%;width:38px;height:38px;border-radius:50%;background:var(--ok,#2e9e6b);color:#fff;display:flex;align-items:center;justify-content:center;transform:scale(0)}
+.wn2-snd .ok svg{width:20px;max-width:none}
+.wn2-page.on .wn2-snd .w1{animation:wn2Wave 3.2s ease-in-out infinite}
+.wn2-page.on .wn2-snd .w2{animation:wn2Wave 3.2s ease-in-out .22s infinite}
+.wn2-page.on .wn2-snd .w3{animation:wn2Wave 3.2s ease-in-out .44s infinite}
+.wn2-page.on .wn2-snd .ok{animation:wn2Pop 3.2s cubic-bezier(.3,1.5,.6,1) infinite}
+@keyframes wn2Wave{0%,10%{opacity:.18}28%,60%{opacity:1}86%,100%{opacity:.18}}
+@keyframes wn2Pop{0%,34%{transform:scale(0)}48%,90%{transform:scale(1)}100%{transform:scale(0)}}
+
 @media(prefers-reduced-motion:reduce){
+  .wn2-snd .w{opacity:1}.wn2-snd .ok{transform:none}
   .wn2-sheet,.wn2-track,.wn2-page .wn2-demo,.wn2-page .wn2-h,.wn2-page .wn2-b{transition-duration:.01s}
   .wn2 *{animation:none!important}
   .wn2-skit .bb{opacity:1;transform:none}
@@ -194,6 +222,7 @@ const WhatsNew = (() => {
     ja: ["連続日数", "My単語帳"], en: ["Streak", "My words"], ko: ["연속 일수", "내 단어장"], vi: ["Chuỗi ngày", "Sổ từ"], id: ["Streak", "Kata saya"],
   };
   const DEMO = {
+    sound: () => `<div class="wn2-demo wn2-card"><div class="wn2-snd"><svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18h8l12-10v32L14 30H6z" fill="currentColor" stroke="none"/><path class="w w1" d="M34 17a10 10 0 0 1 0 14"/><path class="w w2" d="M41 11a19 19 0 0 1 0 26"/><path class="w w3" d="M48 5a28 28 0 0 1 0 38"/></svg><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div></div>`,
     skit: () => {   // 角色和場景用小劇場本來的圖（skit-art.js）；還沒載到就用兩個圓代替
       const A = window.TWSkitArt, art = !!(A && A.who && A.scene);
       return `<div class="wn2-demo wn2-card"><div class="wn2-skit">
@@ -223,7 +252,7 @@ const WhatsNew = (() => {
     el = document.createElement("div");
     el.className = "wn2"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", ui.title);
     el.innerHTML = `<div class="wn2-sheet">
-      <div class="wn2-top">${esc(ui.title)}${IC.spark}<button class="wn2-x" type="button" aria-label="${esc(ui.close)}">${IC.x}</button></div>
+      <div class="wn2-top">${esc(n.kind === "fix" ? (ui.upd || ui.title) : ui.title)}${IC.spark}<button class="wn2-x" type="button" aria-label="${esc(ui.close)}">${IC.x}</button></div>
       <div class="wn2-view"><div class="wn2-track">${n.pages.map((p, i) => { const c = p[lang] || p.en || p.ja; return `<section class="wn2-page${i === 0 ? "" : ""}" data-i="${i}">
           <div class="wn2-stage">${(DEMO[p.demo] || (() => ""))()}</div>
           <div class="wn2-txt"><div class="wn2-h">${esc(c[0])}</div><div class="wn2-b">${esc(c[1])}</div></div>
