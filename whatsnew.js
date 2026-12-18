@@ -330,7 +330,7 @@ const WhatsNew = (() => {
   // 首頁畫好之後叫一次：有沒看過的介紹、畫面上又沒有別的視窗，就滑上來
   let timer = 0;
   function busy() {
-    const sel = "#pwBg,#tzTip,#wsBg,#personaBg,#rstBg,.tw-skit,.tour-box,.modal-bg,.quiz-bg,.wb-bg,.tour-bg,.aic-bg";
+    const sel = ".ob2,#pwBg,#tzTip,#wsBg,#personaBg,#rstBg,.tw-skit,.tour-box,.modal-bg,.quiz-bg,.wb-bg,.tour-bg,.aic-bg";
     for (const x of document.querySelectorAll(sel)) { const cs = getComputedStyle(x); if (cs.display !== "none" && cs.visibility !== "hidden" && x.offsetParent !== null && parseFloat(cs.opacity || "1") > 0.05) return true; }
     return false;
   }
