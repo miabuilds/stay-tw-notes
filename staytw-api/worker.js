@@ -200,6 +200,26 @@ async function rcPremium(env, uid) {
   await env.DB.prepare("INSERT OR REPLACE INTO chat_quota (key,count,day) VALUES (?1,?2,?3)").bind(ck, ok ? 2 : 1, day).run();
   return ok;
 }
+// 角色聊天(2026-12-19,照 StayKR 的做法,先 3 位):虛構的一般人。個性、說話方式與難度寫在這裡,前端只送角色代號。
+// cap = 這位角色說話的最高級數(怡君固定用簡單句);min = 最低級數(阿哲的職場對話至少要 L2 的句子長度)
+// mis = 每場的小任務(三個目標,AI 判斷學習者做到了沒);open = 開場時請角色先開口的提示
+const CHAT_CHARS = {
+  yijun: { who: "怡君, 24, works at a neighbourhood bubble-tea shop (手搖飲料店) in Taipei. Gentle, cheerful and patient with beginners.",
+    style: "Speak slowly and simply: very short sentences and the most basic words. When it helps, repeat the key word once (e.g. 「珍珠奶茶嗎？好，珍珠奶茶。」). As a clerk you naturally ask 大杯還是中杯、甜度、冰塊、內用還是外帶, state the price, and praise small successes warmly (「你中文說得很好！」).",
+    where: "at the counter of the bubble-tea shop", cap: 2, min: 1,
+    mis: { m1: ["greets you", "orders a drink", "says thank you or goodbye"], m2: ["asks what you recommend", "says what taste or drink they like", "decides what to order (including sweetness or ice)"], m3: ["says where they are from", "says why they are learning Chinese", "asks you a question about yourself"] },
+    open: "（客人走進手搖飲料店。你是店員，請先親切地打招呼。）" },
+  yutong: { who: "語彤, 21, a university student in Taipei majoring in foreign languages. Lively, curious and friendly.",
+    style: "Talk the way Taiwanese people in their twenties really talk to a friendly classmate: natural everyday Mandarin with common sentence-final particles (喔、欸、啦、耶、吧) and casual words (超、真的假的、還不錯、好啊). No vulgar slang, no internet abbreviations or 注音文, nothing a learner could not look up.",
+    where: "on a university campus in Taipei, chatting after class", cap: 6, min: 1,
+    mis: { m1: ["introduces themselves", "asks what you study", "tells you one of their hobbies"], m2: ["asks what you do on weekends", "suggests going somewhere together", "agrees on a time"], m3: ["tells you a drama, show or song they are into lately", "asks what you like", "reacts to what you said about it"] },
+    open: "（下課後在校園裡遇到同一堂課的同學。請先開朗地跟對方搭話。）" },
+  azhe: { who: "阿哲, 28, a software engineer at a company in Taipei. Calm, considerate and professional, with a dry sense of humour.",
+    style: "Use polite, natural Taiwan workplace Mandarin: 請問、不好意思、麻煩你、辛苦了、沒問題. Polite but not stiff, the way colleagues in a Taiwanese office really talk. Keep to workplace topics: introductions, meetings, schedules, asking for help, lunch with colleagues. Model natural polite phrasing so the learner can copy it.",
+    where: "at the office, talking to a new colleague", cap: 6, min: 2,
+    mis: { m1: ["introduces themselves politely", "asks one work-related question (meeting, seat, schedule...)", "thanks you politely"], m2: ["asks how you usually have lunch", "suggests eating together", "confirms the time or place"], m3: ["politely asks for your help or advice", "explains what they do not understand", "confirms they understood and thanks you"] },
+    open: "（早上在辦公室遇到今天新來的同事。請先有禮貌地打招呼。）" },
+};
 const CHAT_LIMIT = { free: 1, premium: 5 };   // 1 日の AI 會話の場数(StayJP と同じ)。AI の挨拶は数えず、自分が 1 句送った時点で 1 場
 // 管理者(ADMIN_EMAILS)は AI 會話の場数無制限(Mia 2026-10-16:自分でテストすると 5 場で詰まる)
 async function isAdminUid(env, uid) {
@@ -422,11 +442,16 @@ export default {
       const LANGS = { ja: "Japanese", en: "English", ko: "Korean", vi: "Vietnamese", id: "Indonesian" };
       const lang = LANGS[b.lang] ? b.lang : "ja";
       const langName = LANGS[lang];
+      // 角色聊天:kind="char" 且角色代號在名單裡才成立;其他一律是原本的情境對話
+      const CH = b.kind === "char" ? (Object.prototype.hasOwnProperty.call(CHAT_CHARS, String(b.persona || "")) ? CHAT_CHARS[String(b.persona)] : null) : null;
+      if (b.kind === "char" && !CH) return json({ error: "bad_persona" }, 400, h);
+      // 每場的小任務:前端只送代號,內容在 CHAT_CHARS;代號不在名單裡就當沒有任務
+      const MIS = (CH && Object.prototype.hasOwnProperty.call(CH.mis, String(b.mission || "")) && CH.mis[String(b.mission)]) || null;
       // 母語で書いた一文 → 台湾華語に(会話で詰まった時の助け舟。StayJP の toJa と同じ考え)
       if (b.mode === "toZh") {
         const text = String(b.text || "").trim().slice(0, 200);
         if (!text) return json({ error: "empty" }, 400, h);
-        const sysZ = `Convert the learner's sentence (written in ${langName} or mixed) into ONE natural spoken Taiwan Mandarin line, Traditional characters, Taiwan usage. LANGUAGE RULE: Taiwan Mandarin (台灣華語) ONLY. NOT Taiwanese Hokkien (台語/閩南語: no 呷、嘸、毋、袂、佇、恁、攏、哩賀、今日有呷飯沒). NOT Mainland China Mandarin (no simplified characters, no 儿化, no mainland words: 地鐵→捷運, 出租車/打車→計程車/叫車, 視頻→影片, 質量→品質, 信息→訊息, 軟件→軟體, 土豆→馬鈴薯, 網絡→網路, 打印→列印, 早上好/上午好→早安, 下午好→午安/你好, 晚上好→晚安/你好, 搞定→弄好, 靠譜→可靠). It is what the learner wants to say next in this role-play: ${String(b.scene || "").slice(0, 200)}. Output ONLY the Chinese line, nothing else.`;
+        const sysZ = `Convert the learner's sentence (written in ${langName} or mixed) into ONE natural spoken Taiwan Mandarin line, Traditional characters, Taiwan usage. LANGUAGE RULE: Taiwan Mandarin (台灣華語) ONLY. NOT Taiwanese Hokkien (台語/閩南語: no 呷、嘸、毋、袂、佇、恁、攏、哩賀、今日有呷飯沒). NOT Mainland China Mandarin (no simplified characters, no 儿化, no mainland words: 地鐵→捷運, 出租車/打車→計程車/叫車, 視頻→影片, 質量→品質, 信息→訊息, 軟件→軟體, 土豆→馬鈴薯, 網絡→網路, 打印→列印, 早上好/上午好→早安, 下午好→午安/你好, 晚上好→晚安/你好, 搞定→弄好, 靠譜→可靠). It is what the learner wants to say next in this role-play: ${CH ? "talking to " + CH.who + " " + CH.where : String(b.scene || "").slice(0, 200)}. Output ONLY the Chinese line, nothing else.`;
         let rz;
         try {
           rz = await aiFetch(env, { method: "POST",
@@ -440,7 +465,8 @@ export default {
       }
       const scene = String(b.scene || "a casual chat").slice(0, 400);
       const userRole = String(b.userRole || "").slice(0, 120);
-      const level = /^L[1-6]$/.test(String(b.level)) ? String(b.level) : "L2";
+      const levelU = /^L[1-6]$/.test(String(b.level)) ? String(b.level) : "L2";
+      const level = CH ? "L" + Math.max(CH.min, Math.min(CH.cap, +levelU.slice(1))) : levelU;
       // 級ごとの話し方。TOCFL の級に合わせて、文の長さと語彙を変える
       const LV_GUIDE = {
         L1: "Absolute beginner: very short sentences (under 10 characters), only the most basic words, slow and simple.",
@@ -473,7 +499,10 @@ export default {
       }
 
       const sys = `You are a warm, friendly person in Taiwan role-playing IN MANDARIN to help someone practice Taiwan Mandarin (華語/國語, the language of the TOCFL exam).
-Scene: ${scene}. ${userRole ? "The learner plays: " + userRole + ". You play the other person." : "You are the learner's conversation partner."}
+${CH ? `You play a FICTIONAL everyday person ${CH.where}. You are: ${CH.who}
+How you talk: ${CH.style}
+You are fictional and an ordinary person, not a celebrity; never claim to be or imitate any real person. Keep it wholesome and kind: nothing romantic or sexual, no personal contact info, no meeting outside the chat. After about 8 exchanges, wrap up warmly in character and say goodbye.${MIS ? `
+The learner has a small practice mission in this chat with three goals: (1) the learner ${MIS[0]}; (2) the learner ${MIS[1]}; (3) the learner ${MIS[2]}. Never mention the mission or the goals. Just keep the conversation going in a way that naturally gives them a chance to do each one.` : ""}` : `Scene: ${scene}. ${userRole ? "The learner plays: " + userRole + ". You play the other person." : "You are the learner's conversation partner."}`}
 Rules:
 - Speak ONLY in Taiwan Mandarin, TRADITIONAL characters, natural Taiwan usage (捷運 not 地鐵, 悠遊卡, no 儿化, 台灣讀法).
 - LANGUAGE RULE: Taiwan Mandarin (台灣華語) ONLY. NOT Taiwanese Hokkien (台語/閩南語: no 呷、嘸、毋、袂、佇、恁、攏、哩賀、今日有呷飯沒). NOT Mainland China Mandarin (no simplified characters, no 儿化, no mainland words: 地鐵→捷運, 出租車/打車→計程車/叫車, 視頻→影片, 質量→品質, 信息→訊息, 軟件→軟體, 土豆→馬鈴薯, 網絡→網路, 打印→列印, 早上好/上午好→早安, 下午好→午安/你好, 晚上好→晚安/你好, 搞定→弄好, 靠譜→可靠).
@@ -487,14 +516,15 @@ Rules:
 REPLY: your line (Traditional Chinese)
 PINYIN: Hanyu Pinyin of your reply with tone marks, exactly ONE syllable per Chinese character, separated by single spaces, no punctuation (e.g. 歡迎光臨！→ huān yíng guāng lín). Taiwan readings (和 hàn when it means "and", 垃圾 lè sè); neutral tone without a mark (謝謝 xiè xie)
 TR: a ${langName} translation of your reply
-HINT: a short natural sentence the LEARNER (playing ${userRole || "the learner"}) could actually SAY next — Traditional Chinese ONLY, a real spoken line, never stage directions or another language
+HINT: a short natural sentence the LEARNER (${CH ? "talking to you" : "playing " + (userRole || "the learner")}) could actually SAY next — Traditional Chinese ONLY, a real spoken line, never stage directions or another language
 HINT: a second, different option (if the conversation is wrapping up, a polite closing line such as 謝謝，再見！)
-CORR: if the learner's LAST message has a clear mistake, one short gentle note IN ${langName} on how to fix it. If there is no mistake, write nothing at all after "CORR:" (do NOT write 空, なし, none, 없음 or any placeholder)`;
+CORR: if the learner's LAST message has a clear mistake, one short gentle note IN ${langName} on how to fix it. If there is no mistake, write nothing at all after "CORR:" (do NOT write 空, なし, none, 없음 or any placeholder)${MIS ? `
+GOAL: the numbers of the mission goals the learner has ALREADY done in their own Chinese messages anywhere in this conversation, separated by commas (for example 1,2). Count a goal even if the Chinese had mistakes. Write nothing after "GOAL:" if none yet` : ""}`;
 
       // 2026-10:過去の AI 発言を素の文で渡すと、数往復で AI がそれを真似て REPLY: などの行を落とす(画面は「通信エラー」)。
       // 過去の AI 発言にも REPLY: を付け、今回の返事は "REPLY:" から書かせる(prefill。Haiku 対応)
       const messages = history.map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.role === "ai" ? ("REPLY: " + String(m.reply || m.text || "").slice(0, 400)) : String(m.text || "").slice(0, 400) })).filter(m => m.content && m.content !== "REPLY: ");
-      if (!messages.length || messages[messages.length - 1].role !== "user") messages.push({ role: "user", content: "（在角色中用台灣華語跟我打招呼，開始這個情境）" });
+      if (!messages.length || messages[messages.length - 1].role !== "user") messages.push({ role: "user", content: CH ? CH.open : "（在角色中用台灣華語跟我打招呼，開始這個情境）" });
       messages.push({ role: "assistant", content: "REPLY:" });
 
       // ストリーミング:Anthropic の SSE から文字だけ取り出して、そのまま流す。画面は REPLY 行から順に描ける
@@ -589,7 +619,8 @@ If the input is not a real Chinese word, set "w" to "" and leave the rest empty.
       const RLANGS = { ja: "Japanese", en: "English", ko: "Korean", vi: "Vietnamese", id: "Indonesian" };
       const lang = RLANGS[b.lang] ? b.lang : "ja";
       const langName = RLANGS[lang];
-      const scene = String(b.scene || "").slice(0, 400);
+      const CHR = b.kind === "char" && Object.prototype.hasOwnProperty.call(CHAT_CHARS, String(b.persona || "")) ? CHAT_CHARS[String(b.persona)] : null;
+      const scene = CHR ? `A chat with a fictional character: ${CHR.who} (${CHR.where}). The register that fits this situation: ${CHR.style}` : String(b.scene || "").slice(0, 400);
       const history = Array.isArray(b.history) ? b.history.slice(-24) : [];
       const convo = history.map(m => (m.role === "me" ? "LEARNER: " : "PARTNER: ") + String(m.text || "").slice(0, 300)).join("\n");
 
