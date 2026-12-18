@@ -265,3 +265,55 @@ const OnboardPlan = (() => {
   return { start, pick, free, premium, back, isOpen, pwDesc: () => L().pw };
 })();
 if (typeof window !== "undefined") window.OnboardPlan = OnboardPlan;
+
+// ───────── 前面兩個視窗(目的、拼音/注音)也換成整頁滑上來(2026-12-18 Mia:「其他就順眼一起改吧」)─────────
+// 這兩個視窗的內容寫在 index.html(#personaBg、#phonBg),這裡只換外觀和進場動畫,不動它們的邏輯。
+// 選完換下一個時,前一個先留在底下半秒(.obx-linger),新的從下面滑上來蓋住,中間不會閃出首頁;後面沒有東西接就滑下去。
+(function () {
+  if (typeof document === "undefined") return;
+  const st = document.createElement("style"); st.id = "obxCss";
+  st.textContent = `
+#personaBg,#phonBg{padding:0;align-items:flex-end;background:rgba(20,16,12,.34)}
+#personaBg .quiz-box,#phonBg .quiz-box{width:100%;max-width:520px !important;height:100%;max-height:none;border-radius:0;border:0;box-shadow:none;background:var(--bg);padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;justify-content:center;overflow-y:auto;will-change:transform}
+#personaBg.show .quiz-box,#phonBg.show .quiz-box{animation:obxUp .52s cubic-bezier(.32,.72,0,1) both}
+@media(min-width:560px){#personaBg,#phonBg{align-items:center}#personaBg .quiz-box,#phonBg .quiz-box{height:min(860px,92%);border-radius:28px}}
+#personaBg.obx-linger,#phonBg.obx-linger{display:flex !important}
+#personaBg.obx-linger .quiz-box,#phonBg.obx-linger .quiz-box{animation:none}
+#personaBg.obx-leave .quiz-box,#phonBg.obx-leave .quiz-box{animation:obxDown .36s cubic-bezier(.4,0,.8,.4) both}
+@keyframes obxUp{from{transform:translate3d(0,100%,0)}to{transform:none}}
+@keyframes obxDown{from{transform:none}to{transform:translate3d(0,100%,0)}}
+@keyframes obxIn{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+@keyframes obxBob{0%,100%{transform:translate3d(0,3px,0)}50%{transform:translate3d(0,-5px,0)}}
+#personaBox>img{width:104px !important;align-self:center;margin-bottom:10px !important;animation:obxBob 3.4s ease-in-out infinite}
+#personaBox>h3,#phonBox>h3{font-size:22px !important;line-height:1.35}
+#personaBox>p,#phonBox>p{font-size:14px !important;line-height:1.7;margin-bottom:18px !important}
+#personaBg.show h3,#personaBg.show p,#personaBg.show .persona-opt,#personaBg.show .persona-skip,#phonBg.show h3,#phonBg.show p,#phonBg.show .persona-opt{animation:obxIn .5s cubic-bezier(.22,1,.36,1) both}
+#personaBg.show h3,#phonBg.show h3{animation-delay:.14s}#personaBg.show p,#phonBg.show p{animation-delay:.2s}
+#personaBg.show .persona-opt:nth-child(1),#phonBg.show .persona-opt:nth-child(1){animation-delay:.26s}
+#personaBg.show .persona-opt:nth-child(2),#phonBg.show .persona-opt:nth-child(2){animation-delay:.32s}
+#personaBg.show .persona-opt:nth-child(3),#phonBg.show .persona-opt:nth-child(3){animation-delay:.38s}
+#personaBg.show .persona-skip{animation-delay:.46s}
+#personaBg .persona-opt,#phonBg .persona-opt{border-width:1.5px;border-radius:16px;transition:transform .16s ease}
+#personaBg .persona-opt:active,#phonBg .persona-opt:active{transform:scale(.97)}
+#personaBg.obx-linger *,#phonBg.obx-linger *{animation:none !important}
+@media(prefers-reduced-motion:reduce){#personaBg *,#phonBg *,#personaBg .quiz-box,#phonBg .quiz-box{animation:none !important}}
+`;
+  (document.head || document.documentElement).appendChild(st);
+  const wrap = (name, id) => {
+    const orig = window[name]; if (typeof orig !== "function" || orig._obx) return;
+    const fn = function () {
+      const el = document.getElementById(id), was = !!(el && el.classList.contains("show"));
+      const r = orig.apply(this, arguments);
+      if (el && was && !el.classList.contains("show")) {
+        const next = !!document.querySelector("#phonBg.show,#personaBg.show") || !!(window.OnboardPlan && OnboardPlan.isOpen());
+        el.classList.add("obx-linger"); if (!next) el.classList.add("obx-leave");
+        setTimeout(() => el.classList.remove("obx-linger", "obx-leave"), next ? 560 : 360);
+      }
+      return r;
+    };
+    fn._obx = 1; window[name] = fn;
+  };
+  // pickPersona / pickPhon 定義在比這支晚的行內程式裡,等頁面讀完再包
+  const run = () => { wrap("pickPersona", "personaBg"); wrap("pickPhon", "phonBg"); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();
