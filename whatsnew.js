@@ -36,6 +36,13 @@ const WhatsNew = (() => {
           ko: ["소리 관련 수정", "음성 파일을 불러오는 방식을 바꿔서 일부 iPhone에서 재생이 더 안정적이에요. 앞으로 소리가 재생되지 않을 때(기기에 대만 중국어 음성이 없는 경우 등)는 조용히 넘어가지 않고 안내가 표시돼요."],
           vi: ["Sửa lỗi âm thanh", "Cách tải tệp âm thanh đã được điều chỉnh nên phát ổn định hơn trên một số iPhone. Từ giờ, nếu một câu không phát được (ví dụ máy không có giọng tiếng Trung Đài Loan), bạn sẽ thấy thông báo thay vì im lặng."],
           id: ["Perbaikan suara", "Cara memuat file audio diperbarui sehingga pemutaran lebih stabil di sebagian iPhone. Mulai sekarang, kalau sebuah kalimat tidak bisa diputar (misalnya ponselmu tidak punya suara Mandarin Taiwan), akan muncul pemberitahuan, bukan hening."] },
+        // 2026-12-17 回饋 #61：裏面のまま「次へ」で次の語の答えが一瞬見える
+        { demo: "deck",
+          ja: ["単語カードの修正", "カードを裏面にしたまま「次へ」を押すと、次の単語の答えが一瞬見えてしまう問題を直しました。次のカードはすぐ表面から表示されます。"],
+          en: ["Flashcard fix", "If you tapped Next while a card was showing its back, the next word's answer could flash for a moment. The next card now appears front side up right away."],
+          ko: ["단어 카드 수정", "카드를 뒷면으로 둔 채 ‘다음’을 누르면 다음 단어의 답이 잠깐 보이던 문제를 고쳤어요. 이제 다음 카드는 바로 앞면부터 보여요."],
+          vi: ["Sửa thẻ từ vựng", "Khi thẻ đang ở mặt sau mà bấm “Sau”, đáp án của từ tiếp theo từng lộ ra trong chốc lát. Giờ thẻ tiếp theo hiện ngay mặt trước."],
+          id: ["Perbaikan kartu kata", "Saat kartu sedang menampilkan sisi belakang lalu kamu menekan “Berikutnya”, jawaban kata berikutnya sempat terlihat sekilas. Sekarang kartu berikutnya langsung tampil dari sisi depan."] },
       ],
     },
     {

@@ -2295,7 +2295,7 @@ document.addEventListener("click", function (e) {
 <script src="fortune.js?v=6"></script>
 <script src="ai-consent.js?v=1"></script>
 <script src="myvocab.js?v=10"></script>
-<script src="whatsnew.js?v=5"></script>
+<script src="whatsnew.js?v=7"></script>
 <script src="examwidget.js?v=6"></script>
 <script src="skit-art.js?v=4"></script>
 <script src="skit.js?v=9"></script>
@@ -2958,7 +2958,13 @@ function toggleHidePron(){
 }
 function renderCard(){
   const w = deck[fcIdx], mk = twMKey();
-  document.getElementById("fc").classList.remove("flip");
+  // 裏面のまま次のカードへ進むと、表へ戻る回転の途中で次の語の答えが見えてしまう(2026-12-17 回饋 #61)
+  // → 裏返っているときは回転アニメを切って一瞬で表に戻す。
+  { const _fc = document.getElementById("fc"), _in = _fc.querySelector(".fc-inner");
+    if (_in && _fc.classList.contains("flip")) {
+      _in.style.transition = "none"; _fc.classList.remove("flip"); void _in.offsetWidth;
+      requestAnimationFrame(() => { _in.style.transition = ""; });
+    } else _fc.classList.remove("flip"); }
   document.getElementById("fcWord").textContent = w.w;
   document.getElementById("fcZy").innerHTML = twPyOnly() ? "" : twZy(w.zy);   // 声調を大きく見せるため HTML で入れる
   document.getElementById("fcPy").textContent = w.py;
