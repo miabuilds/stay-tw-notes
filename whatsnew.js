@@ -199,6 +199,8 @@ const WhatsNew = (() => {
 @keyframes wn2Wave{0%,10%{opacity:.18}28%,60%{opacity:1}86%,100%{opacity:.18}}
 @keyframes wn2Pop{0%,34%{transform:scale(0)}48%,90%{transform:scale(1)}100%{transform:scale(0)}}
 
+.wn2-log{display:block;margin:10px auto 0;padding:6px 12px;font-size:13px;color:var(--tx2);text-align:center;text-decoration:none}
+.wn2-log:active{opacity:.5}
 @media(prefers-reduced-motion:reduce){
   .wn2-snd .w{opacity:1}.wn2-snd .ok{transform:none}
   .wn2-sheet,.wn2-track,.wn2-page .wn2-demo,.wn2-page .wn2-h,.wn2-page .wn2-b{transition-duration:.01s}
@@ -258,7 +260,7 @@ const WhatsNew = (() => {
           <div class="wn2-txt"><div class="wn2-h">${esc(c[0])}</div><div class="wn2-b">${esc(c[1])}</div></div>
         </section>`; }).join("")}</div></div>
       <div class="wn2-dots">${n.pages.map(() => "<i></i>").join("")}</div>
-      <div class="wn2-foot"><button class="wn2-btn" type="button"><span></span></button></div>
+      <div class="wn2-foot"><button class="wn2-btn" type="button"><span></span></button><a class="wn2-log" href="changelog.html">${esc(({"ja":"更新履歴","en":"Changelog","ko":"업데이트 내역","vi":"Nhật ký cập nhật","id":"Riwayat pembaruan"})[lang] || "更新履歴")} ›</a></div>
     </div>`;
     document.body.appendChild(el);
     el.querySelector(".wn2-x").addEventListener("click", close);
