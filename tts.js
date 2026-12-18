@@ -16,11 +16,15 @@ const TTS = (() => {
   // 再生速度（全音声共通。0.5〜2 倍、localStorage で永続）
   let SPD = 1; try { SPD = Math.max(0.5, Math.min(2, parseFloat(localStorage.getItem("stw_tts_rate")) || 1)); } catch (e) {}
   const audioEl = typeof Audio !== "undefined" ? new Audio() : null;
+  // 音檔清單（1MB 多）還在下載時就按喇叭：以前會直接退回裝置語音，Android App 裡沒有台灣中文的裝置語音 → 完全沒聲音
+  // （2026-12-05 用戶回報「按播放沒聲音」）。改成記住這個下載，speak() 會等它回來再播。
+  let manifestP = null;
   if (typeof fetch !== "undefined") {
-    fetch("audio/manifest.json?v=" + Date.now())
+    manifestP = fetch("audio/manifest.json?v=" + Date.now())
       .then(r => (r.ok ? r.json() : null))
       .then(m => { MANIFEST = m; })
-      .catch(() => {});
+      .catch(() => {})
+      .then(() => { manifestP = null; });
   }
   function playMp3(text, rate, onend, onprog) {
     if (!MANIFEST || !audioEl) return false;
@@ -113,14 +117,34 @@ const TTS = (() => {
   function speak(text, rate, onend, onprog) {
     if (!text) { if (onend) onend(); return; }
     if (playMp3(text, rate, onend, onprog)) return;      // 高音質 mp3 があればそちらを再生（ended で送り）
+    if (!MANIFEST && manifestP) {
+      // 清單還沒下載完：最多等 8 秒，回來就播音檔；中途按了別的（playToken 變了）就不播
+      const my = ++playToken;
+      Promise.race([manifestP, new Promise(r => setTimeout(r, 8000))]).then(() => {
+        if (my !== playToken) return;
+        if (!playMp3(text, rate, onend, onprog)) synthSpeak(text, onend, onprog, rate);
+      });
+      return;
+    }
     synthSpeak(text, onend, onprog, rate);
   }
   // Web Speech（mp3 が無い/読めない時のフォールバック）
+  // 最後一步是手機內建語音。Android App 的 WebView 常常沒有、或沒有台灣的聲音 → 以前是安靜地沒聲音,現在至少跳一句提示(20 秒內不重複)
+  let noVoiceAt = 0;
+  function noVoiceTip() {
+    const n = Date.now(); if (n - noVoiceAt < 20000) return; noVoiceAt = n;
+    try {
+      const d = "This one can't be played right now. Please try again in a moment.";
+      const v = typeof twT === "function" ? twT("ttsNoVoice") : "";
+      if (typeof showToast === "function") showToast(v && v !== "ttsNoVoice" ? v : d);
+    } catch (e) {}
+  }
   function synthSpeak(text, onend, onprog, rate) {
-    if (!("speechSynthesis" in window)) { if (onend) onend(); return; }
+    if (!("speechSynthesis" in window)) { noVoiceTip(); if (onend) onend(); return; }
     // 端末の声一覧が読めていて台湾の声が無い → 大陸の声で読まれるよりは鳴らさない
     if (!list.length) refresh();
-    if (all.length && !list.length) { if (onend) onend(); return; }
+    if (all.length && !list.length) { noVoiceTip(); if (onend) onend(); return; }
+    if (!all.length && (window.ReactNativeWebView || (window.STAYTW_NATIVE && window.STAYTW_NATIVE.isNativeApp))) noVoiceTip();
     text = sanitize(text);
     if (!text) { if (onend) onend(); return; }
     speechSynthesis.cancel();
