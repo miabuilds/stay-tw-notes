@@ -141,9 +141,10 @@ const SRS = (() => {
     const gs = all.filter(([x]) => isG(x.slice(pf.length)));
     return {
       total: entries.length,
+      learned: entries.filter(([, v]) => v && v.correct > 0).length,   // 画面の「学んだ語」はこちら(1 回でも正解した語)。total は「記録のある語」
       due: entries.filter(([, v]) => isDue(v, now)).length,
       mastered: entries.filter(([, v]) => v.interval >= 21).length,
-      learning: entries.filter(([, v]) => v.interval > 0 && v.interval < 21).length,
+      learning: entries.filter(([, v]) => v.correct > 0 && !(v.interval >= 21)).length,   // 学んだ語 − 定着
       gTotal: gs.length,
       gDue: gs.filter(([, v]) => isDue(v, now)).length,
       gMastered: gs.filter(([, v]) => v.interval >= 21).length
@@ -307,7 +308,7 @@ const SRS = (() => {
         <img class="il" src="images/il/03_review_clear.webp" alt="" width="130" height="130" style="width:130px;height:130px;display:block;margin:0 auto">
         <p style="margin:12px 0;color:var(--tx2)">${twT("srsToday")}: ${doneN}</p>
         ${capped ? `<p style="margin:0 0 12px;font-size:13px;color:var(--ac);cursor:pointer" onclick="Paywall.show('srs')">${twT("srsFreeCap").replace("{n}", String((typeof Paywall !== "undefined" && Paywall.SRS_FREE_CARDS) || 10))}</p>` : ""}
-        <p style="font-size:13px;color:var(--tx3)">${twT("srsLearned")} ${st.total}・${twT("srsMastered")} ${st.mastered}</p>
+        <p style="font-size:13px;color:var(--tx3)">${twT("srsLearned")} ${st.learned}・${twT("srsMastered")} ${st.mastered}</p>
         <button class="btn primary" style="margin-top:16px" onclick="SRS.close()">OK</button>
       </div>`;
   }

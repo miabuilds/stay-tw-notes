@@ -15,10 +15,13 @@ const ESS = (() => {
   function render() {
     if (typeof ESSENTIALS === "undefined") { body().innerHTML = ""; return; }
     const cur = ESSENTIALS.find((s) => s.k === sec) || ESSENTIALS[0];
-    body().innerHTML = `
+    const tabs = `
       <p class="ess-lead">${esc(T("essLead"))}</p>
       <div class="ess-tabs">${ESSENTIALS.map((s) =>
-        `<button class="ess-tab${s.k === cur.k ? " on" : ""}" onclick="ESS.go('${s.k}')">${esc(T("ess_" + s.k))}</button>`).join("")}</div>
+        `<button class="ess-tab${s.k === cur.k ? " on" : ""}" onclick="ESS.go('${s.k}')">${esc(T("ess_" + s.k))}</button>`).join("")}</div>`;
+    // 量詞は専用の単元(measure-ui.js)。読み込めていなければ下の従来表示に落ちる。
+    if (cur.k === "mw" && typeof MWU !== "undefined" && typeof MEASURE_UNIT !== "undefined") { MWU.render(body(), tabs); return; }
+    body().innerHTML = `${tabs}
       ${NOTE[cur.k] ? `<div class="ess-note">${esc(T(NOTE[cur.k]))}</div>` : ""}
       <div class="ess-grid">${cur.items.map((it, i) =>
         `<button class="ess-card" onclick="ESS.say(${i})">

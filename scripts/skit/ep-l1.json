@@ -1,0 +1,990 @@
+[
+ {
+  "key": "u1:0",
+  "scene": "classroom",
+  "title": {
+   "zh": "大家好",
+   "ja": "みなさん、こんにちは",
+   "en": "Hello, everyone",
+   "ko": "여러분, 안녕하세요",
+   "vi": "Chào mọi người",
+   "id": "Halo, semuanya"
+  },
+  "used": [
+   "大家",
+   "我",
+   "您",
+   "你",
+   "我們"
+  ],
+  "lines": [
+   {
+    "who": "b",
+    "z": "大家好！我是熊熊。",
+    "py": "dà jiā hǎo wǒ shì xióng xióng",
+    "t": {
+     "ja": "みなさん、こんにちは！ぼくはションションです。",
+     "en": "Hello, everyone! I'm Xiongxiong.",
+     "ko": "여러분, 안녕하세요! 저는 슝슝이에요.",
+     "vi": "Chào mọi người! Mình là Xiongxiong.",
+     "id": "Halo, semuanya! Aku Xiongxiong."
+    },
+    "act": "wave"
+   },
+   {
+    "who": "q",
+    "z": "您好！我是小藍。",
+    "py": "nín hǎo wǒ shì xiǎo lán",
+    "t": {
+     "ja": "はじめまして。わたくしはシャオランと申します。",
+     "en": "Good day, sir! I'm Xiaolan.",
+     "ko": "안녕하십니까! 저는 샤오란입니다.",
+     "vi": "Kính chào thầy! Em là Xiaolan ạ.",
+     "id": "Selamat siang, Pak! Saya Xiaolan."
+    },
+    "act": "wave"
+   },
+   {
+    "who": "b",
+    "z": "小藍，我不是老師！",
+    "py": "xiǎo lán wǒ bú shì lǎo shī",
+    "t": {
+     "ja": "シャオラン、ぼくは先生じゃないよ！",
+     "en": "Xiaolan, I'm not a teacher!",
+     "ko": "샤오란, 저는 선생님이 아니에요!",
+     "vi": "Xiaolan, mình không phải là thầy giáo đâu!",
+     "id": "Xiaolan, aku bukan guru!"
+    },
+    "act": "laugh"
+   },
+   {
+    "who": "q",
+    "z": "你也是學生嗎？",
+    "py": "nǐ yě shì xué shēng ma",
+    "t": {
+     "ja": "あなたも学生ですか？",
+     "en": "Are you a student too?",
+     "ko": "당신도 학생이에요?",
+     "vi": "Bạn cũng là học sinh à?",
+     "id": "Kamu juga pelajar?"
+    },
+    "act": "surprise"
+   },
+   {
+    "who": "b",
+    "z": "是！我們都是學生。",
+    "py": "shì wǒ men dōu shì xué shēng",
+    "t": {
+     "ja": "そうです！ぼくたちは二人とも学生です。",
+     "en": "Yes! We're both students.",
+     "ko": "네! 우리 둘 다 학생이에요.",
+     "vi": "Đúng rồi! Chúng mình đều là học sinh.",
+     "id": "Iya! Kita berdua pelajar."
+    },
+    "act": "happy"
+   }
+  ]
+ },
+ {
+  "key": "u1:1",
+  "scene": "classroom-t",
+  "title": {
+   "zh": "她是誰？",
+   "ja": "あの人は誰？",
+   "en": "Who is she?",
+   "ko": "저분은 누구예요?",
+   "vi": "Cô ấy là ai?",
+   "id": "Dia siapa?"
+  },
+  "used": [
+   "老師",
+   "名字",
+   "學生"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "熊熊，她是誰？",
+    "py": "xióng xióng tā shì shéi",
+    "t": {
+     "ja": "ションション、あの人は誰ですか？",
+     "en": "Xiongxiong, who is she?",
+     "ko": "슝슝, 저분은 누구예요?",
+     "vi": "Xiongxiong, cô ấy là ai?",
+     "id": "Xiongxiong, dia siapa?"
+    },
+    "act": "think"
+   },
+   {
+    "who": "b",
+    "z": "她是我們的老師。",
+    "py": "tā shì wǒ men de lǎo shī",
+    "t": {
+     "ja": "ぼくたちの先生ですよ。",
+     "en": "She's our teacher.",
+     "ko": "우리 선생님이에요.",
+     "vi": "Cô ấy là cô giáo của chúng mình.",
+     "id": "Dia guru kita."
+    }
+   },
+   {
+    "who": "q",
+    "z": "老師叫什麼名字？",
+    "py": "lǎo shī jiào shén me míng zi",
+    "t": {
+     "ja": "先生のお名前は何ですか？",
+     "en": "What's the teacher's name?",
+     "ko": "선생님 성함이 뭐예요?",
+     "vi": "Cô giáo tên là gì?",
+     "id": "Siapa nama guru itu?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "我也不知道！",
+    "py": "wǒ yě bù zhī dào",
+    "t": {
+     "ja": "ぼくも知りません！",
+     "en": "I don't know either!",
+     "ko": "저도 몰라요!",
+     "vi": "Mình cũng không biết!",
+     "id": "Aku juga tidak tahu!"
+    },
+    "act": "think"
+   },
+   {
+    "who": "q",
+    "z": "你不是她的學生嗎？",
+    "py": "nǐ bú shì tā de xué shēng ma",
+    "t": {
+     "ja": "あなた、先生の生徒じゃないんですか？",
+     "en": "Aren't you her student?",
+     "ko": "선생님 학생 아니에요?",
+     "vi": "Bạn không phải là học sinh của cô ấy à?",
+     "id": "Bukannya kamu muridnya?"
+    },
+    "act": "laugh"
+   }
+  ]
+ },
+ {
+  "key": "u1:2",
+  "scene": "classroom",
+  "title": {
+   "zh": "對不起！",
+   "ja": "ごめんなさい！",
+   "en": "I'm sorry!",
+   "ko": "죄송해요!",
+   "vi": "Xin lỗi!",
+   "id": "Maaf!"
+  },
+  "used": [
+   "對不起",
+   "沒關係",
+   "請問",
+   "謝謝",
+   "再見"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "對不起！",
+    "py": "duì bù qǐ",
+    "t": {
+     "ja": "ごめんなさい！",
+     "en": "I'm sorry!",
+     "ko": "죄송해요!",
+     "vi": "Xin lỗi!",
+     "id": "Maaf!"
+    },
+    "act": "surprise"
+   },
+   {
+    "who": "b",
+    "z": "沒關係。",
+    "py": "méi guān xi",
+    "t": {
+     "ja": "大丈夫ですよ。",
+     "en": "That's okay.",
+     "ko": "괜찮아요.",
+     "vi": "Không sao đâu.",
+     "id": "Tidak apa-apa."
+    }
+   },
+   {
+    "who": "q",
+    "z": "請問，老師在嗎？",
+    "py": "qǐng wèn lǎo shī zài ma",
+    "t": {
+     "ja": "すみません、先生はいますか？",
+     "en": "Excuse me, is the teacher here?",
+     "ko": "저기요, 선생님 계세요?",
+     "vi": "Cho mình hỏi, cô giáo có ở đây không?",
+     "id": "Permisi, apakah guru ada?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "老師不在。",
+    "py": "lǎo shī bú zài",
+    "t": {
+     "ja": "先生はいませんよ。",
+     "en": "The teacher isn't here.",
+     "ko": "선생님은 안 계세요.",
+     "vi": "Cô giáo không có ở đây.",
+     "id": "Guru tidak ada."
+    }
+   },
+   {
+    "who": "q",
+    "z": "謝謝你！熊熊，再見！",
+    "py": "xiè xie nǐ xióng xióng zài jiàn",
+    "t": {
+     "ja": "ありがとう！ションション、またね！",
+     "en": "Thank you! Bye, Xiongxiong!",
+     "ko": "고마워요! 슝슝, 또 봐요!",
+     "vi": "Cảm ơn bạn! Tạm biệt Xiongxiong!",
+     "id": "Terima kasih! Sampai jumpa, Xiongxiong!"
+    },
+    "act": "happy"
+   }
+  ]
+ },
+ {
+  "key": "u1:3",
+  "scene": "home",
+  "title": {
+   "zh": "這是你的嗎？",
+   "ja": "これはあなたの？",
+   "en": "Is this yours?",
+   "ko": "이건 당신 거예요?",
+   "vi": "Cái này của bạn à?",
+   "id": "Ini punyamu?"
+  },
+  "focus": [
+   "是",
+   "你的",
+   "我媽媽"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "act": "think",
+    "z": "這是你的珍珠奶茶嗎？",
+    "py": "zhè shì nǐ de zhēn zhū nǎi chá ma",
+    "t": {
+     "ja": "これはあなたのタピオカミルクティーですか？",
+     "en": "Is this your bubble tea?",
+     "ko": "이건 당신 버블티예요?",
+     "vi": "Đây là trà sữa trân châu của bạn à?",
+     "id": "Ini bubble tea-mu?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "不是，這是我媽媽的。",
+    "py": "bú shì zhè shì wǒ mā ma de",
+    "t": {
+     "ja": "いいえ、これは母のです。",
+     "en": "No, this is my mom's.",
+     "ko": "아니요, 이건 우리 엄마 거예요.",
+     "vi": "Không, đây là của mẹ mình.",
+     "id": "Bukan, ini punya ibuku."
+    }
+   },
+   {
+    "who": "q",
+    "z": "你媽媽是老師嗎？",
+    "py": "nǐ mā ma shì lǎo shī ma",
+    "t": {
+     "ja": "お母さんは先生ですか？",
+     "en": "Is your mom a teacher?",
+     "ko": "어머니는 선생님이세요?",
+     "vi": "Mẹ bạn là giáo viên à?",
+     "id": "Ibumu guru?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "不是，我媽媽是醫生。",
+    "py": "bú shì wǒ mā ma shì yī shēng",
+    "t": {
+     "ja": "いいえ、母は医者です。",
+     "en": "No, my mom is a doctor.",
+     "ko": "아니요, 우리 엄마는 의사예요.",
+     "vi": "Không, mẹ mình là bác sĩ.",
+     "id": "Bukan, ibuku dokter."
+    }
+   },
+   {
+    "who": "q",
+    "act": "laugh",
+    "z": "醫生也喝珍珠奶茶！",
+    "py": "yī shēng yě hē zhēn zhū nǎi chá",
+    "t": {
+     "ja": "お医者さんもタピオカミルクティーを飲むんですね！",
+     "en": "Doctors drink bubble tea too!",
+     "ko": "의사 선생님도 버블티를 마시네요!",
+     "vi": "Bác sĩ cũng uống trà sữa trân châu!",
+     "id": "Dokter juga minum bubble tea!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u1:4",
+  "scene": "farm",
+  "title": {
+   "zh": "那是牛嗎？",
+   "ja": "あれは牛ですか？",
+   "en": "Is that a cow?",
+   "ko": "저건 소예요?",
+   "vi": "Kia là con bò à?",
+   "id": "Itu sapi?"
+  },
+  "used": [
+   "牛",
+   "豬",
+   "臺灣"
+  ],
+  "lines": [
+   {
+    "who": "b",
+    "z": "那是牛嗎？",
+    "py": "nà shì niú ma",
+    "t": {
+     "ja": "あれは牛ですか？",
+     "en": "Is that a cow?",
+     "ko": "저건 소예요?",
+     "vi": "Kia là con bò à?",
+     "id": "Itu sapi?"
+    },
+    "act": "think"
+   },
+   {
+    "who": "q",
+    "z": "不是，那是豬！",
+    "py": "bú shì nà shì zhū",
+    "t": {
+     "ja": "ちがいます、あれは豚ですよ！",
+     "en": "No, that's a pig!",
+     "ko": "아니요, 저건 돼지예요!",
+     "vi": "Không, đó là con lợn!",
+     "id": "Bukan, itu babi!"
+    },
+    "act": "laugh"
+   },
+   {
+    "who": "b",
+    "z": "豬很胖！",
+    "py": "zhū hěn pàng",
+    "t": {
+     "ja": "豚は太っていますね！",
+     "en": "The pig is so chubby!",
+     "ko": "돼지가 통통하네요!",
+     "vi": "Con lợn béo quá!",
+     "id": "Babinya gemuk!"
+    },
+    "act": "surprise"
+   },
+   {
+    "who": "q",
+    "z": "臺灣的豬都很胖！",
+    "py": "tái wān de zhū dōu hěn pàng",
+    "t": {
+     "ja": "台湾の豚はみんな太っていますよ！",
+     "en": "Pigs in Taiwan are all chubby!",
+     "ko": "대만 돼지는 다 통통해요!",
+     "vi": "Lợn ở Đài Loan con nào cũng béo!",
+     "id": "Babi di Taiwan semuanya gemuk!"
+    }
+   },
+   {
+    "who": "b",
+    "act": "laugh",
+    "z": "我喜歡豬！",
+    "py": "wǒ xǐ huān zhū",
+    "t": {
+     "ja": "ぼく、豚が好きです！",
+     "en": "I like pigs!",
+     "ko": "저는 돼지가 좋아요!",
+     "vi": "Mình thích lợn!",
+     "id": "Aku suka babi!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u1:5",
+  "scene": "home",
+  "title": {
+   "zh": "我的家人",
+   "ja": "ぼくの家族",
+   "en": "My family",
+   "ko": "우리 가족",
+   "vi": "Gia đình mình",
+   "id": "Keluargaku"
+  },
+  "used": [
+   "家人",
+   "爸爸",
+   "媽媽",
+   "哥哥",
+   "姊姊"
+  ],
+  "lines": [
+   {
+    "who": "b",
+    "z": "這是我的家人。",
+    "py": "zhè shì wǒ de jiā rén",
+    "t": {
+     "ja": "これはぼくの家族です。",
+     "en": "This is my family.",
+     "ko": "이건 우리 가족이에요.",
+     "vi": "Đây là gia đình mình.",
+     "id": "Ini keluargaku."
+    }
+   },
+   {
+    "who": "q",
+    "z": "他是你爸爸嗎？",
+    "py": "tā shì nǐ bà ba ma",
+    "t": {
+     "ja": "この人はお父さんですか？",
+     "en": "Is he your dad?",
+     "ko": "이분은 아버지세요?",
+     "vi": "Đây là bố bạn à?",
+     "id": "Dia ayahmu?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "不是，他是我哥哥。",
+    "py": "bú shì tā shì wǒ gē ge",
+    "t": {
+     "ja": "いいえ、兄です。",
+     "en": "No, he's my older brother.",
+     "ko": "아니요, 우리 형이에요.",
+     "vi": "Không, đó là anh trai mình.",
+     "id": "Bukan, dia kakak laki-lakiku."
+    }
+   },
+   {
+    "who": "q",
+    "z": "你哥哥很高！",
+    "py": "nǐ gē ge hěn gāo",
+    "t": {
+     "ja": "お兄さん、背が高いですね！",
+     "en": "Your brother is tall!",
+     "ko": "형이 키가 크네요!",
+     "vi": "Anh trai bạn cao quá!",
+     "id": "Kakakmu tinggi!"
+    },
+    "act": "surprise"
+   },
+   {
+    "who": "b",
+    "z": "我爸爸、媽媽、姊姊都很高！",
+    "py": "wǒ bà ba mā ma jiě jie dōu hěn gāo",
+    "t": {
+     "ja": "父も母も姉も、みんな背が高いです！",
+     "en": "My dad, mom, and older sister are all tall!",
+     "ko": "아빠도 엄마도 누나도 다 키가 커요!",
+     "vi": "Bố, mẹ và chị gái mình đều cao!",
+     "id": "Ayah, ibu, dan kakak perempuanku semuanya tinggi!"
+    },
+    "act": "laugh"
+   }
+  ]
+ },
+ {
+  "key": "u2:0",
+  "scene": "home",
+  "title": {
+   "zh": "你有弟弟嗎？",
+   "ja": "弟はいますか？",
+   "en": "Do you have a younger brother?",
+   "ko": "남동생 있어요?",
+   "vi": "Bạn có em trai không?",
+   "id": "Kamu punya adik laki-laki?"
+  },
+  "used": [
+   "弟弟",
+   "妹妹",
+   "兒子",
+   "女兒"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "熊熊，你有弟弟嗎？",
+    "py": "xióng xióng nǐ yǒu dì di ma",
+    "t": {
+     "ja": "ションション、弟はいますか？",
+     "en": "Xiongxiong, do you have a younger brother?",
+     "ko": "슝슝, 남동생 있어요?",
+     "vi": "Xiongxiong, bạn có em trai không?",
+     "id": "Xiongxiong, kamu punya adik laki-laki?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "沒有，我有妹妹。",
+    "py": "méi yǒu wǒ yǒu mèi mei",
+    "t": {
+     "ja": "いません。妹がいます。",
+     "en": "No, I have a younger sister.",
+     "ko": "없어요. 여동생이 있어요.",
+     "vi": "Không, mình có em gái.",
+     "id": "Tidak, aku punya adik perempuan."
+    }
+   },
+   {
+    "who": "q",
+    "z": "你哥哥有小孩嗎？",
+    "py": "nǐ gē ge yǒu xiǎo hái ma",
+    "t": {
+     "ja": "お兄さんには子どもがいますか？",
+     "en": "Does your brother have kids?",
+     "ko": "형은 아이가 있어요?",
+     "vi": "Anh trai bạn có con không?",
+     "id": "Kakakmu punya anak?"
+    },
+    "act": "think"
+   },
+   {
+    "who": "b",
+    "z": "有，他有兒子，也有女兒。",
+    "py": "yǒu tā yǒu ér zi yě yǒu nǚ ér",
+    "t": {
+     "ja": "います。息子も娘もいます。",
+     "en": "Yes, he has a son and a daughter.",
+     "ko": "네, 아들도 있고 딸도 있어요.",
+     "vi": "Có, anh ấy có con trai, cũng có con gái.",
+     "id": "Punya, dia punya anak laki-laki dan anak perempuan."
+    }
+   },
+   {
+    "who": "q",
+    "z": "你的家人很多！",
+    "py": "nǐ de jiā rén hěn duō",
+    "t": {
+     "ja": "家族が多いですね！",
+     "en": "You have a big family!",
+     "ko": "가족이 많네요!",
+     "vi": "Gia đình bạn đông người quá!",
+     "id": "Keluargamu banyak!"
+    },
+    "act": "happy"
+   }
+  ]
+ },
+ {
+  "key": "u2:1",
+  "scene": "shop",
+  "title": {
+   "zh": "這是什麼？",
+   "ja": "これは何ですか？",
+   "en": "What's this?",
+   "ko": "이건 뭐예요?",
+   "vi": "Đây là cái gì?",
+   "id": "Ini apa?"
+  },
+  "focus": [
+   "這",
+   "那",
+   "不",
+   "什麼"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "act": "think",
+    "z": "這是什麼？",
+    "py": "zhè shì shén me",
+    "t": {
+     "ja": "これは何ですか？",
+     "en": "What's this?",
+     "ko": "이건 뭐예요?",
+     "vi": "Đây là cái gì?",
+     "id": "Ini apa?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "這是珍珠奶茶。",
+    "py": "zhè shì zhēn zhū nǎi chá",
+    "t": {
+     "ja": "これはタピオカミルクティーです。",
+     "en": "This is bubble tea.",
+     "ko": "이건 버블티예요.",
+     "vi": "Đây là trà sữa trân châu.",
+     "id": "Ini bubble tea."
+    }
+   },
+   {
+    "who": "q",
+    "z": "那也是奶茶嗎？",
+    "py": "nà yě shì nǎi chá ma",
+    "t": {
+     "ja": "あれもミルクティーですか？",
+     "en": "Is that milk tea too?",
+     "ko": "저것도 밀크티예요?",
+     "vi": "Kia cũng là trà sữa à?",
+     "id": "Itu juga teh susu?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "那不是奶茶，是咖啡。你想喝什麼？",
+    "py": "nà bú shì nǎi chá shì kā fēi nǐ xiǎng hē shén me",
+    "t": {
+     "ja": "あれはミルクティーじゃなくて、コーヒーです。何が飲みたいですか？",
+     "en": "That's not milk tea, it's coffee. What do you want to drink?",
+     "ko": "저건 밀크티가 아니라 커피예요. 뭐 마시고 싶어요?",
+     "vi": "Đó không phải trà sữa, là cà phê. Bạn muốn uống gì?",
+     "id": "Itu bukan teh susu, itu kopi. Kamu mau minum apa?"
+    }
+   },
+   {
+    "who": "q",
+    "act": "happy",
+    "z": "我不喝咖啡，我想喝珍珠奶茶！",
+    "py": "wǒ bù hē kā fēi wǒ xiǎng hē zhēn zhū nǎi chá",
+    "t": {
+     "ja": "コーヒーは飲みません。タピオカミルクティーが飲みたいです！",
+     "en": "I don't drink coffee. I want bubble tea!",
+     "ko": "저는 커피 안 마셔요. 버블티 마시고 싶어요!",
+     "vi": "Mình không uống cà phê. Mình muốn uống trà sữa trân châu!",
+     "id": "Aku tidak minum kopi. Aku mau bubble tea!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u2:2",
+  "scene": "street",
+  "title": {
+   "zh": "你家在台北嗎？",
+   "ja": "家は台北ですか？",
+   "en": "Is your home in Taipei?",
+   "ko": "집이 타이베이에 있어요?",
+   "vi": "Nhà bạn ở Đài Bắc à?",
+   "id": "Rumahmu di Taipei?"
+  },
+  "used": [
+   "家",
+   "台北",
+   "學校",
+   "餐廳"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "熊熊，你家在台北嗎？",
+    "py": "xióng xióng nǐ jiā zài tái běi ma",
+    "t": {
+     "ja": "ションション、家は台北にありますか？",
+     "en": "Xiongxiong, is your home in Taipei?",
+     "ko": "슝슝, 집이 타이베이에 있어요?",
+     "vi": "Xiongxiong, nhà bạn ở Đài Bắc à?",
+     "id": "Xiongxiong, rumahmu di Taipei?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "對，我家在台北。",
+    "py": "duì wǒ jiā zài tái běi",
+    "t": {
+     "ja": "はい、家は台北にあります。",
+     "en": "Yes, my home is in Taipei.",
+     "ko": "네, 우리 집은 타이베이에 있어요.",
+     "vi": "Đúng, nhà mình ở Đài Bắc.",
+     "id": "Iya, rumahku di Taipei."
+    },
+    "lite": true
+   },
+   {
+    "who": "q",
+    "act": "think",
+    "z": "你的學校呢？",
+    "py": "nǐ de xué xiào ne",
+    "t": {
+     "ja": "学校は？",
+     "en": "What about your school?",
+     "ko": "학교는요?",
+     "vi": "Còn trường của bạn thì sao?",
+     "id": "Kalau sekolahmu?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "也在台北。那是我們學校的餐廳。",
+    "py": "yě zài tái běi nà shì wǒ men xué xiào de cān tīng",
+    "t": {
+     "ja": "学校も台北です。あれはうちの学校の食堂ですよ。",
+     "en": "It's in Taipei too. That's our school's cafeteria.",
+     "ko": "학교도 타이베이에 있어요. 저건 우리 학교 식당이에요.",
+     "vi": "Cũng ở Đài Bắc. Kia là nhà ăn của trường mình.",
+     "id": "Juga di Taipei. Itu kantin sekolah kami."
+    }
+   },
+   {
+    "who": "q",
+    "z": "我喜歡學校的餐廳！",
+    "py": "wǒ xǐ huān xué xiào de cān tīng",
+    "t": {
+     "ja": "学校の食堂、大好きです！",
+     "en": "I love the school cafeteria!",
+     "ko": "저는 학교 식당이 좋아요!",
+     "vi": "Mình thích nhà ăn của trường!",
+     "id": "Aku suka kantin sekolah!"
+    },
+    "act": "happy"
+   }
+  ]
+ },
+ {
+  "key": "u2:3",
+  "scene": "street",
+  "title": {
+   "zh": "我們去公園",
+   "ja": "公園に行こう",
+   "en": "Let's go to the park",
+   "ko": "공원에 가요",
+   "vi": "Chúng mình đi công viên",
+   "id": "Ayo ke taman"
+  },
+  "used": [
+   "公園",
+   "公車",
+   "計程車"
+  ],
+  "lines": [
+   {
+    "who": "b",
+    "z": "我們去公園，好嗎？",
+    "py": "wǒ men qù gōng yuán hǎo ma",
+    "t": {
+     "ja": "公園に行きませんか？",
+     "en": "Let's go to the park, okay?",
+     "ko": "우리 공원에 갈까요?",
+     "vi": "Chúng mình đi công viên nhé?",
+     "id": "Kita ke taman, yuk?"
+    }
+   },
+   {
+    "who": "q",
+    "act": "happy",
+    "z": "好！我們坐公車嗎？",
+    "py": "hǎo wǒ men zuò gōng chē ma",
+    "t": {
+     "ja": "いいですね！バスで行きますか？",
+     "en": "Sure! Are we taking the bus?",
+     "ko": "좋아요! 버스 타고 가요?",
+     "vi": "Được! Chúng mình đi xe buýt à?",
+     "id": "Ayo! Kita naik bus?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "對，我們坐公車。",
+    "py": "duì wǒ men zuò gōng chē",
+    "t": {
+     "ja": "はい、バスで行きましょう。",
+     "en": "Yes, we're taking the bus.",
+     "ko": "네, 버스 타고 가요.",
+     "vi": "Ừ, chúng mình đi xe buýt.",
+     "id": "Iya, kita naik bus."
+    }
+   },
+   {
+    "who": "q",
+    "act": "think",
+    "z": "計程車呢？",
+    "py": "jì chéng chē ne",
+    "t": {
+     "ja": "タクシーは？",
+     "en": "What about a taxi?",
+     "ko": "택시는요?",
+     "vi": "Còn taxi thì sao?",
+     "id": "Kalau taksi?"
+    }
+   },
+   {
+    "who": "b",
+    "act": "laugh",
+    "z": "計程車很貴，我沒有錢！",
+    "py": "jì chéng chē hěn guì wǒ méi yǒu qián",
+    "t": {
+     "ja": "タクシーは高いですよ。お金がありません！",
+     "en": "Taxis are expensive, and I don't have money!",
+     "ko": "택시는 비싸요. 저 돈 없어요!",
+     "vi": "Taxi đắt lắm, mình không có tiền!",
+     "id": "Taksi mahal, aku tidak punya uang!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u2:4",
+  "scene": "street",
+  "title": {
+   "zh": "走路去日本？",
+   "ja": "歩いて日本へ？",
+   "en": "Walk to Japan?",
+   "ko": "걸어서 일본에?",
+   "vi": "Đi bộ đến Nhật Bản?",
+   "id": "Jalan kaki ke Jepang?"
+  },
+  "used": [
+   "國家",
+   "飛機"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "熊熊，你想去哪個國家？",
+    "py": "xióng xióng nǐ xiǎng qù nǎ ge guó jiā",
+    "t": {
+     "ja": "ションション、どの国に行きたいですか？",
+     "en": "Xiongxiong, which country do you want to visit?",
+     "ko": "슝슝, 어느 나라에 가고 싶어요?",
+     "vi": "Xiongxiong, bạn muốn đi nước nào?",
+     "id": "Xiongxiong, kamu mau pergi ke negara mana?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "我想去日本。",
+    "py": "wǒ xiǎng qù rì běn",
+    "t": {
+     "ja": "日本に行きたいです。",
+     "en": "I want to go to Japan.",
+     "ko": "일본에 가고 싶어요.",
+     "vi": "Mình muốn đi Nhật Bản.",
+     "id": "Aku mau ke Jepang."
+    }
+   },
+   {
+    "who": "q",
+    "z": "坐飛機去嗎？",
+    "py": "zuò fēi jī qù ma",
+    "t": {
+     "ja": "飛行機で行きますか？",
+     "en": "Are you going by plane?",
+     "ko": "비행기 타고 가요?",
+     "vi": "Đi bằng máy bay à?",
+     "id": "Naik pesawat?"
+    }
+   },
+   {
+    "who": "b",
+    "act": "sad",
+    "z": "對，可是飛機很貴。",
+    "py": "duì kě shì fēi jī hěn guì",
+    "t": {
+     "ja": "はい、でも飛行機は高いです。",
+     "en": "Yes, but flying is expensive.",
+     "ko": "네, 그런데 비행기는 비싸요.",
+     "vi": "Ừ, nhưng máy bay đắt lắm.",
+     "id": "Iya, tapi pesawat mahal."
+    }
+   },
+   {
+    "who": "q",
+    "act": "laugh",
+    "z": "那我們走路去！",
+    "py": "nà wǒ men zǒu lù qù",
+    "t": {
+     "ja": "じゃあ、歩いて行きましょう！",
+     "en": "Then let's walk there!",
+     "ko": "그럼 우리 걸어서 가요!",
+     "vi": "Vậy chúng mình đi bộ đi!",
+     "id": "Kalau begitu, kita jalan kaki saja!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u2:5",
+  "scene": "home",
+  "title": {
+   "zh": "爸爸在家嗎？",
+   "ja": "お父さんは家にいますか？",
+   "en": "Is your dad home?",
+   "ko": "아버지는 집에 계세요?",
+   "vi": "Bố bạn có ở nhà không?",
+   "id": "Ayahmu ada di rumah?"
+  },
+  "focus": [
+   "嗎",
+   "在",
+   "不在"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "你爸爸在家嗎？",
+    "py": "nǐ bà ba zài jiā ma",
+    "t": {
+     "ja": "お父さんは家にいますか？",
+     "en": "Is your dad home?",
+     "ko": "아버지는 집에 계세요?",
+     "vi": "Bố bạn có ở nhà không?",
+     "id": "Ayahmu ada di rumah?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "不在，他在學校。",
+    "py": "bú zài tā zài xué xiào",
+    "t": {
+     "ja": "いません。学校にいます。",
+     "en": "No, he's at school.",
+     "ko": "아니요, 학교에 계세요.",
+     "vi": "Không, bố mình ở trường.",
+     "id": "Tidak, dia di sekolah."
+    }
+   },
+   {
+    "who": "q",
+    "act": "think",
+    "z": "你哥哥呢？他也在學校嗎？",
+    "py": "nǐ gē ge ne tā yě zài xué xiào ma",
+    "t": {
+     "ja": "お兄さんは？お兄さんも学校にいますか？",
+     "en": "What about your brother? Is he at school too?",
+     "ko": "형은요? 형도 학교에 있어요?",
+     "vi": "Còn anh trai bạn? Anh ấy cũng ở trường à?",
+     "id": "Kalau kakakmu? Dia juga di sekolah?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "他不在學校，他在餐廳。",
+    "py": "tā bú zài xué xiào tā zài cān tīng",
+    "t": {
+     "ja": "兄は学校にいません。レストランにいます。",
+     "en": "He's not at school. He's at a restaurant.",
+     "ko": "형은 학교에 없어요. 식당에 있어요.",
+     "vi": "Anh ấy không ở trường, anh ấy đang ở nhà hàng.",
+     "id": "Dia tidak di sekolah. Dia di restoran."
+    }
+   },
+   {
+    "who": "q",
+    "act": "happy",
+    "z": "我也想去餐廳！",
+    "py": "wǒ yě xiǎng qù cān tīng",
+    "t": {
+     "ja": "わたしもレストランに行きたいです！",
+     "en": "I want to go to a restaurant too!",
+     "ko": "저도 식당에 가고 싶어요!",
+     "vi": "Mình cũng muốn đi nhà hàng!",
+     "id": "Aku juga mau ke restoran!"
+    }
+   }
+  ]
+ }
+]

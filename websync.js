@@ -11,7 +11,9 @@ const STW_WEB_CLIENT_ID = "949214636130-e2dl3h0t1l789fggve3vsd6pu670lnb1.apps.go
 // ※ Worker 側も secret APPLE_WEB_SERVICE_ID を同じ値にすること（aud 検証用）。
 const STW_APPLE_SERVICE_ID = "com.staytw.web";
 const STW_APPLE_REDIRECT = "https://staytw.pages.dev/";
-const SYNC_KEYS = ["stw_srs", "stw_exam_history", "stw_writing", "stw_wr_opened", "stw-level", "stw_streak", "stw_read", "stw_goal", "stw_art_read", "stw_myvocab", "stw_custom_cards", "stw_checkin", "stw_lessons", "stw_placed", "stw_ls_start"];
+const SYNC_KEYS = ["stw_srs", "stw_exam_history", "stw_writing", "stw_wr_opened", "stw-level", "stw_streak", "stw_read", "stw_goal", "stw_art_read", "stw_myvocab", "stw_custom_cards", "stw_checkin", "stw_lessons", "stw_placed", "stw_ls_start", "stw_reset_at"];
+// 「學習進度重設」(2026-12 回報 #58)で消すもの。連続日数・My単語帳・作文・設定は残す
+const RESET_KEYS = ["stw_srs", "stw_fc_seen", "stw_fc_done", "stw_fc_pos", "stw_lessons", "stw_ls_log", "stw_read", "stw_art_read", "stw_exam_history"];
 
 const STW_WEB = (() => {
   let session = localStorage.getItem("stw_session") || null;
@@ -241,6 +243,7 @@ const STW_WEB = (() => {
     return null;
   }
 
+  let lessonsMerged = false;
   async function pullMerge(){
     if (!session) return;
     fetchMe().then(() => claimRef());
@@ -251,6 +254,9 @@ const STW_WEB = (() => {
       mergeCloud(data || {});
       await push();     // マージ済みユニオンを押し戻し（両端末で収束）
       if (typeof twRerenderAll === "function") { try { twRerenderAll(); } catch (e) {} }
+      // 別端末の課の記録が入ったら、開いているホーム（課の一覧）を描き直す。レッスン中は触らない
+      if (lessonsMerged) { lessonsMerged = false; try { const pp = document.getElementById("panel-path");
+        if (typeof PA !== "undefined" && PA.render && pp && pp.classList.contains("on") && !document.body.classList.contains("ls-open")) PA.render(); } catch (e) {} }
       if (typeof updateSrsBadges === "function") { try { updateSrsBadges(); } catch (e) {} }
     } catch (e) {}
   }
@@ -262,7 +268,37 @@ const STW_WEB = (() => {
     return JSON.stringify(v);
   }
 
+  function wipeProgress(){ RESET_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); }
+  // 本人が押した「進度を最初からやり直す」。印(stw_reset_at)も一緒に送るので、他の端末の古い記録が戻ってこない
+  async function resetProgress(){
+    wipeProgress();
+    try { localStorage.setItem("stw_reset_at", String(Date.now())); } catch (e) {}
+    clearTimeout(changeT);
+    if (session) await push();
+  }
+
   function mergeCloud(cloud){
+    // 重設の印:新しい方に合わせる。普通の統合は「和集合」なので、これが無いと消した記録が別端末から戻る
+    {
+      const cr = +cloud.stw_reset_at || 0, lr = +localStorage.getItem("stw_reset_at") || 0;
+      if (cr > lr) {
+        // 別端末で重設された。この端末の、重設より前の記録だけ落とす(重設の後に学んだ分は残す)
+        const srs = parse(localStorage.getItem("stw_srs"), {}) || {}, log = parse(localStorage.getItem("stw_ls_log"), {}) || {}, ls = parse(localStorage.getItem("stw_lessons"), {}) || {};
+        const keepS = {}, keepL = {}, keepG = {};
+        for (const k in srs) if ((srs[k] && srs[k].lastReviewTs || 0) > cr) keepS[k] = srs[k];
+        for (const id in log) if (log[id] > cr) { keepG[id] = log[id]; const i = id.indexOf(":"), lv = id.slice(0, i), key = id.slice(i + 1);
+          if (ls[lv] && ls[lv][key]) (keepL[lv] = keepL[lv] || {})[key] = ls[lv][key]; }
+        wipeProgress();
+        if (Object.keys(keepS).length) localStorage.setItem("stw_srs", JSON.stringify(keepS));
+        if (Object.keys(keepL).length) localStorage.setItem("stw_lessons", JSON.stringify(keepL));
+        if (Object.keys(keepG).length) localStorage.setItem("stw_ls_log", JSON.stringify(keepG));
+        localStorage.setItem("stw_reset_at", String(cr));
+        lessonsMerged = true;
+      } else if (lr > cr) {
+        // この端末の重設がまだ届いていない(送信失敗など)。クラウドの古い記録は取り込まない
+        cloud = Object.assign({}, cloud); RESET_KEYS.forEach(k => { delete cloud[k]; });
+      }
+    }
     // SRS：キー(level:word)ごとに union、reviews 多い方を採用
     if (cloud.stw_srs) {
       const c = parse(cloud.stw_srs, {}), l = parse(localStorage.getItem("stw_srs"), {});
@@ -320,6 +356,15 @@ const STW_WEB = (() => {
       for (const k in c) if (!l[k]) l[k] = c[k];
       localStorage.setItem("stw_custom_cards", JSON.stringify(l));
     }
+    // 課程（單元）完成紀錄：級別ごとに課の和集合（どちらかの端末で終えた課は両方で「学習済み」）。
+    // これが無いと、別端末でログインした瞬間に「課の記録なし」で上書きされて消えていた（2026-12-09 回報 #55）
+    if (cloud.stw_lessons) {
+      const c = parse(cloud.stw_lessons, {}), l = parse(localStorage.getItem("stw_lessons"), {}) || {};
+      let ch = false;
+      for (const lv in c) { if (!c[lv] || typeof c[lv] !== "object") continue; const t = (l[lv] && typeof l[lv] === "object") ? l[lv] : (l[lv] = {});
+        for (const k in c[lv]) if (c[lv][k] && !t[k]) { t[k] = c[lv][k]; ch = true; } }
+      if (ch) { localStorage.setItem("stw_lessons", JSON.stringify(l)); lessonsMerged = true; }
+    }
     // 打卡日：和集合
     if (cloud.stw_checkin) {
       const c = parse(cloud.stw_checkin, []), l = parse(localStorage.getItem("stw_checkin"), []);
@@ -356,7 +401,7 @@ const STW_WEB = (() => {
   initGoogle();
 
   stashRef();
-  return { login, logout, closeModal, initGoogle, copyUrl, isInApp, loginApple, deleteAccount, isLoggedIn: () => !!session, getUser: () => user, sync: pullMerge, me: () => me, fetchMe, claimRef, mailOpt };
+  return { login, logout, closeModal, initGoogle, copyUrl, isInApp, loginApple, deleteAccount, isLoggedIn: () => !!session, getUser: () => user, sync: pullMerge, me: () => me, fetchMe, claimRef, mailOpt, resetProgress };
 })();
 // ★重要：STW_WEB は const 宣言なので window に自動では乗らない。renderProfile 等が
 //   `window.STW_WEB && STW_WEB.isLoggedIn()` でログイン判定しており、window.STW_WEB が
