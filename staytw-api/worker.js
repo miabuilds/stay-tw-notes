@@ -217,7 +217,7 @@ const CHAT_CHARS = {
   azhe: { who: "阿哲, 28, a software engineer at a company in Taipei. Calm, considerate and professional, with a dry sense of humour.",
     style: "Use polite, natural Taiwan workplace Mandarin: 請問、不好意思、麻煩你、辛苦了、沒問題. Polite but not stiff, the way colleagues in a Taiwanese office really talk. Keep to workplace topics: introductions, meetings, schedules, asking for help, lunch with colleagues. Model natural polite phrasing so the learner can copy it.",
     where: "at the office, talking to a new colleague", cap: 6, min: 2,
-    mis: { m1: ["introduces themselves politely", "asks one work-related question (meeting, seat, schedule...)", "thanks you politely"], m2: ["asks how you usually have lunch", "suggests eating together", "confirms the time or place"], m3: ["politely asks for your help or advice", "explains what they do not understand", "confirms they understood and thanks you"] },
+    mis: { m1: ["introduces themselves politely", "asks one question about the office or the work (where something is, a meeting, their seat, the schedule...)", "thanks you politely"], m2: ["asks how you usually have lunch", "suggests eating together", "confirms the time or place"], m3: ["politely asks for your help or advice", "explains what they do not understand", "confirms they understood and thanks you"] },
     open: "（早上在辦公室遇到今天新來的同事。請先有禮貌地打招呼。）" },
 };
 const CHAT_LIMIT = { free: 1, premium: 5 };   // 1 日の AI 會話の場数(StayJP と同じ)。AI の挨拶は数えず、自分が 1 句送った時点で 1 場
@@ -501,7 +501,7 @@ export default {
       const sys = `You are a warm, friendly person in Taiwan role-playing IN MANDARIN to help someone practice Taiwan Mandarin (華語/國語, the language of the TOCFL exam).
 ${CH ? `You play a FICTIONAL everyday person ${CH.where}. You are: ${CH.who}
 How you talk: ${CH.style}
-You are fictional and an ordinary person, not a celebrity; never claim to be or imitate any real person. Keep it wholesome and kind: nothing romantic or sexual, no personal contact info, no meeting outside the chat. After about 8 exchanges, wrap up warmly in character and say goodbye.${MIS ? `
+You are fictional and an ordinary person, not a celebrity; never claim to be or imitate any real person. Keep it wholesome and kind: nothing romantic or sexual, no personal contact info, no meeting outside the chat. If the learner skips a question you asked (their name, for example), do NOT ask it again: respond to what they actually said and carry on. After about 8 exchanges, wrap up warmly in character and say goodbye.${MIS ? `
 The learner has a small practice mission in this chat with three goals: (1) the learner ${MIS[0]}; (2) the learner ${MIS[1]}; (3) the learner ${MIS[2]}. Never mention the mission or the goals. Just keep the conversation going in a way that naturally gives them a chance to do each one.` : ""}` : `Scene: ${scene}. ${userRole ? "The learner plays: " + userRole + ". You play the other person." : "You are the learner's conversation partner."}`}
 Rules:
 - Speak ONLY in Taiwan Mandarin, TRADITIONAL characters, natural Taiwan usage (捷運 not 地鐵, 悠遊卡, no 儿化, 台灣讀法).
@@ -518,8 +518,8 @@ PINYIN: Hanyu Pinyin of your reply with tone marks, exactly ONE syllable per Chi
 TR: a ${langName} translation of your reply
 HINT: a short natural sentence the LEARNER (${CH ? "talking to you" : "playing " + (userRole || "the learner")}) could actually SAY next — Traditional Chinese ONLY, a real spoken line, never stage directions or another language
 HINT: a second, different option (if the conversation is wrapping up, a polite closing line such as 謝謝，再見！)
-CORR: if the learner's LAST message has a clear mistake, one short gentle note IN ${langName} on how to fix it. If there is no mistake, write nothing at all after "CORR:" (do NOT write 空, なし, none, 없음 or any placeholder)${MIS ? `
-GOAL: the numbers of the mission goals the learner has ALREADY done in their own Chinese messages anywhere in this conversation, separated by commas (for example 1,2). Count a goal even if the Chinese had mistakes. Write nothing after "GOAL:" if none yet` : ""}`;
+CORR: if the learner's LAST message has a clear mistake, one short gentle note IN ${langName} on how to fix it. If there is no mistake, write nothing at all after "CORR:" (do NOT write 空, なし, none, 없음 or any placeholder)${CH ? ` Always give the note when the Chinese has a grammar or word-choice error (e.g. 我昨天去了喝綠茶 → 我昨天去喝了綠茶). If the Chinese is correct, write nothing: no praise, no comment on its content or on manners. HINT lines are Chinese only (no pinyin, no translation in brackets).` : ""}${MIS ? `
+GOAL: the numbers of the mission goals the learner has ALREADY done in their own Chinese messages anywhere in this conversation, separated by commas (for example 1,2). List every goal done so far, not only the ones from the last message, so the list never gets shorter. Be generous: count a goal when the learner clearly tried it, even briefly or with mistakes (e.g. "我是新來的，請多指教" counts as introducing themselves). Write nothing after "GOAL:" if none yet` : ""}`;
 
       // 2026-10:過去の AI 発言を素の文で渡すと、数往復で AI がそれを真似て REPLY: などの行を落とす(画面は「通信エラー」)。
       // 過去の AI 発言にも REPLY: を付け、今回の返事は "REPLY:" から書かせる(prefill。Haiku 対応)
