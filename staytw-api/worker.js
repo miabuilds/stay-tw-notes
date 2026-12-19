@@ -741,6 +741,27 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
           } catch (e) {}
         }
       }
+      // 角色聊天の女性 2 人は ElevenLabs の台湾華語ボイス(2026-12-19 Mia が試聴して選んだ)。
+      // 文字数課金なので 1 日の全体上限つき。上限・失敗・キー無しのときは下の Azure(f / f2)に落ちる
+      const EL_CHAR = { yijun: ["2Ez8rB0zMaOCQPxh6sZj", "f"], yutong: ["Yfvre0O8ijFIjPj4lyRk", "f2"] };
+      if (Object.prototype.hasOwnProperty.call(EL_CHAR, b.voice)) {
+        const [elId, elBack] = EL_CHAR[b.voice];
+        if (env.ELEVENLABS_API_KEY && await globalQuota(env, "tts_el", 2000)) {
+          try {
+            const er = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + elId + "?output_format=mp3_44100_64", {
+              method: "POST",
+              headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
+              body: JSON.stringify({ text, model_id: "eleven_multilingual_v2" }),
+            });
+            if (er.ok) {
+              const buf = new Uint8Array(await er.arrayBuffer());
+              let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+              return json({ audio: btoa(bin), engine: "elevenlabs" }, 200, h);
+            }
+          } catch (e) {}
+        }
+        b.voice = elBack;
+      }
       try {
         // AI 會話は Google(cmn-TW-Wavenet、単語・例文の録音と同じ声)を使う。ユーザーがこちらの声を好んだ(2026-10)
         // 1 字ずつの読み指定(b.ph)は Azure でも Google でも使う。Azure が無い/失敗した時は Google で同じ指定を当てる

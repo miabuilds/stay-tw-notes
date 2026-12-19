@@ -5,7 +5,7 @@
  * voice / tone 是 /api/tts 的代號(f=曉臻、f2=曉雨、m=雲哲;tone=std/casual/lively)。 */
 (function () {
   var CH_CHARS = {
-    yijun: { n: "怡君", zy: "ㄧˊ ㄐㄩㄣ", py: "Yíjūn", voice: "f", tone: "std", c: "#E9A6A0",
+    yijun: { n: "怡君", zy: "ㄧˊ ㄐㄩㄣ", py: "Yíjūn", voice: "yijun", tone: "std", c: "#E9A6A0",
       tx: {
         ja: { nm: "怡君", d: "24歳・ドリンクスタンドの店員", one: "やさしくて丁寧。ゆっくり話して、大事な言葉をくり返してくれる", tag: "初心者向け",
           scene: "午後3時、路地のドリンクスタンド。カウンターの向こうで怡君がカップを並べています。あなたに気づいて、にっこり笑いました。",
@@ -33,7 +33,7 @@
             { t: "Minta rekomendasi", g: ["Tanya rekomendasinya", "Bilang rasa yang kamu suka", "Tentukan pesanan (termasuk gula dan es)"] },
             { t: "Cerita tentang dirimu", g: ["Bilang kamu dari mana", "Bilang kenapa belajar bahasa Mandarin", "Ajukan satu pertanyaan kepadanya"] }] },
       } },
-    yutong: { n: "語彤", zy: "ㄩˇ ㄊㄨㄥˊ", py: "Yǔtóng", voice: "f2", tone: "casual", c: "#9CC3E6",
+    yutong: { n: "語彤", zy: "ㄩˇ ㄊㄨㄥˊ", py: "Yǔtóng", voice: "yutong", tone: "std", c: "#9CC3E6",
       tx: {
         ja: { nm: "語彤", d: "21歳・大学生", one: "元気で好奇心いっぱい。台湾の若者のふだんの話し方", tag: "日常会話",
           scene: "授業が終わって、キャンパスは人でいっぱい。図書館の前で、同じ授業の語彤が手を振りながら近づいてきました。",
