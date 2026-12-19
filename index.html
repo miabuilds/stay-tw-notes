@@ -2227,7 +2227,7 @@ document.addEventListener("click", function (e) {
 <script src="repeat.js?v=1"></script>
 <script src="tbcl.js?v=3"></script>
 <script src="vocab-l1.js?v=54"></script>
-<script src="vocab-l2.js?v=54"></script>
+<script src="vocab-l2.js?v=55"></script>
 <script src="vocab-l3.js?v=54"></script>
 <script src="vocab-l4.js?v=54"></script>
 <script src="vocab-l5.js?v=55"></script>
@@ -2251,7 +2251,7 @@ document.addEventListener("click", function (e) {
 <script src="vocab-l6-d.js?v=6"></script>
 <script src="grammar-l1.js?v=56"></script>
 <script src="grammar-l2.js?v=55"></script>
-<script src="grammar-l3.js?v=56"></script>
+<script src="grammar-l3.js?v=57"></script>
 <script src="grammar-l4.js?v=56"></script>
 <script src="grammar-l5.js?v=55"></script>
 <script src="grammar-l6.js?v=3"></script>
@@ -2283,7 +2283,7 @@ document.addEventListener("click", function (e) {
 <script src="articles-18.js?v=57"></script>
 <script src="articles-19.js?v=2"></script>
 <script src="articles-20.js?v=2"></script>
-<script src="articles-w2026-12.js?v=1"></script>
+<script src="articles-w2026-12.js?v=2"></script>
 <!-- WEEKLY-ARTICLES -->
 <script src="writing-data.js?v=53"></script>
 <script src="icons.js?v=2"></script>
@@ -2821,7 +2821,7 @@ function loadExZy(cb){
   EX_ZY_LOADING = true;
   // 注音＋(台灣読音に修正した)拼音オーバーレイを並行ロード。EX_PY にあれば ex.py より優先。
   Promise.all([
-    fetch("data/ex-zhuyin.json?v=18").then(r => r.ok ? r.json() : null),
+    fetch("data/ex-zhuyin.json?v=19").then(r => r.ok ? r.json() : null),
     fetch("data/ex-pinyin.json?v=3").then(r => r.ok ? r.json() : null).catch(() => null),
     fetch("data/ex-locale.json?v=3").then(r => r.ok ? r.json() : null).catch(() => null)
   ]).then(([zy, py, loc]) => { EX_ZY = zy || {}; EX_PY = py || {}; EX_LOC = loc || null;
@@ -2890,7 +2890,7 @@ function loadRubyMap(cb){
   if (RUBYMAP) { if (cb) cb(); return; }
   if (RUBYMAP_LOADING) return;
   RUBYMAP_LOADING = true;
-  fetch("data/reading-ruby.json?v=14").then(r => r.ok ? r.json() : null).then(m => { RUBYMAP = m || {}; RUBYMAP_LOADING = false; if (cb) cb(); }).catch(() => { RUBYMAP_LOADING = false; });
+  fetch("data/reading-ruby.json?v=15").then(r => r.ok ? r.json() : null).then(m => { RUBYMAP = m || {}; RUBYMAP_LOADING = false; if (cb) cb(); }).catch(() => { RUBYMAP_LOADING = false; });
 }
 // その文字（通し番号 ci）のルビ HTML を返す。both は注音（上）＋拼音（下）の 2 行。
 // 注音の整形。入力は生テキスト、出力は HTML。
