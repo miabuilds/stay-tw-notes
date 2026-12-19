@@ -155,9 +155,10 @@ const WhatsNew = (() => {
 .wn2-page.on .wn2-skit .bb.r{animation-name:wn2Bub2}
 .wn2-page.on .wn2-skit .sc b.a{animation:wn2Nod 5.4s ease-in-out infinite}
 .wn2-page.on .wn2-skit .sc b.c{animation:wn2Nod2 5.4s ease-in-out infinite}
-.wn2-chars .fc{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-bottom:14px}
-.wn2-chars .fc img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.14);background:var(--bg3)}
-.wn2-chars .fc img.m{width:78px;height:78px}
+.wn2-skit.wn2-chars{padding:12px 14px;gap:8px;justify-content:center}
+.wn2-chars .fc{display:flex;justify-content:center;align-items:flex-end;gap:5%;margin-bottom:2px;flex:none}
+.wn2-chars .fc img{width:25%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.14);background:var(--bg3)}
+.wn2-chars .fc img.m{width:31%}
 .wn2-page.on .wn2-chars .fc img{animation:wn2Nod 5.4s ease-in-out infinite}
 .wn2-page.on .wn2-chars .fc img.m{animation-name:wn2Nod2}
 @keyframes wn2Bub{0%,6%{opacity:0;transform:translate3d(0,8px,0) scale(.9)}14%,84%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate3d(0,-4px,0) scale(.98)}}
@@ -250,7 +251,7 @@ const WhatsNew = (() => {
   const DEMO = {
     chars: () => `<div class="wn2-demo wn2-card"><div class="wn2-skit wn2-chars">
         <div class="fc"><img src="images/chars/yijun.jpg" alt=""><img class="m" src="images/chars/yutong-shy.jpg" alt=""><img src="images/chars/azhe.jpg" alt=""></div>
-        <div class="bb"><small>ㄋㄧˇ ㄓㄡ ㄇㄛˋ ㄧㄡˇ ㄎㄨㄥˋ ㄇㄚ</small>你週末有空嗎？</div>
+        <div class="bb"><small>ㄓㄡ ㄇㄛˋ ㄧㄡˇ ㄎㄨㄥˋ ˙ㄇㄚ</small>週末有空嗎？</div>
         <div class="bb r"><small>ㄧㄡˇ ㄚ</small>有啊！</div>
       </div></div>`,
     sound: () => `<div class="wn2-demo wn2-card"><div class="wn2-snd"><svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18h8l12-10v32L14 30H6z" fill="currentColor" stroke="none"/><path class="w w1" d="M34 17a10 10 0 0 1 0 14"/><path class="w w2" d="M41 11a19 19 0 0 1 0 26"/><path class="w w3" d="M48 5a28 28 0 0 1 0 38"/></svg><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div></div>`,
