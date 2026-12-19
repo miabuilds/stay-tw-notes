@@ -24,8 +24,20 @@ const WhatsNew = (() => {
   };
 
   // 最前面是最新的。pages 每頁：demo=上半示意、各語言 [標題, 說明]
-  const OLD_NID = "2026-12-15";
+  const OLD_NID = "2026-12-18";
   const NEWS = [
+    {
+      // 2026-12-19 角色聊天(怡君／語彤／阿哲):選情境、表情跟著換、戀愛情境
+      nid: "2026-12-19",
+      pages: [
+        { demo: "chars",
+          ja: ["キャラクターと会話できます", "AI 会話に、ドリンク店の怡君、大学生の語彤、会社の先輩の阿哲が登場。シチュエーションを選んで話すと、相手の表情も変わります。恋愛シチュエーションもあります。"],
+          en: ["Chat with characters", "AI conversation now has three characters: Yijun at the drink shop, Yutong the student, and A-Zhe at the office. Pick a situation and talk; their expressions change as you chat. There are romance situations too."],
+          ko: ["캐릭터와 대화할 수 있어요", "AI 회화에 음료 가게 직원 이쥔, 대학생 위퉁, 회사 선배 아저가 등장했어요. 상황을 골라 대화하면 상대의 표정도 바뀌어요. 연애 상황도 있어요."],
+          vi: ["Trò chuyện với nhân vật", "Hội thoại AI có thêm ba nhân vật: Yijun ở quán trà sữa, Yutong là sinh viên, A-Zhe là đồng nghiệp. Chọn tình huống rồi trò chuyện, nét mặt của họ sẽ thay đổi theo. Có cả tình huống hẹn hò."],
+          id: ["Ngobrol dengan karakter", "Percakapan AI kini punya tiga karakter: Yijun di kedai minuman, Yutong si mahasiswi, dan A-Zhe di kantor. Pilih situasi lalu mengobrol, ekspresi mereka ikut berubah. Ada juga situasi romantis."] },
+      ],
+    },
     {
       // 2026-12-18 Mia：「有更新或修復，user 打開 app 時要跳顯示」。12/15 那則還沒看過的人，下面會接在後面一起看
       nid: "2026-12-18", kind: "fix",
@@ -143,6 +155,11 @@ const WhatsNew = (() => {
 .wn2-page.on .wn2-skit .bb.r{animation-name:wn2Bub2}
 .wn2-page.on .wn2-skit .sc b.a{animation:wn2Nod 5.4s ease-in-out infinite}
 .wn2-page.on .wn2-skit .sc b.c{animation:wn2Nod2 5.4s ease-in-out infinite}
+.wn2-chars .fc{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-bottom:14px}
+.wn2-chars .fc img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.14);background:var(--bg3)}
+.wn2-chars .fc img.m{width:78px;height:78px}
+.wn2-page.on .wn2-chars .fc img{animation:wn2Nod 5.4s ease-in-out infinite}
+.wn2-page.on .wn2-chars .fc img.m{animation-name:wn2Nod2}
 @keyframes wn2Bub{0%,6%{opacity:0;transform:translate3d(0,8px,0) scale(.9)}14%,84%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate3d(0,-4px,0) scale(.98)}}
 @keyframes wn2Bub2{0%,34%{opacity:0;transform:translate3d(0,8px,0) scale(.9)}42%,84%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate3d(0,-4px,0) scale(.98)}}
 @keyframes wn2Nod{0%,6%,30%,100%{transform:none}12%,22%{transform:translate3d(0,-5px,0)}17%{transform:translate3d(0,-2px,0)}}
@@ -231,6 +248,11 @@ const WhatsNew = (() => {
     ja: ["連続日数", "My単語帳"], en: ["Streak", "My words"], ko: ["연속 일수", "내 단어장"], vi: ["Chuỗi ngày", "Sổ từ"], id: ["Streak", "Kata saya"],
   };
   const DEMO = {
+    chars: () => `<div class="wn2-demo wn2-card"><div class="wn2-skit wn2-chars">
+        <div class="fc"><img src="images/chars/yijun.jpg" alt=""><img class="m" src="images/chars/yutong-shy.jpg" alt=""><img src="images/chars/azhe.jpg" alt=""></div>
+        <div class="bb"><small>ㄋㄧˇ ㄓㄡ ㄇㄛˋ ㄧㄡˇ ㄎㄨㄥˋ ㄇㄚ</small>你週末有空嗎？</div>
+        <div class="bb r"><small>ㄧㄡˇ ㄚ</small>有啊！</div>
+      </div></div>`,
     sound: () => `<div class="wn2-demo wn2-card"><div class="wn2-snd"><svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18h8l12-10v32L14 30H6z" fill="currentColor" stroke="none"/><path class="w w1" d="M34 17a10 10 0 0 1 0 14"/><path class="w w2" d="M41 11a19 19 0 0 1 0 26"/><path class="w w3" d="M48 5a28 28 0 0 1 0 38"/></svg><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div></div>`,
     skit: () => {   // 角色和場景用小劇場本來的圖（skit-art.js）；還沒載到就用兩個圓代替
       const A = window.TWSkitArt, art = !!(A && A.who && A.scene);
