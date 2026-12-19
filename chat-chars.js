@@ -61,7 +61,7 @@
             { t: "Janjian akhir pekan", g: ["Tanya kegiatannya di akhir pekan", "Ajak pergi bareng", "Sepakati waktunya"] },
             { t: "Lagi suka apa", g: ["Sebutkan drama atau lagu yang lagi kamu suka", "Tanya dia suka apa", "Tanggapi ceritanya"] }] },
       } },
-    azhe: { n: "阿哲", zy: "ㄚ ㄓㄜˊ", py: "Ā Zhé", voice: "m", tone: "std", c: "#A9C7A0",
+    azhe: { n: "阿哲", zy: "ㄚ ㄓㄜˊ", py: "Ā Zhé", voice: "m", tone: "casual", c: "#A9C7A0",
       tx: {
         ja: { nm: "阿哲", d: "28歳・エンジニア", one: "落ち着いていて頼れる先輩。職場の丁寧な言い方を練習", tag: "職場・丁寧な表現",
           scene: "朝9時のオフィス。みんなが席についたところです。隣の席の阿哲があなたに気づいて、立ち上がって会釈しました。",
