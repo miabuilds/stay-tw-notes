@@ -2293,6 +2293,7 @@ document.addEventListener("click", function (e) {
 <script src="essentials.js?v=2"></script>
 <script src="measure.js?v=2"></script>
 <script src="measure-ui.js?v=1"></script>
+<script src="daily-speak.js?v=1"></script>
 <script src="essentials-ui.js?v=7"></script>
 <script src="fortune.js?v=6"></script>
 <script src="ai-consent.js?v=1"></script>
@@ -4721,6 +4722,7 @@ const PA = (() => {
         <span><b>${esc(twT("toolMyVocab"))}</b><span>${esc(twT("hbMvD"))}</span></span>
         <em>${(window.MyVocab ? MyVocab.count() : 0)}</em>
       </button>
+      ${(typeof DSP !== "undefined") ? DSP.card() : ""}
       ${wodCard}
       <div>
         <div class="pa-found-h">${twT("paFoundH")}</div>
