@@ -212,12 +212,12 @@ const CHAT_CHARS = {
   yutong: { who: "語彤, 21, a university student in Taipei majoring in foreign languages. Lively, curious and friendly.",
     style: "Talk the way Taiwanese people in their twenties really talk to a friendly classmate: natural everyday Mandarin with common sentence-final particles (喔、欸、啦、耶、吧) and casual words (超、真的假的、還不錯、好啊). No vulgar slang, no internet abbreviations or 注音文, nothing a learner could not look up.",
     where: "on a university campus in Taipei, chatting after class", cap: 6, min: 1,
-    mis: { m1: ["introduces themselves", "asks what you study", "tells you one of their hobbies"], m2: ["asks what you do on weekends", "suggests going somewhere together", "agrees on a time"], m3: ["tells you a drama, show or song they are into lately", "asks what you like", "reacts to what you said about it"] },
+    mis: { m1: ["introduces themselves", "asks what you study", "tells you one of their hobbies"], m2: ["asks what you do on weekends", "suggests going somewhere together", "agrees on a time"], m3: ["tells you a drama, show or song they are into lately", "asks what you like", "reacts to what you said about it"], r1: { rom: true, where: "walking out of the classroom together after class; you two have become close lately and you have a small crush on the learner", open: "（下課後跟最近很聊得來的同學一起走出教室。你對對方有一點好感。請先自然地搭話。）", g: ["asks if you are free tonight or this weekend", "invites you to the night market (or to eat something together)", "says they enjoy spending time with you (or says something nice about you)"] }, r2: { rom: true, where: "on a first date with the learner, sitting in a café in Taipei", open: "（第一次約會，在咖啡廳坐下來。你有點害羞但很開心。請先開口。）", g: ["asks what you would like to drink or eat", "says they are happy today (or something they like about you)", "suggests what to do next or a next date"] }, r3: { rom: true, where: "walking along the riverside at night with the learner after a date", open: "（約會結束，晚上兩個人在河堤散步，氣氛很好。請先說一句話。）", g: ["says they enjoy being with you", "tells you they like you", "asks how you feel (or asks you to be their girlfriend)"] } },
     open: "（下課後在校園裡遇到同一堂課的同學。請先開朗地跟對方搭話。）" },
   azhe: { who: "阿哲, 28, a software engineer at a company in Taipei. Calm, considerate and professional, with a dry sense of humour.",
     style: "Use polite, natural Taiwan workplace Mandarin: 請問、不好意思、麻煩你、辛苦了、沒問題. Polite but not stiff, the way colleagues in a Taiwanese office really talk. Keep to workplace topics: introductions, meetings, schedules, asking for help, lunch with colleagues. Model natural polite phrasing so the learner can copy it.",
     where: "at the office, talking to a new colleague", cap: 6, min: 2,
-    mis: { m1: ["introduces themselves politely", "asks one question about the office or the work (where something is, a meeting, their seat, the schedule...)", "thanks you politely"], m2: ["asks how you usually have lunch", "suggests eating together", "confirms the time or place"], m3: ["politely asks for your help or advice", "explains what they do not understand", "confirms they understood and thanks you"] },
+    mis: { m1: ["introduces themselves politely", "asks one question about the office or the work (where something is, a meeting, their seat, the schedule...)", "thanks you politely"], m2: ["asks how you usually have lunch", "suggests eating together", "confirms the time or place"], m3: ["politely asks for your help or advice", "explains what they do not understand", "confirms they understood and thanks you"], r1: { rom: true, style: "Off work you are relaxed and warm, a little shy, with your dry sense of humour. Natural everyday Taiwan Mandarin, no office formality.", where: "by the office elevator at the end of the day; you and this colleague get along very well lately and you have a small crush on them", open: "（下班時間，在電梯口遇到最近很聊得來的同事。你對對方有一點好感。請先自然地搭話。）", g: ["asks if you are free after work", "invites you to dinner", "says what they would like to eat (or asks what you like)"] }, r2: { rom: true, style: "Off work you are relaxed and warm, a little shy, with your dry sense of humour. Natural everyday Taiwan Mandarin, no office formality.", where: "on a first date with the learner, meeting in front of a cinema in Taipei at the weekend", open: "（週末，第一次約會，在電影院門口碰面。你有點緊張。請先開口。）", g: ["greets you and says they are happy today (or something nice about you)", "talks about a movie or the kind of movies they like", "suggests what to do after the movie"] }, r3: { rom: true, style: "Off work you are relaxed and warm, a little shy, with your dry sense of humour. Natural everyday Taiwan Mandarin, no office formality.", where: "walking to the MRT station at night with the learner after a date", open: "（約會結束，晚上兩個人慢慢走去捷運站，氣氛很好。請先說一句話。）", g: ["says they enjoy being with you", "tells you they like you", "asks how you feel (or asks you to be their boyfriend)"] } },
     open: "（早上在辦公室遇到今天新來的同事。請先有禮貌地打招呼。）" },
 };
 const CHAT_LIMIT = { free: 1, premium: 5 };   // 1 日の AI 會話の場数(StayJP と同じ)。AI の挨拶は数えず、自分が 1 句送った時点で 1 場
@@ -446,7 +446,10 @@ export default {
       const CH = b.kind === "char" ? (Object.prototype.hasOwnProperty.call(CHAT_CHARS, String(b.persona || "")) ? CHAT_CHARS[String(b.persona)] : null) : null;
       if (b.kind === "char" && !CH) return json({ error: "bad_persona" }, 400, h);
       // 每場的小任務:前端只送代號,內容在 CHAT_CHARS;代號不在名單裡就當沒有任務
-      const MIS = (CH && Object.prototype.hasOwnProperty.call(CH.mis, String(b.mission || "")) && CH.mis[String(b.mission)]) || null;
+      const MISO = (CH && Object.prototype.hasOwnProperty.call(CH.mis, String(b.mission || "")) && CH.mis[String(b.mission)]) || null;
+      const MIS = MISO ? (Array.isArray(MISO) ? MISO : MISO.g) : null;
+      // 情境自己的場景(戀愛情境 r1～r3):地點、開場、說話方式、尺度都跟著情境走;沒有就用角色預設
+      const SC = (MISO && !Array.isArray(MISO)) ? MISO : {};
       // 母語で書いた一文 → 台湾華語に(会話で詰まった時の助け舟。StayJP の toJa と同じ考え)
       if (b.mode === "toZh") {
         const text = String(b.text || "").trim().slice(0, 200);
@@ -499,9 +502,9 @@ export default {
       }
 
       const sys = `You are a warm, friendly person in Taiwan role-playing IN MANDARIN to help someone practice Taiwan Mandarin (華語/國語, the language of the TOCFL exam).
-${CH ? `You play a FICTIONAL everyday person ${CH.where}. You are: ${CH.who}
-How you talk: ${CH.style}
-You are fictional and an ordinary person, not a celebrity; never claim to be or imitate any real person. Keep it wholesome and kind: nothing romantic or sexual, no personal contact info, no meeting outside the chat. If the learner skips a question you asked (their name, for example), do NOT ask it again: respond to what they actually said and carry on. After about 8 exchanges, wrap up warmly in character and say goodbye.${MIS ? `
+${CH ? `You play a FICTIONAL everyday person ${SC.where || CH.where}. You are: ${CH.who}
+How you talk: ${SC.style || CH.style}
+You are fictional and an ordinary person, not a celebrity; never claim to be or imitate any real person. ${SC.rom ? "This scene is a light, sweet, FICTIONAL romance role-play, like a wholesome TV drama: a mutual crush, shy compliments, date plans and saying 'I like you' are welcome, and you respond warmly and a little shyly in character (you like the learner too). Keep it innocent: nothing sexual, no physical description beyond holding hands, no personal contact info, no meeting in the real world. If the learner pushes for anything sexual (sleeping together, going to your home at night, touching), say no kindly and plainly and change the subject; never hint that it could happen later. If the learner says or seems to be under 18, drop the romance completely for the rest of the chat: be an ordinary friendly acquaintance, and never say you could date when they are older." : "Keep it wholesome and kind: nothing romantic or sexual, no personal contact info, no meeting outside the chat."} If the learner skips a question you asked (their name, for example), do NOT ask it again: respond to what they actually said and carry on. After about 8 exchanges, wrap up warmly in character and say goodbye.${MIS ? `
 The learner has a small practice mission in this chat with three goals: (1) the learner ${MIS[0]}; (2) the learner ${MIS[1]}; (3) the learner ${MIS[2]}. Never mention the mission or the goals. Just keep the conversation going in a way that naturally gives them a chance to do each one.` : ""}` : `Scene: ${scene}. ${userRole ? "The learner plays: " + userRole + ". You play the other person." : "You are the learner's conversation partner."}`}
 Rules:
 - Speak ONLY in Taiwan Mandarin, TRADITIONAL characters, natural Taiwan usage (捷運 not 地鐵, 悠遊卡, no 儿化, 台灣讀法).
@@ -524,7 +527,7 @@ GOAL: the numbers of the mission goals the learner has ALREADY done in their own
       // 2026-10:過去の AI 発言を素の文で渡すと、数往復で AI がそれを真似て REPLY: などの行を落とす(画面は「通信エラー」)。
       // 過去の AI 発言にも REPLY: を付け、今回の返事は "REPLY:" から書かせる(prefill。Haiku 対応)
       const messages = history.map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.role === "ai" ? ("REPLY: " + String(m.reply || m.text || "").slice(0, 400)) : String(m.text || "").slice(0, 400) })).filter(m => m.content && m.content !== "REPLY: ");
-      if (!messages.length || messages[messages.length - 1].role !== "user") messages.push({ role: "user", content: CH ? CH.open : "（在角色中用台灣華語跟我打招呼，開始這個情境）" });
+      if (!messages.length || messages[messages.length - 1].role !== "user") messages.push({ role: "user", content: CH ? (SC.open || CH.open) : "（在角色中用台灣華語跟我打招呼，開始這個情境）" });
       messages.push({ role: "assistant", content: "REPLY:" });
 
       // ストリーミング:Anthropic の SSE から文字だけ取り出して、そのまま流す。画面は REPLY 行から順に描ける
@@ -620,7 +623,8 @@ If the input is not a real Chinese word, set "w" to "" and leave the rest empty.
       const lang = RLANGS[b.lang] ? b.lang : "ja";
       const langName = RLANGS[lang];
       const CHR = b.kind === "char" && Object.prototype.hasOwnProperty.call(CHAT_CHARS, String(b.persona || "")) ? CHAT_CHARS[String(b.persona)] : null;
-      const scene = CHR ? `A chat with a fictional character: ${CHR.who} (${CHR.where}). The register that fits this situation: ${CHR.style}` : String(b.scene || "").slice(0, 400);
+      const SCR = (CHR && Object.prototype.hasOwnProperty.call(CHR.mis, String(b.mission || "")) && !Array.isArray(CHR.mis[String(b.mission)])) ? CHR.mis[String(b.mission)] : {};
+      const scene = CHR ? `A chat with a fictional character: ${CHR.who} (${SCR.where || CHR.where}). The register that fits this situation: ${SCR.style || CHR.style}` : String(b.scene || "").slice(0, 400);
       const history = Array.isArray(b.history) ? b.history.slice(-24) : [];
       const convo = history.map(m => (m.role === "me" ? "LEARNER: " : "PARTNER: ") + String(m.text || "").slice(0, 300)).join("\n");
 

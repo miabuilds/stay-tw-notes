@@ -97,6 +97,57 @@
     vi: { title: "Trò chuyện với nhân vật", sub: "Chọn một người và thử một nhiệm vụ nhỏ", mis: "Nhiệm vụ hôm nay", done: "Hoàn thành nhiệm vụ!", fic: "Tất cả nhân vật đều là hư cấu (AI)" },
     id: { title: "Ngobrol dengan karakter", sub: "Pilih lawan bicara dan coba misi kecil", mis: "Misi hari ini", done: "Misi selesai!", fic: "Semua karakter adalah fiktif (AI)" },
   };
+  // ── 2026-12-19 Mia:「讓大家可以選情境…戀愛的也要」→ 語彤、阿哲各加三個戀愛情境(r1～r3)。
+  //    進角色前先選情境;代號送後端,場景設定與尺度在 worker.js 的 CHAT_CHARS(純愛劇程度,不涉及性、不給聯絡方式)。
+  //    每筆:t=情境名、g=三個小目標、sc=這個情境自己的開場旁白(沒有就用角色預設的 scene)
+  var ROM = {
+    yutong: {
+      ja: [{ t: "夜市に誘ってみる", sc: "最近よく話すようになった語彤。授業のあと、二人で教室を出ます。ちょっと気になる存在です。", g: ["今夜か週末ひまか聞く", "夜市に誘う", "一緒にいると楽しいと伝える"] },
+        { t: "初めてのデート", sc: "初めてのデート。台北のカフェで向かい合って座りました。語彤も少し照れているようです。", g: ["何を飲むか聞く", "今日うれしいと伝える", "次の予定を提案する"] },
+        { t: "気持ちを伝える", sc: "デートの帰り、夜の川沿いを二人で歩いています。いい雰囲気です。", g: ["一緒にいると楽しいと言う", "好きだと伝える", "彼女の気持ちを聞く"] }],
+      en: [{ t: "Ask her to the night market", sc: "You and Yutong have been talking a lot lately. After class, you walk out together. You kind of like her.", g: ["Ask if she's free tonight or this weekend", "Invite her to the night market", "Say you enjoy spending time with her"] },
+        { t: "First date", sc: "Your first date. You sit down across from each other at a café in Taipei. Yutong looks a little shy too.", g: ["Ask what she'd like to drink", "Tell her you're happy today", "Suggest what to do next"] },
+        { t: "Tell her how you feel", sc: "After the date, the two of you walk along the riverside at night. The mood is just right.", g: ["Say you love being with her", "Tell her you like her", "Ask how she feels"] }],
+      ko: [{ t: "야시장 가자고 해 보기", sc: "요즘 부쩍 가까워진 위퉁. 수업이 끝나고 둘이 같이 교실을 나섭니다. 조금 신경 쓰이는 사람이에요.", g: ["오늘 밤이나 주말에 시간 있는지 묻기", "야시장에 가자고 하기", "같이 있으면 즐겁다고 말하기"] },
+        { t: "첫 데이트", sc: "첫 데이트. 타이베이의 카페에 마주 앉았습니다. 위퉁도 조금 수줍어 보여요.", g: ["뭐 마실지 물어보기", "오늘 기분 좋다고 말하기", "다음에 뭐 할지 제안하기"] },
+        { t: "마음 전하기", sc: "데이트가 끝나고, 밤에 강변을 둘이 걷고 있습니다. 분위기가 좋아요.", g: ["같이 있으면 좋다고 말하기", "좋아한다고 말하기", "그녀의 마음 물어보기"] }],
+      vi: [{ t: "Rủ cô ấy đi chợ đêm", sc: "Dạo này bạn và Yutong nói chuyện với nhau nhiều. Tan học, hai người cùng ra khỏi lớp. Bạn hơi thích cô ấy.", g: ["Hỏi tối nay hoặc cuối tuần cô ấy rảnh không", "Rủ đi chợ đêm", "Nói rằng ở bên cô ấy rất vui"] },
+        { t: "Buổi hẹn đầu tiên", sc: "Buổi hẹn đầu tiên. Hai người ngồi đối diện nhau trong một quán cà phê ở Đài Bắc. Yutong cũng hơi ngại.", g: ["Hỏi cô ấy muốn uống gì", "Nói hôm nay bạn rất vui", "Gợi ý lát nữa đi đâu"] },
+        { t: "Nói ra tình cảm", sc: "Sau buổi hẹn, hai người đi dạo bên bờ sông buổi tối. Không khí rất dễ chịu.", g: ["Nói bạn thích ở bên cô ấy", "Nói bạn thích cô ấy", "Hỏi cô ấy nghĩ sao"] }],
+      id: [{ t: "Ajak dia ke pasar malam", sc: "Akhir-akhir ini kamu dan Yutong sering ngobrol. Selesai kuliah, kalian keluar kelas bersama. Kamu agak suka padanya.", g: ["Tanya dia ada waktu malam ini atau akhir pekan", "Ajak ke pasar malam", "Bilang kamu senang bersamanya"] },
+        { t: "Kencan pertama", sc: "Kencan pertama. Kalian duduk berhadapan di sebuah kafe di Taipei. Yutong juga terlihat agak malu.", g: ["Tanya dia mau minum apa", "Bilang kamu senang hari ini", "Usulkan mau ke mana setelah ini"] },
+        { t: "Ungkapkan perasaan", sc: "Selesai kencan, kalian berjalan di tepi sungai pada malam hari. Suasananya pas.", g: ["Bilang kamu senang bersamanya", "Bilang kamu suka padanya", "Tanya perasaannya"] }],
+    },
+    azhe: {
+      ja: [{ t: "仕事のあと、ごはんに誘う", sc: "最近よく話すようになった同僚の阿哲。退勤時間、エレベーターの前でばったり会いました。ちょっと気になる存在です。", g: ["このあと時間があるか聞く", "晩ごはんに誘う", "何が食べたいか話す"] },
+        { t: "初めてのデート", sc: "週末、初めてのデート。台北の映画館の前で待ち合わせです。阿哲も少し緊張しているようです。", g: ["あいさつして、今日うれしいと伝える", "好きな映画の話をする", "映画のあとの予定を提案する"] },
+        { t: "気持ちを伝える", sc: "デートの帰り、夜の道を二人で駅まで歩いています。いい雰囲気です。", g: ["一緒にいると楽しいと言う", "好きだと伝える", "彼の気持ちを聞く"] }],
+      en: [{ t: "Ask him to dinner after work", sc: "You and your colleague A-Zhe have been getting along really well lately. At the end of the day you run into him by the elevator. You kind of like him.", g: ["Ask if he's free after work", "Invite him to dinner", "Talk about what you'd like to eat"] },
+        { t: "First date", sc: "The weekend, your first date. You meet in front of a cinema in Taipei. A-Zhe looks a little nervous too.", g: ["Greet him and say you're happy today", "Talk about movies you like", "Suggest what to do after the movie"] },
+        { t: "Tell him how you feel", sc: "After the date, the two of you walk to the station at night. The mood is just right.", g: ["Say you love being with him", "Tell him you like him", "Ask how he feels"] }],
+      ko: [{ t: "퇴근 후 저녁 먹자고 하기", sc: "요즘 부쩍 가까워진 동료 아저. 퇴근 시간, 엘리베이터 앞에서 마주쳤습니다. 조금 신경 쓰이는 사람이에요.", g: ["퇴근 후에 시간 있는지 묻기", "저녁 먹자고 하기", "뭐 먹고 싶은지 이야기하기"] },
+        { t: "첫 데이트", sc: "주말, 첫 데이트. 타이베이의 영화관 앞에서 만났습니다. 아저도 조금 긴장한 것 같아요.", g: ["인사하고 오늘 기분 좋다고 말하기", "좋아하는 영화 이야기하기", "영화 끝나고 뭐 할지 제안하기"] },
+        { t: "마음 전하기", sc: "데이트가 끝나고, 밤길을 둘이서 역까지 걷고 있습니다. 분위기가 좋아요.", g: ["같이 있으면 좋다고 말하기", "좋아한다고 말하기", "그의 마음 물어보기"] }],
+      vi: [{ t: "Rủ anh ấy ăn tối sau giờ làm", sc: "Dạo này bạn và anh đồng nghiệp A-Zhe nói chuyện rất hợp. Hết giờ làm, bạn gặp anh ấy trước thang máy. Bạn hơi thích anh ấy.", g: ["Hỏi tan làm anh ấy rảnh không", "Rủ đi ăn tối", "Nói bạn muốn ăn gì"] },
+        { t: "Buổi hẹn đầu tiên", sc: "Cuối tuần, buổi hẹn đầu tiên. Hai người gặp nhau trước rạp chiếu phim ở Đài Bắc. A-Zhe cũng hơi hồi hộp.", g: ["Chào và nói hôm nay bạn rất vui", "Nói về phim bạn thích", "Gợi ý xem phim xong đi đâu"] },
+        { t: "Nói ra tình cảm", sc: "Sau buổi hẹn, hai người đi bộ ra ga vào buổi tối. Không khí rất dễ chịu.", g: ["Nói bạn thích ở bên anh ấy", "Nói bạn thích anh ấy", "Hỏi anh ấy nghĩ sao"] }],
+      id: [{ t: "Ajak dia makan malam sepulang kerja", sc: "Akhir-akhir ini kamu dan rekan kerjamu, A-Zhe, makin akrab. Jam pulang kantor, kamu bertemu dia di depan lift. Kamu agak suka padanya.", g: ["Tanya dia ada waktu sepulang kerja", "Ajak makan malam", "Bicarakan mau makan apa"] },
+        { t: "Kencan pertama", sc: "Akhir pekan, kencan pertama. Kalian bertemu di depan bioskop di Taipei. A-Zhe juga terlihat agak gugup.", g: ["Sapa dia dan bilang kamu senang hari ini", "Bicarakan film yang kamu suka", "Usulkan mau ke mana setelah nonton"] },
+        { t: "Ungkapkan perasaan", sc: "Selesai kencan, kalian berjalan ke stasiun pada malam hari. Suasananya pas.", g: ["Bilang kamu senang bersamanya", "Bilang kamu suka padanya", "Tanya perasaannya"] }],
+    },
+  };
+  Object.keys(ROM).forEach(function (k) {
+    CH_CHARS[k].ids = ["m1", "m2", "m3", "r1", "r2", "r3"];
+    Object.keys(ROM[k]).forEach(function (l) { CH_CHARS[k].tx[l].mis = CH_CHARS[k].tx[l].mis.concat(ROM[k][l]); });
+  });
+  var UI2 = {
+    ja: { pick: "シチュエーションを選ぶ", rom: "恋愛", romnote: "恋愛シチュエーションはフィクションの会話練習です" },
+    en: { pick: "Pick a situation", rom: "Romance", romnote: "Romance situations are fictional conversation practice" },
+    ko: { pick: "상황 고르기", rom: "연애", romnote: "연애 상황은 가상의 회화 연습입니다" },
+    vi: { pick: "Chọn tình huống", rom: "Hẹn hò", romnote: "Tình huống hẹn hò là hội thoại hư cấu để luyện nói" },
+    id: { pick: "Pilih situasi", rom: "Romantis", romnote: "Situasi romantis adalah latihan percakapan fiktif" },
+  };
+  Object.keys(UI2).forEach(function (l) { for (var x in UI2[l]) CH_UI[l][x] = UI2[l][x]; });
   var MIS_IDS = ["m1", "m2", "m3"];   // 順序對應 tx.mis 的三筆,也是送給後端的代號
   window.CH_CHARS = CH_CHARS; window.CH_UI = CH_UI; window.CH_MIS_IDS = MIS_IDS;
 })();

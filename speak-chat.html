@@ -155,6 +155,17 @@ main{flex:1;padding:18px}
 .chone{font-size:12.5px;color:var(--tx);margin-top:5px;line-height:1.5}
 .chtag{display:inline-block;margin-top:7px;font-size:11px;font-weight:600;color:var(--ac);background:var(--ac-soft);border-radius:999px;padding:2px 10px}
 .chgo{flex:none;color:var(--tx3)}
+.chscn{margin:-4px 0 2px;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
+.chscn[hidden]{display:none}
+.chscn-h{font-size:12px;font-weight:700;color:var(--tx2);padding:12px 16px 8px}
+.chscn button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:13px 16px;font-family:inherit;font-size:14px;color:var(--tx);cursor:pointer;min-height:48px}
+.chscn button:active{background:var(--bg2)}
+.chscn .st{flex:1;min-width:0}
+.chscn .rm{flex:none;font-size:10.5px;font-weight:700;color:#C2476B;background:rgba(194,71,107,.12);border-radius:999px;padding:2px 9px}
+.chscn .dn{flex:none;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.chscn .go{flex:none;color:var(--tx3);display:flex}
+.chscn-n{font-size:11px;color:var(--tx3);padding:9px 16px 12px;border-top:1px solid var(--line)}
+.chcard.open{border-color:var(--ac)}
 .chfic{font-size:11px;color:var(--tx3);text-align:center;margin-top:10px}
 .sec-h{font-family:var(--serif);font-size:16px;font-weight:700;margin:0 0 12px}
 /* 對話中:角色圖當全螢幕背景,訊息少的時候靠下排,把臉露出來 */
@@ -214,7 +225,7 @@ body.chmode .inbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backd
 <script src="tbcl.js?v=3"></script>
 <script src="polyphone.js?v=6"></script>
 <script src="ai-consent.js?v=1"></script>
-<script src="chat-chars.js?v=1"></script>
+<script src="chat-chars.js?v=2"></script>
 </head>
 <body>
 <div id="chBg" aria-hidden="true"><i></i></div>
@@ -410,13 +421,28 @@ const chAv=(k,sz)=>{ const c=CH_CHARS[k]; return '<span class="chav" style="back
 function chCardsHTML(){
   if(!window.CH_CHARS) return "";
   return '<div class="chsec"><div class="chsec-h">'+esc(chUI("title"))+'<span class="chnew">NEW</span></div><p class="chsec-s">'+esc(chUI("sub"))+'</p><div class="chlist">'+
-    Object.keys(CH_CHARS).map(k=>{ const c=CH_CHARS[k], x=CHX(k); return '<button class="chcard" onclick="startChar(\''+k+'\')">'+chAv(k)+'<span class="chbody"><span class="chname"><b>'+esc(c.n)+'</b><small>'+esc(c.zy)+'・'+esc(c.py)+'</small></span><span class="chd" style="display:block">'+esc(x.d)+'</span><span class="chone" style="display:block">'+esc(x.one)+'</span><span class="chtag">'+esc(x.tag)+'</span></span><span class="chgo">'+icon("arrowRight",{size:18})+'</span></button>'; }).join("")+
+    Object.keys(CH_CHARS).map(k=>{ const c=CH_CHARS[k], x=CHX(k); return '<button class="chcard" id="chCard_'+k+'" onclick="chToggle(\''+k+'\')">'+chAv(k)+'<span class="chbody"><span class="chname"><b>'+esc(c.n)+'</b><small>'+esc(c.zy)+'・'+esc(c.py)+'</small></span><span class="chd" style="display:block">'+esc(x.d)+'</span><span class="chone" style="display:block">'+esc(x.one)+'</span><span class="chtag">'+esc(x.tag)+'</span></span><span class="chgo">'+icon("arrowRight",{size:18})+'</span></button><div class="chscn" id="chScn_'+k+'" hidden></div>'; }).join("")+
     '</div><p class="chfic">'+esc(chUI("fic"))+'</p></div>';
 }
 // 每場一個小任務(三個目標)。做完的記在這台裝置上,下一場換下一個;三個都做完就從頭輪
 function chMisDone(){ try{ return JSON.parse(localStorage.getItem("stw-ch-mis")||"{}"); }catch(e){ return {}; } }
-function chPickMission(k){ const d=chMisDone()[k]||[]; return CH_MIS_IDS.find(id=>d.indexOf(id)<0)||CH_MIS_IDS[0]; }
-function chMisNow(){ if(!curScene||!curScene.char) return null; const x=CHX(curScene.char), i=CH_MIS_IDS.indexOf(curScene.mission); return (x&&i>=0)?x.mis[i]:null; }
+function chIds(k){ const c=(window.CH_CHARS||{})[k]; return (c&&c.ids)||CH_MIS_IDS; }   // 這位角色有哪些情境(戀愛情境是 r 開頭)
+function chPickMission(k){ const d=chMisDone()[k]||[], ids=chIds(k).filter(id=>id.charAt(0)!=="r"); return ids.find(id=>d.indexOf(id)<0)||ids[0]; }
+// 點角色卡 → 在卡片下面展開情境清單(2026-12-19 Mia:讓大家可以選情境);再點一次收起來,一次只開一位
+function chToggle(k){
+  Object.keys(CH_CHARS).forEach(function(o){
+    const box=document.getElementById("chScn_"+o), card=document.getElementById("chCard_"+o); if(!box) return;
+    const on=(o===k)&&box.hidden;
+    box.hidden=!on; if(card) card.classList.toggle("open",on);
+    if(!on) return;
+    const x=CHX(o), ids=chIds(o), done=chMisDone()[o]||[];
+    box.innerHTML='<div class="chscn-h">'+esc(chUI("pick"))+'</div>'+ids.map(function(id,i){
+      return '<button onclick="startChar(\''+o+'\',\''+id+'\')"><span class="st">'+esc(x.mis[i].t)+'</span>'+(id.charAt(0)==="r"?'<span class="rm">'+esc(chUI("rom"))+'</span>':'')+(done.indexOf(id)>=0?'<span class="dn">✓</span>':'')+'<span class="go">'+icon("arrowRight",{size:16})+'</span></button>';
+    }).join("")+(ids.some(id=>id.charAt(0)==="r")?'<div class="chscn-n">'+esc(chUI("romnote"))+'</div>':'');
+    setTimeout(function(){ try{ box.scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} },60);
+  });
+}
+function chMisNow(){ if(!curScene||!curScene.char) return null; const x=CHX(curScene.char), i=chIds(curScene.char).indexOf(curScene.mission); return (x&&i>=0)?x.mis[i]:null; }
 function chRenderMis(fresh){
   const el=document.getElementById("chMis"), m=chMisNow(); if(!el||!m) return;
   const got=curScene.goals||[], all=got.length>=3;
@@ -432,7 +458,7 @@ function chGoals(list){
   curScene.goals=had.concat(add);
   const el=document.getElementById("chMis"); if(el) el.classList.remove("fold");   // 有新進度就打開給他看,過幾秒再收起來(不擋角色的臉)
   chRenderMis(add); clearTimeout(_chFoldT); _chFoldT=setTimeout(function(){ const e=document.getElementById("chMis"); if(e) e.classList.add("fold"); }, 3200);
-  if(curScene.goals.length>=3){ try{ const d=chMisDone(), arr=d[curScene.char]||[]; if(arr.indexOf(curScene.mission)<0) arr.push(curScene.mission); d[curScene.char]=arr.length>=CH_MIS_IDS.length?[]:arr; localStorage.setItem("stw-ch-mis",JSON.stringify(d)); }catch(e){} }
+  if(curScene.goals.length>=3){ try{ const d=chMisDone(), arr=d[curScene.char]||[]; if(arr.indexOf(curScene.mission)<0) arr.push(curScene.mission); d[curScene.char]=arr; localStorage.setItem("stw-ch-mis",JSON.stringify(d)); }catch(e){} }
 }
 function chEnter(){
   const k=curScene.char, c=CH_CHARS[k], x=CHX(k), bg=document.getElementById("chBg");
@@ -440,7 +466,7 @@ function chEnter(){
   bg.style.backgroundImage="linear-gradient(180deg,"+c.c+" 0%,color-mix(in srgb,"+c.c+" 45%,#2a2420) 100%)";   // 圖還沒來(或載不到)時的底色
   const im=new Image(); im.onload=function(){ if(curScene&&curScene.char===k) bg.style.backgroundImage="url(images/chars/"+k+"-bg.webp)"; }; im.src="images/chars/"+k+"-bg.webp";
   document.getElementById("brand").textContent=c.n;
-  main().innerHTML='<div class="chmis fold" id="chMis" onclick="this.classList.toggle(\'fold\')"></div><div class="chnar">'+esc(x.scene)+'<div class="chnar-m" id="chNarM"></div></div><div class="chat" id="chat"></div>';
+  main().innerHTML='<div class="chmis fold" id="chMis" onclick="this.classList.toggle(\'fold\')"></div><div class="chnar">'+esc((chMisNow()||{}).sc||x.scene)+'<div class="chnar-m" id="chNarM"></div></div><div class="chat" id="chat"></div>';
   if(_chFadeOb) _chFadeOb.disconnect(); _chFadeOb=new MutationObserver(chFade); _chFadeOb.observe(main(),{childList:true,subtree:true}); chFade();
   chRenderMis();
 }
@@ -458,9 +484,10 @@ function chFade(){
 }
 window.addEventListener("scroll",chFade,{passive:true}); window.addEventListener("resize",chFade);
 function chExit(){ if(_chFadeOb){ _chFadeOb.disconnect(); _chFadeOb=null; } document.body.classList.remove("chmode"); const b=document.getElementById("brand"); if(b) b.textContent=BRAND0; }
-function startChar(k){
+function startChar(k,mid){
   const c=(window.CH_CHARS||{})[k]; if(!c) return;
-  startScene(null,{ id:"ch_"+k, char:k, mission:chPickMission(k), goals:[], em:"user", voice:c.voice, tone:c.tone, scene:"", nm:{[LANG]:c.n+"（"+CHX(k).d+"）"}, rl:{[LANG]:tt("you")} });
+  if(!mid||chIds(k).indexOf(mid)<0) mid=chPickMission(k);
+  startScene(null,{ id:"ch_"+k, char:k, mission:mid, goals:[], em:"user", voice:c.voice, tone:c.tone, scene:"", nm:{[LANG]:c.n+"（"+CHX(k).d+"）"}, rl:{[LANG]:tt("you")} });
 }
 function toIntro(){
   chExit();
@@ -662,7 +689,7 @@ async function endReview(){
   window.scrollTo(0,0);
   try{
     const r=await fetch("/api/speak-review",{method:"POST",headers:authH(),
-      body:JSON.stringify({scene:sc.scene,userRole:L(sc.rl),level:LV,lang:LANG,kind:sc.char?"char":undefined,persona:sc.char,
+      body:JSON.stringify({scene:sc.scene,userRole:L(sc.rl),level:LV,lang:LANG,kind:sc.char?"char":undefined,persona:sc.char,mission:sc.mission,
         history:history.filter(m=>m.role==="ai"||m.role==="me").map(m=>({role:m.role==="me"?"me":"ai",text:m.role==="me"?m.text:m.reply}))})});
     if(!r.ok){ let d={};try{d=await r.json();}catch(e){} main().innerHTML='<div class="rvwrap"><div class="err">'+(d.error==="quota"?tt("quota"):tt("err"))+'</div><div class="rv-btns"><button class="ghost" onclick="toIntro()">'+tt("startOver")+'</button></div></div>'; return; }
     const rv=await r.json();
@@ -682,7 +709,7 @@ function renderReviewScreen(sc, rv){
   if(sc.id==="custom") _lastCustom=sc;
   const head=has?'<div class="rv-head"><div class="ring" style="background:'+scoreColor(s)+'">'+s+'</div><div class="rv-htext">'+tt("rvHead")+'<div style="font-size:12px;font-weight:400;color:var(--tx2)">'+esc(L(sc.nm))+' ・ '+LV+'</div></div></div>':'';
   main().innerHTML='<div class="rvwrap">'+head+reviewLinesHTML(rv)+
-    '<div class="rv-btns"><button class="primary" onclick="'+(sc.char?'startChar(\''+sc.char+'\')':sc.id==="custom"?'startScene(null,_lastCustom)':'startScene(\''+sc.id+'\')')+'">'+tt("again")+'</button>'+
+    '<div class="rv-btns"><button class="primary" onclick="'+(sc.char?'startChar(\''+sc.char+'\',\''+(sc.mission||'')+'\')':sc.id==="custom"?'startScene(null,_lastCustom)':'startScene(\''+sc.id+'\')')+'">'+tt("again")+'</button>'+
     '<button class="ghost" onclick="toIntro()">'+tt("startOver")+'</button>'+
     '<button class="ghost" onclick="openLogs()">'+tt("logsTitle")+'</button></div></div>';
 }
