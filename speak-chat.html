@@ -433,7 +433,8 @@ function chCardsHTML(){
 }
 // 每場一個小任務(三個目標)。做完的記在這台裝置上,下一場換下一個;三個都做完就從頭輪
 function chMisDone(){ try{ return JSON.parse(localStorage.getItem("stw-ch-mis")||"{}"); }catch(e){ return {}; } }
-function chIds(k){ const c=(window.CH_CHARS||{})[k]; return (c&&c.ids)||CH_MIS_IDS; }   // 這位角色有哪些情境(戀愛情境是 r 開頭)
+function chIds(k){ const c=(window.CH_CHARS||{})[k]; const ids=(c&&c.ids)||CH_MIS_IDS; return IN_APP ? ids.filter(id=>id.charAt(0)!=="r") : ids; }   // App 裡先不放戀愛情境(2026-12-19:分級查清楚再開)
+//   // 這位角色有哪些情境(戀愛情境是 r 開頭)
 function chPickMission(k){ const d=chMisDone()[k]||[], ids=chIds(k).filter(id=>id.charAt(0)!=="r"); return ids.find(id=>d.indexOf(id)<0)||ids[0]; }
 // 點角色卡 → 在卡片下面展開情境清單(2026-12-19 Mia:讓大家可以選情境);再點一次收起來,一次只開一位
 function chDoneN(k){ const d=chMisDone()[k]||[]; return chIds(k).filter(id=>d.indexOf(id)>=0).length; }

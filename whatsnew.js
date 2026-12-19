@@ -30,12 +30,12 @@ const WhatsNew = (() => {
       // 2026-12-19 角色聊天(怡君／語彤／阿哲):選情境、表情跟著換、戀愛情境
       nid: "2026-12-19",
       pages: [
-        { demo: "chars",
-          ja: ["キャラクターと会話できます", "AI 会話に、ドリンク店の怡君、大学生の語彤、会社の先輩の阿哲が登場。シチュエーションを選んで話すと、相手の表情も変わります。恋愛シチュエーションもあります。"],
-          en: ["Chat with characters", "AI conversation now has three characters: Yijun at the drink shop, Yutong the student, and A-Zhe at the office. Pick a situation and talk; their expressions change as you chat. There are romance situations too."],
-          ko: ["캐릭터와 대화할 수 있어요", "AI 회화에 음료 가게 직원 이쥔, 대학생 위퉁, 회사 선배 아저가 등장했어요. 상황을 골라 대화하면 상대의 표정도 바뀌어요. 연애 상황도 있어요."],
-          vi: ["Trò chuyện với nhân vật", "Hội thoại AI có thêm ba nhân vật: Yijun ở quán trà sữa, Yutong là sinh viên, A-Zhe là đồng nghiệp. Chọn tình huống rồi trò chuyện, nét mặt của họ sẽ thay đổi theo. Có cả tình huống hẹn hò."],
-          id: ["Ngobrol dengan karakter", "Percakapan AI kini punya tiga karakter: Yijun di kedai minuman, Yutong si mahasiswi, dan A-Zhe di kantor. Pilih situasi lalu mengobrol, ekspresi mereka ikut berubah. Ada juga situasi romantis."] },
+        { demo: "chars", web: {"ja": "恋愛シチュエーションもあります。", "en": " There are romance situations too.", "ko": " 연애 상황도 있어요.", "vi": " Có cả tình huống hẹn hò.", "id": " Ada juga situasi romantis."},
+          ja: ["キャラクターと会話できます", "AI 会話に、ドリンク店の怡君、大学生の語彤、会社の先輩の阿哲が登場。シチュエーションを選んで話すと、相手の表情も変わります。"],
+          en: ["Chat with characters", "AI conversation now has three characters: Yijun at the drink shop, Yutong the student, and A-Zhe at the office. Pick a situation and talk; their expressions change as you chat."],
+          ko: ["캐릭터와 대화할 수 있어요", "AI 회화에 음료 가게 직원 이쥔, 대학생 위퉁, 회사 선배 아저가 등장했어요. 상황을 골라 대화하면 상대의 표정도 바뀌어요."],
+          vi: ["Trò chuyện với nhân vật", "Hội thoại AI có thêm ba nhân vật: Yijun ở quán trà sữa, Yutong là sinh viên, A-Zhe là đồng nghiệp. Chọn tình huống rồi trò chuyện, nét mặt của họ sẽ thay đổi theo."],
+          id: ["Ngobrol dengan karakter", "Percakapan AI kini punya tiga karakter: Yijun di kedai minuman, Yutong si mahasiswi, dan A-Zhe di kantor. Pilih situasi lalu mengobrol, ekspresi mereka ikut berubah."] },
       ],
     },
     {
@@ -287,7 +287,7 @@ const WhatsNew = (() => {
       <div class="wn2-top">${esc(n.kind === "fix" ? (ui.upd || ui.title) : ui.title)}${IC.spark}<button class="wn2-x" type="button" aria-label="${esc(ui.close)}">${IC.x}</button></div>
       <div class="wn2-view"><div class="wn2-track">${n.pages.map((p, i) => { const c = p[lang] || p.en || p.ja; return `<section class="wn2-page${i === 0 ? "" : ""}" data-i="${i}">
           <div class="wn2-stage">${(DEMO[p.demo] || (() => ""))()}</div>
-          <div class="wn2-txt"><div class="wn2-h">${esc(c[0])}</div><div class="wn2-b">${esc(c[1])}</div></div>
+          <div class="wn2-txt"><div class="wn2-h">${esc(c[0])}</div><div class="wn2-b">${esc(c[1] + ((p.web && !window.ReactNativeWebView) ? (p.web[lang] || p.web.en || "") : ""))}</div></div>
         </section>`; }).join("")}</div></div>
       <div class="wn2-dots">${n.pages.map(() => "<i></i>").join("")}</div>
       <div class="wn2-foot"><button class="wn2-btn" type="button"><span></span></button><a class="wn2-log" href="changelog.html">${esc(({"ja":"更新履歴","en":"Changelog","ko":"업데이트 내역","vi":"Nhật ký cập nhật","id":"Riwayat pembaruan"})[lang] || "更新履歴")} ›</a></div>
