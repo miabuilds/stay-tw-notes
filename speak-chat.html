@@ -166,6 +166,13 @@ main{flex:1;padding:18px}
 .chscn .go{flex:none;color:var(--tx3);display:flex}
 .chscn-n{font-size:11px;color:var(--tx3);padding:9px 16px 12px;border-top:1px solid var(--line)}
 .chcard.open{border-color:var(--ac)}
+.chscn .th{flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--bg3)}
+.chscn button.lk{opacity:.5;cursor:default}
+.chscn .lkn{display:block;font-size:11px;color:var(--tx3);margin-top:2px}
+.chprog{display:inline-block;margin:7px 0 0 6px;font-size:11px;font-weight:600;color:var(--tx2)}
+/* 角色回話時旁邊的小頭像,跟著心情換表情(smile/shy/wow/think) */
+body.chmode .msg.ai{position:relative;padding-left:46px}
+.chface{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);background:var(--bg3)}
 .chfic{font-size:11px;color:var(--tx3);text-align:center;margin-top:10px}
 .sec-h{font-family:var(--serif);font-size:16px;font-weight:700;margin:0 0 12px}
 /* 對話中:角色圖當全螢幕背景,訊息少的時候靠下排,把臉露出來 */
@@ -225,7 +232,7 @@ body.chmode .inbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backd
 <script src="tbcl.js?v=3"></script>
 <script src="polyphone.js?v=6"></script>
 <script src="ai-consent.js?v=1"></script>
-<script src="chat-chars.js?v=2"></script>
+<script src="chat-chars.js?v=3"></script>
 </head>
 <body>
 <div id="chBg" aria-hidden="true"><i></i></div>
@@ -421,7 +428,7 @@ const chAv=(k,sz)=>{ const c=CH_CHARS[k]; return '<span class="chav" style="back
 function chCardsHTML(){
   if(!window.CH_CHARS) return "";
   return '<div class="chsec"><div class="chsec-h">'+esc(chUI("title"))+'<span class="chnew">NEW</span></div><p class="chsec-s">'+esc(chUI("sub"))+'</p><div class="chlist">'+
-    Object.keys(CH_CHARS).map(k=>{ const c=CH_CHARS[k], x=CHX(k); return '<button class="chcard" id="chCard_'+k+'" onclick="chToggle(\''+k+'\')">'+chAv(k)+'<span class="chbody"><span class="chname"><b>'+esc(c.n)+'</b><small>'+esc(c.zy)+'・'+esc(c.py)+'</small></span><span class="chd" style="display:block">'+esc(x.d)+'</span><span class="chone" style="display:block">'+esc(x.one)+'</span><span class="chtag">'+esc(x.tag)+'</span></span><span class="chgo">'+icon("arrowRight",{size:18})+'</span></button><div class="chscn" id="chScn_'+k+'" hidden></div>'; }).join("")+
+    Object.keys(CH_CHARS).map(k=>{ const c=CH_CHARS[k], x=CHX(k); return '<button class="chcard" id="chCard_'+k+'" onclick="chToggle(\''+k+'\')">'+chAv(k)+'<span class="chbody"><span class="chname"><b>'+esc(c.n)+'</b><small>'+esc(c.zy)+'・'+esc(c.py)+'</small></span><span class="chd" style="display:block">'+esc(x.d)+'</span><span class="chone" style="display:block">'+esc(x.one)+'</span><span class="chtag">'+esc(x.tag)+'</span><span class="chprog">'+chDoneN(k)+' / '+chIds(k).length+'</span></span><span class="chgo">'+icon("arrowRight",{size:18})+'</span></button><div class="chscn" id="chScn_'+k+'" hidden></div>'; }).join("")+
     '</div><p class="chfic">'+esc(chUI("fic"))+'</p></div>';
 }
 // 每場一個小任務(三個目標)。做完的記在這台裝置上,下一場換下一個;三個都做完就從頭輪
@@ -429,6 +436,10 @@ function chMisDone(){ try{ return JSON.parse(localStorage.getItem("stw-ch-mis")|
 function chIds(k){ const c=(window.CH_CHARS||{})[k]; return (c&&c.ids)||CH_MIS_IDS; }   // 這位角色有哪些情境(戀愛情境是 r 開頭)
 function chPickMission(k){ const d=chMisDone()[k]||[], ids=chIds(k).filter(id=>id.charAt(0)!=="r"); return ids.find(id=>d.indexOf(id)<0)||ids[0]; }
 // 點角色卡 → 在卡片下面展開情境清單(2026-12-19 Mia:讓大家可以選情境);再點一次收起來,一次只開一位
+function chDoneN(k){ const d=chMisDone()[k]||[]; return chIds(k).filter(id=>d.indexOf(id)>=0).length; }
+// 戀愛情境照順序開:r2 要先完成 r1、r3 要先完成 r2(給一個想玩下去的理由)
+function chLocked(k,id){ if(id.charAt(0)!=="r") return false; const n=+id.slice(1); if(n<=1) return false; return (chMisDone()[k]||[]).indexOf("r"+(n-1))<0; }
+function chFace(mood){ const k=curScene&&curScene.char; if(!k) return ""; const m=/^(smile|shy|wow|think)$/.test(mood||"")?mood:"smile"; return '<img class="chface" alt="" src="images/chars/'+k+'-'+m+'.jpg" onerror="this.onerror=null;this.src=\'images/chars/'+k+'.jpg\'">'; }
 function chToggle(k){
   Object.keys(CH_CHARS).forEach(function(o){
     const box=document.getElementById("chScn_"+o), card=document.getElementById("chCard_"+o); if(!box) return;
@@ -437,7 +448,8 @@ function chToggle(k){
     if(!on) return;
     const x=CHX(o), ids=chIds(o), done=chMisDone()[o]||[];
     box.innerHTML='<div class="chscn-h">'+esc(chUI("pick"))+'</div>'+ids.map(function(id,i){
-      return '<button onclick="startChar(\''+o+'\',\''+id+'\')"><span class="st">'+esc(x.mis[i].t)+'</span>'+(id.charAt(0)==="r"?'<span class="rm">'+esc(chUI("rom"))+'</span>':'')+(done.indexOf(id)>=0?'<span class="dn">✓</span>':'')+'<span class="go">'+icon("arrowRight",{size:16})+'</span></button>';
+      const rom=id.charAt(0)==="r", lock=chLocked(o,id);
+      return '<button'+(lock?' class="lk" disabled':' onclick="startChar(\''+o+'\',\''+id+'\')"')+'><img class="th" alt="" src="images/chars/'+o+(rom?'-'+id+'-th':'')+'.jpg" onerror="this.style.visibility=\'hidden\'"><span class="st">'+esc(x.mis[i].t)+(lock?'<span class="lkn">'+esc(chUI("lock"))+'</span>':'')+'</span>'+(rom?'<span class="rm">'+esc(chUI("rom"))+'</span>':'')+(done.indexOf(id)>=0?'<span class="dn">✓</span>':'')+'<span class="go">'+icon(lock?"lock":"arrowRight",{size:16})+'</span></button>';
     }).join("")+(ids.some(id=>id.charAt(0)==="r")?'<div class="chscn-n">'+esc(chUI("romnote"))+'</div>':'');
     setTimeout(function(){ try{ box.scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} },60);
   });
@@ -488,7 +500,7 @@ window.addEventListener("scroll",chFade,{passive:true}); window.addEventListener
 function chExit(){ if(_chFadeOb){ _chFadeOb.disconnect(); _chFadeOb=null; } document.body.classList.remove("chmode"); const b=document.getElementById("brand"); if(b) b.textContent=BRAND0; }
 function startChar(k,mid){
   const c=(window.CH_CHARS||{})[k]; if(!c) return;
-  if(!mid||chIds(k).indexOf(mid)<0) mid=chPickMission(k);
+  if(!mid||chIds(k).indexOf(mid)<0||chLocked(k,mid)) mid=chPickMission(k);
   startScene(null,{ id:"ch_"+k, char:k, mission:mid, goals:[], em:"user", voice:c.voice, tone:c.tone, scene:"", nm:{[LANG]:c.n+"（"+CHX(k).d+"）"}, rl:{[LANG]:tt("you")} });
 }
 function toIntro(){
@@ -617,7 +629,7 @@ function renderChat(){
   c.innerHTML=history.map((m,i)=>{
     if(m.role==="me") return '<div class="msg me" id="m'+i+'"><div class="bub"><div class="zh">'+esc(m.text)+'</div></div></div>';
     if(m.role==="corr") return '<div class="corr" id="m'+i+'">'+esc(m.text)+'</div>';
-    return '<div class="msg ai" id="m'+i+'"><div class="bub"><div class="zh">'+rubyHTML(m.reply,m.zya)+'</div>'+(m.translation?'<div class="tr" id="tr'+i+'">'+esc(m.translation)+'</div>':'')+'</div>'+
+    return '<div class="msg ai" id="m'+i+'">'+chFace(m.mood)+'<div class="bub"><div class="zh">'+rubyHTML(m.reply,m.zya)+'</div>'+(m.translation?'<div class="tr" id="tr'+i+'">'+esc(m.translation)+'</div>':'')+'</div>'+
       '<div class="mrow"><button onclick="sayMsg('+i+')">'+icon("volume",{size:13})+tt("play")+'</button>'+(m.translation?'<button onclick="document.getElementById(\'tr'+i+'\').classList.toggle(\'show\')">'+tt("showTr")+'</button>':'')+'<button class="favstar'+(isFav(m.reply)?' on':'')+'" onclick="toggleFav(this,'+i+')">'+(isFav(m.reply)?"★":"☆")+' '+tt("save")+'</button></div></div>';
   }).join("");
 }
@@ -755,11 +767,12 @@ function viewLog(i){
 const NO_CORR=/^[\s(（「『\[]*(空|空白|空欄|無|无|なし|ナシ|特になし|ありません|none|no|n\/a|na|null|empty|nothing|ok|-+|—+|–+|ー+|없음|없어요|không có|không|tidak ada|tidak)[\s)）」』\]。.!！]*$/i;
 // 返答は 1 行 1 項目で流れてくる(REPLY / PINYIN / TR / HINT×2 / CORR)。REPLY が来た分から吹き出しに出す
 function parseLines(t){
-  const o={reply:"",pinyin:"",translation:"",hints:[],correction:"",goals:[]};
-  String(t).split("\n").forEach(l=>{ const m=l.match(/^\s*(REPLY|PINYIN|TR|HINT|CORR|GOAL)\s*[:：]\s*(.*)$/); if(!m) return;
+  const o={reply:"",pinyin:"",translation:"",hints:[],correction:"",goals:[],mood:""};
+  String(t).split("\n").forEach(l=>{ const m=l.match(/^\s*(REPLY|PINYIN|TR|HINT|CORR|GOAL|MOOD)\s*[:：]\s*(.*)$/); if(!m) return;
+    if(m[1]==="MOOD"){ o.mood=(m[2].toLowerCase().match(/smile|shy|wow|think/)||[""])[0]; return; }
     const v=m[2].trim(); if(m[1]==="REPLY")o.reply=v; else if(m[1]==="PINYIN")o.pinyin=v; else if(m[1]==="TR")o.translation=v; else if(m[1]==="HINT"){ if(v)o.hints.push(v); } else if(m[1]==="GOAL"){ o.goals=(v.match(/[1-3]/g)||[]).map(Number); } else o.correction=NO_CORR.test(v)?"":v; });
   // 行の札が抜けた時(2026-10 実機で「通信エラー」になった):最初の札より前の文を返事として使う
-  if(!o.reply){ const head=String(t).split(/\n\s*(?:PINYIN|TR|HINT|CORR|GOAL)\s*[:：]/)[0].replace(/^\s*REPLY\s*[:：]/,"").trim(); if(head && /[\u3400-\u9fff]/.test(head) && !/^(PINYIN|TR|HINT|CORR|GOAL)/.test(head)) o.reply=head.split("\n")[0].trim(); }
+  if(!o.reply){ const head=String(t).split(/\n\s*(?:PINYIN|TR|HINT|CORR|GOAL|MOOD)\s*[:：]/)[0].replace(/^\s*REPLY\s*[:：]/,"").trim(); if(head && /[\u3400-\u9fff]/.test(head) && !/^(PINYIN|TR|HINT|CORR|GOAL|MOOD)/.test(head)) o.reply=head.split("\n")[0].trim(); }
   return o;
 }
 // 台灣華語以外(台語専用の字 / 大陸の言い方)が出たら言い直し。台語専用の字(呷=吃・嘸/毋/袂=不・佇=在・恁/汝=你們/你・攏=都・佮=和・囝=孩子)。華語アプリなので出たら 1 回だけ言い直させる
@@ -785,7 +798,7 @@ async function callAI(retry){
       const part=parseLines(full);
       if(part.reply){
         showTyping(false);
-        if(!liveEl){ const c=document.getElementById("chat"); c.insertAdjacentHTML("beforeend",'<div class="msg ai" id="live"><div class="bub"><div class="zh"></div></div></div>'); liveEl=document.getElementById("live"); anchorLatest(true); }
+        if(!liveEl){ const c=document.getElementById("chat"); c.insertAdjacentHTML("beforeend",'<div class="msg ai" id="live">'+chFace("")+'<div class="bub"><div class="zh"></div></div></div>'); liveEl=document.getElementById("live"); anchorLatest(true); }
         liveEl.querySelector(".zh").textContent=part.reply;
       }
       // 聲音を早く:REPLY と PINYIN の行が出そろった時点で読み上げ開始(TR/HINT の生成を待たない。2026-10 Mia「聲音出現好慢」)

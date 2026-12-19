@@ -141,11 +141,11 @@
     Object.keys(ROM[k]).forEach(function (l) { CH_CHARS[k].tx[l].mis = CH_CHARS[k].tx[l].mis.concat(ROM[k][l]); });
   });
   var UI2 = {
-    ja: { pick: "シチュエーションを選ぶ", rom: "恋愛", romnote: "恋愛シチュエーションはフィクションの会話練習です" },
-    en: { pick: "Pick a situation", rom: "Romance", romnote: "Romance situations are fictional conversation practice" },
-    ko: { pick: "상황 고르기", rom: "연애", romnote: "연애 상황은 가상의 회화 연습입니다" },
-    vi: { pick: "Chọn tình huống", rom: "Hẹn hò", romnote: "Tình huống hẹn hò là hội thoại hư cấu để luyện nói" },
-    id: { pick: "Pilih situasi", rom: "Romantis", romnote: "Situasi romantis adalah latihan percakapan fiktif" },
+    ja: { lock: "前のシチュエーションを達成すると開きます", pick: "シチュエーションを選ぶ", rom: "恋愛", romnote: "恋愛シチュエーションはフィクションの会話練習です" },
+    en: { lock: "Finish the previous one to unlock", pick: "Pick a situation", rom: "Romance", romnote: "Romance situations are fictional conversation practice" },
+    ko: { lock: "이전 상황을 끝내면 열려요", pick: "상황 고르기", rom: "연애", romnote: "연애 상황은 가상의 회화 연습입니다" },
+    vi: { lock: "Hoàn thành tình huống trước để mở", pick: "Chọn tình huống", rom: "Hẹn hò", romnote: "Tình huống hẹn hò là hội thoại hư cấu để luyện nói" },
+    id: { lock: "Selesaikan situasi sebelumnya untuk membuka", pick: "Pilih situasi", rom: "Romantis", romnote: "Situasi romantis adalah latihan percakapan fiktif" },
   };
   Object.keys(UI2).forEach(function (l) { for (var x in UI2[l]) CH_UI[l][x] = UI2[l][x]; });
   var MIS_IDS = ["m1", "m2", "m3"];   // 順序對應 tx.mis 的三筆,也是送給後端的代號
