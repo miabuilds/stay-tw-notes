@@ -191,9 +191,14 @@ body.chmode .chat{padding-top:14px}
 .chnar-m{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);text-align:left}
 .chnar-t{font-size:12.5px;font-weight:700;margin-bottom:2px}
 .chnar .chgoals .ck{border-color:rgba(255,255,255,.6)}
-.chnar{align-self:center;max-width:92%;margin:auto auto 0;background:rgba(20,16,14,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:12.5px;line-height:1.65;border-radius:14px;padding:10px 14px;text-align:center;animation:chin .6s var(--ease) both}
+.chnar .chnar-t{display:none}
+.chnar .chgoals{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:5px 14px;margin-top:0}
+.chnar .chgoals li{font-size:12px}
+/* 角色的臉要一直看得到:停在最新訊息時,捲到臉那一帶的舊訊息淡出;往上捲回去看就全部恢復(chFade) */
+body.chmode .chnar,body.chmode #chat>*{transition:opacity .25s}
+.chnar{align-self:center;max-width:92%;margin:auto auto 0;background:rgba(20,16,14,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:12.5px;line-height:1.65;border-radius:14px;padding:10px 14px;text-align:center;animation:chin .6s var(--ease) backwards}
 @keyframes chin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-body.chmode .msg,body.chmode .corr{animation:chin .35s var(--ease) both}
+body.chmode .msg,body.chmode .corr{animation:chin .35s var(--ease) backwards}
 body.chmode .msg.ai .bub{border-color:transparent;box-shadow:0 3px 14px rgba(0,0,0,.14)}
 body.chmode .msg.me .bub{box-shadow:0 3px 14px rgba(0,0,0,.18)}
 body.chmode .mrow button{background:rgba(20,16,14,.5);color:#fff;border-radius:999px;padding:4px 10px}
@@ -436,9 +441,23 @@ function chEnter(){
   const im=new Image(); im.onload=function(){ if(curScene&&curScene.char===k) bg.style.backgroundImage="url(images/chars/"+k+"-bg.webp)"; }; im.src="images/chars/"+k+"-bg.webp";
   document.getElementById("brand").textContent=c.n;
   main().innerHTML='<div class="chmis fold" id="chMis" onclick="this.classList.toggle(\'fold\')"></div><div class="chnar">'+esc(x.scene)+'<div class="chnar-m" id="chNarM"></div></div><div class="chat" id="chat"></div>';
+  if(_chFadeOb) _chFadeOb.disconnect(); _chFadeOb=new MutationObserver(chFade); _chFadeOb.observe(main(),{childList:true,subtree:true}); chFade();
   chRenderMis();
 }
-function chExit(){ document.body.classList.remove("chmode"); const b=document.getElementById("brand"); if(b) b.textContent=BRAND0; }
+let _chFadeQ=0, _chFadeOb=null;
+function chFade(){
+  if(_chFadeQ) return; _chFadeQ=requestAnimationFrame(function(){ _chFadeQ=0;
+    if(!document.body.classList.contains("chmode")) return;
+    const H=window.innerHeight, de=document.documentElement, live=(window.scrollY+H)>=(de.scrollHeight-60), z0=H*.42, z1=H*.5;
+    const kids=document.querySelectorAll(".chnar,#chat>*"), keep=kids.length-2;   // 最新的兩則一定看得清楚
+    kids.forEach(function(el,i){
+      const o=(live&&i<keep)?Math.max(0,Math.min(1,(el.getBoundingClientRect().top-z0)/(z1-z0))):1;
+      el.style.opacity=o>=1?"":String(o); el.style.pointerEvents=o<.3?"none":"";
+    });
+  });
+}
+window.addEventListener("scroll",chFade,{passive:true}); window.addEventListener("resize",chFade);
+function chExit(){ if(_chFadeOb){ _chFadeOb.disconnect(); _chFadeOb=null; } document.body.classList.remove("chmode"); const b=document.getElementById("brand"); if(b) b.textContent=BRAND0; }
 function startChar(k){
   const c=(window.CH_CHARS||{})[k]; if(!c) return;
   startScene(null,{ id:"ch_"+k, char:k, mission:chPickMission(k), goals:[], em:"user", voice:c.voice, tone:c.tone, scene:"", nm:{[LANG]:c.n+"（"+CHX(k).d+"）"}, rl:{[LANG]:tt("you")} });
