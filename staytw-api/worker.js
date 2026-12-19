@@ -751,7 +751,8 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
             const er = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + elId + "?output_format=mp3_44100_64", {
               method: "POST",
               headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
-              body: JSON.stringify({ text, model_id: "eleven_multilingual_v2" }),
+              // Mia が聞き比べて「台湾腔指示つき v3」を合格にした(2026-12-19)。v2 のままだと大陸寄りの字音が出る
+              body: JSON.stringify({ text: "[soft Taiwanese Mandarin accent, no retroflex] " + text, model_id: "eleven_v3", language_code: "zh" }),
             });
             if (er.ok) {
               const buf = new Uint8Array(await er.arrayBuffer());
