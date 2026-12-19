@@ -8,7 +8,7 @@
   var TXT = {
     ja: {
       "title": "AI 機能は入力内容を外部に送信します",
-      "body": "AI 機能（AI 会話、作文の AI 採点、単語帳の AI 検索）を使うと、StayTW は<b>あなたが入力・発話した文（音声はテキストに変換済み）、自分で設定した場面、その会話の内容</b>を StayTW のサーバー経由で <b>Anthropic（Claude 言語モデル）</b> に送信し、返答・訂正・講評を生成します。AI の返答（中国語）は音声合成のため <b>Microsoft Azure Speech</b>（利用できない場合は Google Cloud Text-to-Speech）に送られます。",
+      "body": "AI 機能（AI 会話、作文の AI 採点、単語帳の AI 検索）を使うと、StayTW は<b>あなたが入力・発話した文（音声はテキストに変換済み）、自分で設定した場面、その会話の内容</b>を StayTW のサーバー経由で <b>Anthropic（Claude 言語モデル）</b> に送信し、返答・訂正・講評を生成します。AI の返答（中国語）は音声合成のため <b>Microsoft Azure Speech</b> / <b>ElevenLabs</b>（利用できない場合は Google Cloud Text-to-Speech）に送られます。",
       "b1": "録音ファイル、メールアドレス、アカウント識別子を Anthropic に送ることはありません。会話内容は当サービスのサーバーに保存しません。",
       "b2n": "アプリ内の音声は iOS／Android のシステム音声認識機能でテキスト化され、StayTW が録音を受け取ることはありません。",
       "b2w": "ウェブ版の音声はブラウザ内蔵の音声認識機能（Google や Apple などブラウザ提供元のサービス）でテキスト化され、StayTW が録音を受け取ることはありません。",
@@ -21,7 +21,7 @@
     },
     en: {
       "title": "AI features send what you type to outside services",
-      "body": "When you use AI features (AI conversation, AI writing score, AI lookup in My Words), StayTW sends <b>the sentences you type or say (speech is converted to text first), any custom scene you set, and the content of that conversation</b> through StayTW's server to <b>Anthropic (Claude language model)</b> to generate replies, corrections and feedback. The AI's Chinese replies are sent to <b>Microsoft Azure Speech</b> (or Google Cloud Text-to-Speech when it is unavailable) to produce audio.",
+      "body": "When you use AI features (AI conversation, AI writing score, AI lookup in My Words), StayTW sends <b>the sentences you type or say (speech is converted to text first), any custom scene you set, and the content of that conversation</b> through StayTW's server to <b>Anthropic (Claude language model)</b> to generate replies, corrections and feedback. The AI's Chinese replies are sent to <b>Microsoft Azure Speech</b> / <b>ElevenLabs</b> (or Google Cloud Text-to-Speech when it is unavailable) to produce audio.",
       "b1": "We never send recordings, your email or any account identifier to Anthropic. Conversations are not stored on our server.",
       "b2n": "In the app, speech is turned into text by the iOS / Android system speech recognition. StayTW never receives the recording.",
       "b2w": "On the web, speech is turned into text by your browser's built-in speech recognition (provided by the browser vendor, such as Google or Apple). StayTW never receives the recording.",
@@ -34,7 +34,7 @@
     },
     ko: {
       "title": "AI 기능은 입력한 내용을 외부로 전송합니다",
-      "body": "AI 기능(AI 회화, 작문 AI 채점, 단어장 AI 검색)을 사용하면 StayTW는 <b>입력하거나 말한 문장(음성은 먼저 텍스트로 변환), 직접 설정한 상황, 해당 대화 내용</b>을 StayTW 서버를 거쳐 <b>Anthropic(Claude 언어 모델)</b>에 보내 답변·교정·피드백을 생성합니다. AI 답변(중국어)은 음성 합성을 위해 <b>Microsoft Azure Speech</b>(사용할 수 없을 때는 Google Cloud Text-to-Speech)로 전송됩니다.",
+      "body": "AI 기능(AI 회화, 작문 AI 채점, 단어장 AI 검색)을 사용하면 StayTW는 <b>입력하거나 말한 문장(음성은 먼저 텍스트로 변환), 직접 설정한 상황, 해당 대화 내용</b>을 StayTW 서버를 거쳐 <b>Anthropic(Claude 언어 모델)</b>에 보내 답변·교정·피드백을 생성합니다. AI 답변(중국어)은 음성 합성을 위해 <b>Microsoft Azure Speech</b> / <b>ElevenLabs</b>(사용할 수 없을 때는 Google Cloud Text-to-Speech)로 전송됩니다.",
       "b1": "녹음 파일, 이메일, 계정 식별 정보는 Anthropic으로 전송하지 않습니다. 대화 내용은 저희 서버에 저장하지 않습니다.",
       "b2n": "앱에서는 iOS/Android 시스템 음성 인식 기능이 음성을 텍스트로 바꾸며, StayTW는 녹음을 받지 않습니다.",
       "b2w": "웹 버전에서는 브라우저 내장 음성 인식 기능(Google, Apple 등 브라우저 제공사의 서비스)이 음성을 텍스트로 바꾸며, StayTW는 녹음을 받지 않습니다.",
@@ -47,7 +47,7 @@
     },
     vi: {
       "title": "Tính năng AI sẽ gửi nội dung bạn nhập ra dịch vụ bên ngoài",
-      "body": "Khi bạn dùng các tính năng AI (hội thoại AI, chấm bài viết bằng AI, tra từ bằng AI trong Từ của tôi), StayTW sẽ gửi <b>các câu bạn gõ hoặc nói (giọng nói được chuyển thành văn bản trước), tình huống bạn tự đặt và nội dung cuộc hội thoại đó</b> qua máy chủ của StayTW đến <b>Anthropic (mô hình ngôn ngữ Claude)</b> để tạo câu trả lời, sửa lỗi và nhận xét. Câu trả lời tiếng Trung của AI được gửi đến <b>Microsoft Azure Speech</b> (hoặc Google Cloud Text-to-Speech khi dịch vụ này không khả dụng) để tạo âm thanh.",
+      "body": "Khi bạn dùng các tính năng AI (hội thoại AI, chấm bài viết bằng AI, tra từ bằng AI trong Từ của tôi), StayTW sẽ gửi <b>các câu bạn gõ hoặc nói (giọng nói được chuyển thành văn bản trước), tình huống bạn tự đặt và nội dung cuộc hội thoại đó</b> qua máy chủ của StayTW đến <b>Anthropic (mô hình ngôn ngữ Claude)</b> để tạo câu trả lời, sửa lỗi và nhận xét. Câu trả lời tiếng Trung của AI được gửi đến <b>Microsoft Azure Speech</b> / <b>ElevenLabs</b> (hoặc Google Cloud Text-to-Speech khi dịch vụ này không khả dụng) để tạo âm thanh.",
       "b1": "Chúng tôi không gửi bản ghi âm, email hay thông tin nhận dạng tài khoản cho Anthropic. Nội dung hội thoại không được lưu trên máy chủ của chúng tôi.",
       "b2n": "Trong ứng dụng, giọng nói được chuyển thành văn bản bằng tính năng nhận dạng giọng nói của hệ thống iOS / Android. StayTW không nhận bản ghi âm.",
       "b2w": "Trên web, giọng nói được chuyển thành văn bản bằng tính năng nhận dạng giọng nói có sẵn của trình duyệt (do nhà cung cấp trình duyệt như Google hoặc Apple cung cấp). StayTW không nhận bản ghi âm.",
@@ -60,7 +60,7 @@
     },
     id: {
       "title": "Fitur AI mengirim apa yang kamu ketik ke layanan luar",
-      "body": "Saat kamu memakai fitur AI (percakapan AI, penilaian tulisan oleh AI, pencarian kata dengan AI di Kata Saya), StayTW mengirim <b>kalimat yang kamu ketik atau ucapkan (suara diubah menjadi teks lebih dulu), situasi yang kamu buat sendiri, dan isi percakapan tersebut</b> melalui server StayTW ke <b>Anthropic (model bahasa Claude)</b> untuk membuat balasan, koreksi, dan ulasan. Balasan AI dalam bahasa Mandarin dikirim ke <b>Microsoft Azure Speech</b> (atau Google Cloud Text-to-Speech jika tidak tersedia) untuk dibuatkan audio.",
+      "body": "Saat kamu memakai fitur AI (percakapan AI, penilaian tulisan oleh AI, pencarian kata dengan AI di Kata Saya), StayTW mengirim <b>kalimat yang kamu ketik atau ucapkan (suara diubah menjadi teks lebih dulu), situasi yang kamu buat sendiri, dan isi percakapan tersebut</b> melalui server StayTW ke <b>Anthropic (model bahasa Claude)</b> untuk membuat balasan, koreksi, dan ulasan. Balasan AI dalam bahasa Mandarin dikirim ke <b>Microsoft Azure Speech</b> / <b>ElevenLabs</b> (atau Google Cloud Text-to-Speech jika tidak tersedia) untuk dibuatkan audio.",
       "b1": "Kami tidak mengirim rekaman, email, atau pengenal akun apa pun ke Anthropic. Isi percakapan tidak disimpan di server kami.",
       "b2n": "Di aplikasi, suara diubah menjadi teks oleh fitur pengenalan suara sistem iOS / Android. StayTW tidak menerima rekamannya.",
       "b2w": "Di web, suara diubah menjadi teks oleh fitur pengenalan suara bawaan browser (disediakan oleh pembuat browser, seperti Google atau Apple). StayTW tidak menerima rekamannya.",
