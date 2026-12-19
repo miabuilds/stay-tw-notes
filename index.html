@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="google-site-verification" content="9wjeCDTfS5zg3ooXHMMPhWE6gCM1qQJ7eGY6q6rPSkY">
 <script>
+/* 設定鈕在主程式讀完前就能按：先記下來，主程式讀到後自己打開 */
+window.twOpenSettings = function(){ window.__twWantSet = 1; };
 /* ルート(/)の出し分けは functions/_middleware.js がサーバ側で行う（初回訪問者→ランディング、
    ?app=1 / cookie stw_app=1 / ネイティブアプリ→このツール）。ここでは「ツールに入った」印の cookie を
    置くだけ。以前の location.replace("/home") は ?utm/?lang を落としていたので廃止。 */
@@ -24,20 +26,23 @@ html,body{touch-action:manipulation}.ph-life{display:flex;align-items:center;gap
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="台湾華語スタディ StayTW">
 <meta property="og:url" content="https://staytw.pages.dev/">
-<meta property="og:title" content="台湾華語スタディ StayTW — 台湾華語を、ゼロから無料で">
+<meta property="og:title" content="台湾華語スタディ StayTW — 台湾華語を、ゼロから。無料で始められます">
 <meta property="og:description" content="繁体字＋注音＋拼音で学ぶ台湾華語。単語・文法・フレーズ・分級リーディング・深掘り記事・クイズ・模試まで。ブラウザですぐ、登録不要。日英韓対応。">
 <meta property="og:image" content="https://staytw.pages.dev/images/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="台湾華語スタディ StayTW — 台湾華語を、ゼロから無料で">
+<meta name="twitter:title" content="台湾華語スタディ StayTW — 台湾華語を、ゼロから。無料で始められます">
 <meta name="twitter:description" content="繁体字＋注音＋拼音。単語・文法・フレーズ・リーディング・記事・模試。ブラウザですぐ、登録不要。">
 <meta name="twitter:image" content="https://staytw.pages.dev/images/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="analytics.js?v=52"></script>
 <link rel="apple-touch-icon" href="images/bear.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<!-- 字型樣式不擋畫面(2026-12-03):Google 字型連不上時(某些網路/地區),原本的寫法會讓整頁永遠載不完、App 一直卡在載入畫面。
+     改成先當列印樣式載、載到了再套用;載不到就用系統字型,畫面照樣出來。 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap"></noscript>
 <style>
 /* ======================================================
    台湾華語スタディ StayTW Study — 学習ツール
@@ -174,6 +179,9 @@ button{font-family:inherit}
 .fc-grade{display:flex;gap:8px;margin-top:14px;width:100%}
 .fc-grade button{flex:1;border:1px solid var(--bd);background:var(--bg3);border-radius:12px;padding:9px 4px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--tx);line-height:1.3}
 .fc-grade button small{display:block;font-weight:500;font-size:10.5px;color:var(--tx3)}
+/* 小螢幕＋最大字級:三顆評分鈕並排時「わからない」會被擠成三行 → 改成直排一顆一行(複習頁那三顆也一樣) */
+@media(max-width:400px){html[data-fs=xxlarge] .fc-grade,html[data-fs=xxlarge] .srs-btns{flex-direction:column}}
+@media(max-width:340px){html[data-fs=xlarge] .fc-grade,html[data-fs=xlarge] .srs-btns{flex-direction:column}}
 .fc-grade .g-ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--bd))}
 .fc-grade .g-mid{color:#B07A1F}
 .fc-grade .g-ng{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}
@@ -220,6 +228,11 @@ button{font-family:inherit}
 .gcard[open] summary::after{content:'−'}
 .g-cat{font-size:10.5px;font-weight:700;color:var(--ac);border:1px solid var(--ac);border-radius:5px;padding:0 6px;white-space:nowrap}
 .g-title{font-family:var(--serif);font-size:17px;font-weight:700}
+/* 文字特大・最大:分類ラベルを上の段に、題名を下の段に(横並びだと題名が 1 語ずつ縦に潰れていた) */
+html[data-fs=xlarge] .gcard summary,html[data-fs=xxlarge] .gcard summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+html[data-fs=xlarge] .gcard .g-cat,html[data-fs=xxlarge] .gcard .g-cat{grid-column:1;justify-self:start;white-space:normal}
+html[data-fs=xlarge] .gcard .g-title,html[data-fs=xxlarge] .gcard .g-title{grid-column:1;min-width:0;overflow-wrap:anywhere}
+html[data-fs=xlarge] .gcard summary::after,html[data-fs=xxlarge] .gcard summary::after{grid-column:2;grid-row:1/span 2;align-self:center}
 .g-body{padding:0 20px 18px}
 .g-pattern{display:inline-block;background:var(--ac-soft);color:var(--ac);font-weight:700;font-size:13.5px;border-radius:8px;padding:4px 12px;margin-bottom:10px}
 .g-ex{font-size:14px;color:var(--tx2);line-height:1.9;margin-bottom:12px}
@@ -526,7 +539,7 @@ button{font-family:inherit}
 .pf-daily-bar{height:8px;background:var(--bg3);border-radius:6px;overflow:hidden}
 .pf-daily-bar i{display:block;height:100%;background:var(--ac);border-radius:6px;transition:width .4s var(--ease)}
 .pf-daily.done .pf-daily-bar i{background:var(--ok)}
-.pf-daily-set{margin-top:11px;font-size:12px;color:var(--tx3);display:flex;align-items:center;gap:6px}
+.pf-daily-set{margin-top:11px;font-size:12px;color:var(--tx3);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pf-goal{border:1px solid var(--bd);background:var(--bg);color:var(--tx2);border-radius:7px;padding:2px 10px;font-size:12.5px;cursor:pointer;font-family:inherit}
 .pf-goal.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 /* 読解（分級閲読） */
@@ -549,10 +562,10 @@ button{font-family:inherit}
 .rd-py{font-size:15px;color:var(--py);margin-top:3px}
 .rd-tr{font-size:14px;color:var(--tx2);margin-top:5px;line-height:1.7}
 .rd-h4{font-size:14px;font-weight:700;color:var(--tx2);margin:26px 0 12px;letter-spacing:.02em}
-.rd-voc{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:9px 2px;border-bottom:1px dashed var(--line);cursor:pointer}
+.rd-voc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:9px 2px;border-bottom:1px dashed var(--line);cursor:pointer}
 .rd-voc-w{font-family:var(--serif);font-size:17px;font-weight:700;grid-row:span 2}
 .rd-voc-p{font-size:12px;color:var(--tx3)}
-.rd-voc-m{font-size:13.5px;color:var(--tx2)}
+.rd-voc-m{font-size:13.5px;color:var(--tx2);overflow-wrap:anywhere}
 .rd-q{font-size:15.5px;font-weight:600;margin-bottom:12px;line-height:1.7}
 .rd-opts{display:flex;flex-direction:column;gap:9px}
 .rd-opt{text-align:left;background:var(--bg2);border:1px solid var(--bd);border-radius:11px;padding:12px 15px;font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--tx);transition:border-color .12s}
@@ -570,7 +583,11 @@ button{font-family:inherit}
 .ar-card-im{flex:0 0 112px;height:112px;border-radius:12px;overflow:hidden;background:var(--bg3)}
 .ar-card-im img{width:100%;height:100%;object-fit:cover;display:block}
 .ar-card-b{flex:1;min-width:0;display:block;padding-top:2px}
-@media (max-width:520px){.ar-card{gap:12px;padding:12px}.ar-card-im{flex-basis:84px;height:84px}.ar-card-zh{font-size:17px}.ar-card-prev{display:none}}
+@media (max-width:520px){.ar-card{gap:12px;padding:12px}.ar-card-im{flex-basis:84px;height:84px}.ar-card-zh{font-size:17px}.ar-card-prev{display:none}
+  html[data-fs=xlarge] .ar-card-im,html[data-fs=xxlarge] .ar-card-im{flex-basis:64px;height:64px}}
+.ar-card-cat{overflow-wrap:anywhere}
+/* TOCFL 題型練習:文字特大・最大で狭い画面は 1 列(2 列だと Menyimak 等が単語の途中で折れる) */
+@media(max-width:400px){html[data-fs=xlarge] .tp-band-b,html[data-fs=xxlarge] .tp-band-b{grid-template-columns:minmax(0,1fr)}}
 .ar-hero{margin:4px 0 18px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:var(--bg3)}
 .ar-hero img{width:100%;height:100%;object-fit:cover;display:block}
 .hb-sech{display:flex;align-items:center;justify-content:space-between;margin-bottom:-8px}
@@ -583,8 +600,8 @@ button{font-family:inherit}
 .hb-art-im img{width:100%;height:100%;object-fit:cover;display:block}
 .hb-art-lk{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
 .hb-art-ok{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.92);color:#16a34a;display:grid;place-items:center;font-size:13px;font-weight:800}
-.hb-art-t{display:block;padding:9px 11px 2px;font-family:var(--serif);font-size:15px;font-weight:700;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.hb-art-s{display:block;padding:0 11px 11px;font-size:11.5px;color:var(--tx3);line-height:1.4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hb-art-t{display:block;max-width:100%;padding:9px 11px 2px;font-family:var(--serif);font-size:15px;font-weight:700;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hb-art-s{display:block;max-width:100%;padding:0 11px 11px;font-size:11.5px;color:var(--tx3);line-height:1.4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ar-card:active{transform:scale(.99)}
 .ar-card-prev{font-family:var(--serif);font-size:14px;color:var(--tx3);margin-top:8px;line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(hover:hover){.ar-card:hover{border-color:var(--ac)}}
@@ -706,6 +723,8 @@ body.more-open .ar-bar{display:none}
 .ar-bt{min-width:52px;height:42px;border-radius:999px;border:none;background:transparent;color:var(--tx2);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;padding:0 14px;white-space:nowrap;flex:none}
 .ar-bar{max-width:calc(100vw - 20px)}
 @media(max-width:400px){.ar-bt{padding:0 11px;min-width:46px}.ar-bar{gap:4px}}
+/* 320 幅で英語(Translation)などが入ると 5 個が画面外に出ていた */
+@media(max-width:360px){.ar-bt{padding:0 8px;min-width:40px;font-size:13px}.ar-bt.play{min-width:44px}.ar-bar{gap:2px;padding:6px 6px}}
 .spk-rate{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;flex-wrap:wrap;font-size:13px;color:var(--tx2)}
 .spk-rate span{margin-right:4px;font-weight:600}
 .spk-rate button{min-width:52px;height:38px;border-radius:999px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx2);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
@@ -900,15 +919,21 @@ body.more-open .ar-bar{display:none}
 .hb-hero{display:block !important}
 .hb-hero-top{display:flex;align-items:center;gap:12px}
 .hb-hero-top .hb-hi{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+/* 字級開到特大／最大時(整頁 zoom 1.3 倍以上)，熊＋字＋圓環三個擠一排，中間的字會被擠成一個字一行(2026-12-05 Mia 截圖)。
+   改成兩層:上面熊和圓環各靠一邊，招呼語那一塊移到下面佔整排。 */
+@media(max-width:560px){
+  html[data-fs=xlarge] .hb-hero-top,html[data-fs=xxlarge] .hb-hero-top{flex-wrap:wrap;justify-content:space-between;row-gap:10px}
+  html[data-fs=xlarge] .hb-hero-top .hb-hi,html[data-fs=xxlarge] .hb-hero-top .hb-hi{order:3;flex:1 0 100%}
+}
 .hb-ring{--p:0;flex:none;width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
   background:radial-gradient(closest-side,var(--bg2) 79%,transparent 80% 100%),conic-gradient(var(--ac) calc(var(--p)*1%),var(--bg3) 0)}
 .hb-ring.ok{background:radial-gradient(closest-side,var(--bg2) 79%,transparent 80% 100%),conic-gradient(var(--ok) calc(var(--p)*1%),var(--bg3) 0)}
 .hb-ring b{font-family:var(--serif);font-size:26px;line-height:1;color:var(--tx);font-variant-numeric:tabular-nums}
 .hb-ring span{font-size:11px;color:var(--tx3);margin-top:1px}
 .hb-ring small{font-size:9.5px;color:var(--tx3);margin-top:2px;max-width:64px;text-align:center;line-height:1.2}
-.hb-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
-.hb-wd{display:flex;flex-direction:column;align-items:center;gap:4px}
-.hb-wd-c{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line);color:#fff}
+.hb-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.hb-wd{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.hb-wd-c{width:100%;max-width:30px;aspect-ratio:1;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line);color:#fff}
 .hb-wd.on .hb-wd-c{border:0;background:linear-gradient(180deg,#f2994a,var(--ac))}
 .hb-wd.today .hb-wd-c{border:2px solid var(--ac)}
 .hb-wd.today.on .hb-wd-c{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
@@ -1224,6 +1249,7 @@ body.ls-open{overflow:hidden}
 .ls-opts{display:grid;gap:10px;margin:18px 0 4px}
 .ls-opt{padding:15px 16px;border:1px solid var(--bd);border-radius:13px;background:var(--bg2);color:var(--tx);
  font:inherit;font-size:15.5px;text-align:left;cursor:pointer;line-height:1.6}
+.ls-opt.sel{border-color:var(--tx);box-shadow:inset 0 0 0 1.5px var(--tx);font-weight:700}
 .ls-opt.ok{border-color:#3F7D53;background:rgba(63,125,83,.1);font-weight:700}
 .ls-opt.ng{border-color:var(--ac);background:var(--ac-soft)}
 .ls-opt:disabled{cursor:default;opacity:1}
@@ -1513,6 +1539,8 @@ html[data-theme="dark"] .hb-fire.risk{color:#f0c674;background:#3a2f18;border-co
 .mv-msg:empty{display:none}
 .mv-msg{margin-top:10px;font-size:13px}
 .mv-warn{color:var(--ac)}
+.mv-ok{color:var(--ok)}
+.mv-msg{line-height:1.7}
 .mv-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 8px;font-size:12px;color:var(--tx3);font-weight:700;letter-spacing:.04em}
 .mv-lim{font-weight:700;color:var(--tx3)}
 .mv-lim.full{color:var(--ac)}
@@ -1686,10 +1714,22 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
   .levels .lv-label{display:none}
   .lv-btn{flex:1;min-width:0;padding:6px 2px;font-size:12.5px;border-radius:11px}
   .lv-btn small{font-size:9px;letter-spacing:0}
+  /* 6 等分は grid で。英語等の長い名前(Intermediate)は枠からはみ出さず折り返す。
+     英・越・尼(名前が長い)と、文字を大きくした時(大は 360px 以下、特大・最大は常に)は 3×2 にする */
+  .levels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch}
+  .lv-btn,.lv-btn small{white-space:normal;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+  html[lang=en] .levels,html[lang=vi] .levels,html[lang=id] .levels,
+  html[data-fs=xlarge] .levels,html[data-fs=xxlarge] .levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  html[lang=en] .lv-btn,html[lang=vi] .lv-btn,html[lang=id] .lv-btn,
+  html[data-fs=xlarge] .lv-btn,html[data-fs=xxlarge] .lv-btn{padding:6px 1px}
   .voice-sel{display:none}
   .search{font-size:16px}          /* 16px 未満だと iOS がフォーカス時にズームする */
   .pos-btn{padding:7px 15px;font-size:13px}
   .fc-grade button{padding:12px 4px}
+}
+@media(max-width:360px){
+  html[data-fs=large] .levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  html[data-fs=large] .lv-btn{padding:6px 2px}
 }
 @media(max-width:600px){
   .hd-inner{padding:0 12px;gap:8px}
@@ -1710,13 +1750,55 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
   localStorage.setItem("stw-lang", pick||"en");   // ja/en/ko/vi/id 以外は英語を既定に
 }}catch(e){} })();
 // vi/id なら内容訳マップを同期ロード(init の正規化より前に間に合わせる)。他言語では読み込まない＝軽い。
-(function(){ try{ var l=localStorage.getItem("stw-lang"); if(l==="vi"||l==="id"){ document.write('<script src="content-'+l+'.js?v=6"><\/script>'); } }catch(e){} })();
+(function(){ try{ var l=localStorage.getItem("stw-lang"); if(l==="vi"||l==="id"){ document.write('<script src="content-'+l+'.js?v=7"><\/script>'); } }catch(e){} })();
 /* Google ログインボタンの言語をアプリ言語に合わせて読み込む（hl はスクリプト読込時に決まるため） */
 (function(){ var hl=({ja:"ja",en:"en",ko:"ko",vi:"vi",id:"id"})[localStorage.getItem("stw-lang")]||"ja";
   var s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client?hl="+hl; s.async=true; s.defer=true; document.head.appendChild(s); })();
 </script>
 </head>
 <body>
+<script>
+// 黑屏保險+出錯自動回報(2026-12-03,跟 BirdSpeak 同一套;起因:用戶回報「黑屏無法使用」「練習時當機」但重現不了、也沒有紀錄可查)。
+// ① 開了 12 秒畫面還是空的 → 自動重新載入一次;再不行顯示「重新載入」卡片(不會無限重載)
+// ② 從背景回來畫面是空的 → 重新載入
+// ③ 頁面丟出沒接住的錯誤 → 記一筆到 /api/hit(路徑 /__jserr/…;只有錯誤訊息、檔名、行號,同一頁最多 5 筆)
+(function () {
+  var K = "boot_retry", sent = 0, seen = {};
+  function hit(p) { try { fetch("/api/hit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: "/__jserr/" + p, ref: "", app: !!window.ReactNativeWebView }), keepalive: true }).catch(function () {}); } catch (e) {} }
+  function alive() { try { return !!window.__booted || (document.body.innerText || "").replace(/\s/g, "").length > 200; } catch (e) { return true; } }
+  function card() {
+    if (document.getElementById("bootFail")) return;
+    var l = (navigator.language || "en").toLowerCase();
+    var T = /^zh/.test(l) ? ["畫面沒有順利載入", "通常是網路不穩造成的，按下面重新載入就會好。", "重新載入"] : /^ja/.test(l) ? ["うまく読み込めませんでした", "通信が不安定な場合に起こります。下のボタンで再読み込みしてください。", "再読み込み"] : /^ko/.test(l) ? ["화면을 불러오지 못했어요", "네트워크가 불안정할 때 생길 수 있어요. 아래 버튼으로 다시 불러와 주세요.", "다시 불러오기"] : ["It didn't load properly", "This is usually a network hiccup. Tap below to reload.", "Reload"];
+    var d = document.createElement("div"); d.id = "bootFail";
+    d.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#f7f5f0;font-family:-apple-system,system-ui,sans-serif";
+    d.innerHTML = '<div style="max-width:320px;text-align:center"><div style="font-size:17px;font-weight:700;color:#222;margin-bottom:8px">' + T[0] + '</div><div style="font-size:14px;color:#666;line-height:1.6;margin-bottom:18px">' + T[1] + '</div><button type="button" style="font:inherit;font-size:16px;font-weight:700;color:#fff;background:#333;border:0;border-radius:12px;padding:13px 28px" onclick="try{sessionStorage.removeItem(\'' + K + '\')}catch(e){};location.reload()">' + T[2] + "</button></div>";
+    document.body.appendChild(d);
+  }
+  setTimeout(function () {
+    if (alive()) { try { sessionStorage.removeItem(K); } catch (e) {} return; }
+    var tried = ""; try { tried = sessionStorage.getItem(K) || ""; } catch (e) {}
+    if (!tried) { hit("boot_timeout_reload"); try { sessionStorage.setItem(K, "1"); } catch (e) { card(); return; } location.reload(); }
+    else { hit("boot_timeout_card"); card(); }
+  }, 12000);
+  var hiddenAt = 0;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!hiddenAt || Date.now() - hiddenAt < 30000) return;
+    try { if ((document.body.innerText || "").replace(/\s/g, "").length < 20) { hit("resume_blank_reload"); location.reload(); } } catch (e) {}
+  });
+  function report(kind, msg, src, line) {
+    try {
+      msg = String(msg || "").replace(/https?:\/\/[^\s)]+/g, function (u) { return u.split("/").pop().split("?")[0]; }).slice(0, 110);
+      var file = String(src || "").split("/").pop().split("?")[0], key = kind + "|" + msg + "|" + file + ":" + (line || 0);
+      if (!msg || seen[key] || sent >= 5 || /Script error\.?$/.test(msg)) return; seen[key] = 1; sent++;
+      hit(kind + "/" + encodeURIComponent(msg) + "/" + file + ":" + (line || 0));
+    } catch (e) {}
+  }
+  window.addEventListener("error", function (e) { if (e && e.message) report("err", e.message, e.filename, e.lineno); });
+  window.addEventListener("unhandledrejection", function (e) { var r = e && e.reason, st = r && r.stack ? String(r.stack) : ""; report("rej", r && (r.message || r), (st.match(/([\w.-]+\.js)/) || [])[1] || "", (st.match(/\.js[^\n]*?:(\d+):\d+/) || [])[1] || 0); });
+})();
+</script>
 
 <header class="hd">
   <div class="hd-inner">
@@ -1803,11 +1885,11 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
       <button class="btn" onclick="fcMove(-1)" data-i18n="btnPrev">← 前へ</button>
       <button class="tts-btn" onclick="event.stopPropagation();speakZh(deck[fcIdx].w)" title="発音"><svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.3 8.7a4.5 4.5 0 0 1 0 6.6"/></svg></button>
       <button class="btn primary" onclick="fcMove(1)" data-i18n="btnNext">次へ →</button>
-      <button class="btn" onclick="fcShuffle()" data-i18n="btnShuffle">シャッフル</button>
       <button class="btn" id="fcFav" onclick="event.stopPropagation();toggleFavCard()" aria-pressed="false" data-i18n-aria="favToggle" aria-label="収藏" style="min-width:44px;font-size:18px;line-height:1">♡</button>
       <button class="btn js-spd" onclick="event.stopPropagation();cycleTtsSpeed()" data-i18n-aria="speedToggle" aria-label="再生速度" title="再生速度" style="min-width:48px">1x</button>
       <button class="btn js-ruby" onclick="event.stopPropagation();cycleRuby()" title="拼音／注音" aria-label="拼音／注音" style="min-width:44px">拼</button>
       <button class="btn js-hidepron" onclick="event.stopPropagation();toggleHidePron()" data-i18n-aria="hidePronToggle" aria-label="発音を隠す" title="発音を隠す" style="min-width:44px"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68M6.6 6.6A13.5 13.5 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg></button>
+      <button class="btn" id="fcShufBtn" onclick="fcShuffle()" data-i18n="btnShuffle">シャッフル</button>
     </div>
     <button type="button" class="fc-prog" id="fcProg" onclick="fcJumpOpen()"></button>
     <div class="kbd-hint" data-i18n="kbdHint">Space:めくる ／ ←→:前後 ／ 1・2・3:評価</div>
@@ -1925,6 +2007,16 @@ html[data-theme="dark"] .fo-slip{background:linear-gradient(#241f18,#1e1a15);bor
   <div style="display:flex;flex-direction:column;gap:10px">
     <button class="dax-btn dax-del" onclick="twDoDeleteAccount()" data-i18n="delAccBtn">削除</button>
     <button class="dax-btn dax-cancel" onclick="twCloseDelAcc()" data-i18n="delAccCancel">キャンセル</button>
+  </div>
+</div></div>
+
+<!-- 学習進度の重設(確認) -->
+<div class="quiz-bg" id="rstBg"><div class="quiz-box" style="max-width:360px">
+  <h3 style="font-family:var(--serif);font-size:19px;font-weight:700;margin:0 0 10px" data-i18n="rstTitle">学習進度をリセットしますか？</h3>
+  <p style="font-size:13.5px;color:var(--tx2);line-height:1.85;margin-bottom:20px" data-i18n="rstBody">学んだ単語・復習の記録・課の完了・読了の印・模試の履歴が消えます。</p>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <button class="dax-btn dax-del" onclick="twDoReset()" data-i18n="rstBtn">リセットする</button>
+    <button class="dax-btn dax-cancel" onclick="twCloseReset()" data-i18n="delAccCancel">キャンセル</button>
   </div>
 </div></div>
 
@@ -2129,12 +2221,13 @@ document.addEventListener("click", function (e) {
 });
 </script>
 
-<script src="i18n.js?v=143"></script>
+<script src="i18n.js?v=146"></script>
 <script src="native-ui.js?v=2"></script>
-<script src="tts.js?v=67"></script>
+<script src="tts.js?v=68"></script>
+<script src="repeat.js?v=1"></script>
 <script src="tbcl.js?v=3"></script>
 <script src="vocab-l1.js?v=54"></script>
-<script src="vocab-l2.js?v=54"></script>
+<script src="vocab-l2.js?v=55"></script>
 <script src="vocab-l3.js?v=54"></script>
 <script src="vocab-l4.js?v=54"></script>
 <script src="vocab-l5.js?v=55"></script>
@@ -2153,12 +2246,12 @@ document.addEventListener("click", function (e) {
 <script src="vocab-l1-d.js?v=6"></script>
 <script src="vocab-l2-d.js?v=6"></script>
 <script src="vocab-l3-d.js?v=7"></script>
-<script src="vocab-l4-d.js?v=5"></script>
+<script src="vocab-l4-d.js?v=7"></script>
 <script src="vocab-l5-d.js?v=6"></script>
 <script src="vocab-l6-d.js?v=6"></script>
 <script src="grammar-l1.js?v=56"></script>
 <script src="grammar-l2.js?v=55"></script>
-<script src="grammar-l3.js?v=56"></script>
+<script src="grammar-l3.js?v=57"></script>
 <script src="grammar-l4.js?v=56"></script>
 <script src="grammar-l5.js?v=55"></script>
 <script src="grammar-l6.js?v=3"></script>
@@ -2190,35 +2283,38 @@ document.addEventListener("click", function (e) {
 <script src="articles-18.js?v=57"></script>
 <script src="articles-19.js?v=2"></script>
 <script src="articles-20.js?v=2"></script>
-<script src="articles-w2026-12.js?v=1"></script>
+<script src="articles-w2026-12.js?v=2"></script>
 <!-- WEEKLY-ARTICLES -->
 <script src="writing-data.js?v=53"></script>
 <script src="icons.js?v=2"></script>
-<script src="paywall.js?v=123"></script>
+<script src="paywall.js?v=126"></script>
 <script>/* 月費調整預告(11/26 前),到期自動不顯示 */ window.PRICE_NOTICE = { lang: function () { return twGetLang(); }, premium: function () { return Paywall.isPremium(); }, open: function () { Paywall.show("menu"); } };</script>
 <script src="price-notice.js?v=1"></script>
 <script src="essentials.js?v=2"></script>
 <script src="essentials-ui.js?v=6"></script>
-<script src="fortune.js?v=5"></script>
+<script src="fortune.js?v=6"></script>
 <script src="ai-consent.js?v=1"></script>
-<script src="myvocab.js?v=9"></script>
-<script src="whatsnew.js?v=3"></script>
-<script src="examwidget.js?v=4"></script>
-<script src="lessons.js?v=41"></script>
+<script src="myvocab.js?v=10"></script>
+<script src="whatsnew.js?v=7"></script>
+<script src="examwidget.js?v=6"></script>
+<script src="skit-art.js?v=4"></script>
+<script src="skit.js?v=9"></script>
+<script src="lessons.js?v=43"></script>
 <script src="placement.js?v=1"></script>
-<script src="tour.js?v=2"></script>
-<script src="onboard-plan.js?v=2"></script>
+<script src="tour.js?v=3"></script>
+<script src="onboard-plan.js?v=3"></script>
 <script src="ytshadow.js?v=31"></script>
 <script src="listen.js?v=8"></script>
 <script src="sister-apps.js?v=3"></script>
 <script>twRenderSister();</script>
-<script src="cancelsurvey.js?v=1"></script>
+<script src="cancelsurvey.js?v=2"></script>
+<script src="winback.js?v=1"></script>
 <script src="trial-card.js?v=1"></script>
-<script src="websync.js?v=71"></script>
+<script src="websync.js?v=73"></script>
 <script src="ref.js?v=1"></script>
-<script src="srs.js?v=62"></script>
+<script src="srs.js?v=63"></script>
 <script src="mock-exam.js?v=61"></script>
-<script src="tocfl-practice.js?v=1"></script>
+<script src="tocfl-practice.js?v=2"></script>
 <script src="polyphone.js?v=6"></script>
 <script>
 /* ===== テーマ ===== */
@@ -2248,7 +2344,7 @@ function twApplyFs(){
   // 闖關の全画面(#lsPlay)は main.wrap の外に出してあり、zoom はかからない。
   // 代わりに中身(#lsStage の子)だけをこの倍率で拡大する(--fsz)。
   // 全画面ごと zoom すると position:fixed の枠が画面より大きくなって、下のボタンが画面外に出ていた。
-  try { document.documentElement.style.setProperty("--fsz", String(z)); } catch(e){}
+  try { document.documentElement.style.setProperty("--fsz", String(z)); document.documentElement.dataset.fs = twGetFs(); } catch(e){}
   const el = document.querySelector("main.wrap"); if(!el) return; el.style.zoom = (z===1) ? "" : z;
 }
 function twSetFs(v){ localStorage.setItem("stw-fs", v); twApplyFs(); twRenderSettings(); }
@@ -2317,6 +2413,8 @@ window.stwReminderResult = function(ok, time){
   } catch (e) {}
 };
 function twOpenSettings(){ twRenderSettings(); document.body.classList.add("set-open"); }
+// 頁面還在載入時就按了設定（那時這支還沒讀到，以前會報 twOpenSettings is not defined、按了沒反應）→ 讀到後補開
+if (window.__twWantSet) { window.__twWantSet = 0; try { twOpenSettings(); } catch (e) {} }
 function twCloseSettings(){ document.body.classList.remove("set-open"); }
 function twRenderSettings(){
   const th = twGetTheme(), fs = twGetFs(), ac = twGetAccent(), lg = twGetLang();
@@ -2657,8 +2755,7 @@ function markSeen(){
 // OL_PREF = 本人が切替ボタンで選んだ値("1"=学んだ語だけ / "0"=全部)。選んでいなければ null。
 // 選んでいない人の既定(2026-11 Mia 決定:既定は「学んだ語だけ」):
 //   ・クイズ … 学んだ語が 1 つでもあれば「学んだ語だけ」。無ければ全部(空の画面にしない)。
-//   ・単語カード … 全部のまま。カードは「見たら学んだ」になる場所なので、既定で絞ると
-//     1 枚見た瞬間に山がその 1 枚だけになり、次の語へ進めなくなる(実際に確認した)。
+//   ・単語カード … 全部のまま。カードは新しい語に出会う場所なので、既定で絞ると先へ進めなくなる。
 //   本人が選んだ後は、カードもクイズもその選択に従う。
 let OL_PREF = (function(){ try { const v = localStorage.getItem("stw_only_learned"); return (v === "1" || v === "0") ? v : null; } catch(e){ return null; } })();
 function twScoped(forDeck){
@@ -2669,14 +2766,15 @@ function twScoped(forDeck){
 }
 function twLearnedSet(lv){
   const set = new Set();
-  (_lsGet(SEEN_KEY,{})[lv] || []).forEach(w => set.add(w));
+  // 2026-12 Mia 決定(回報 #58):「見ただけ」は学んだ語に入れない。1 回でも正解した語だけ
+  // (クイズ正解・カードの「覚えた」・課での正解)。眺めただけの語がクイズに出て、一覧が信用できなくなっていた。
   try {
     const d = (window.SRS && SRS.getData) ? SRS.getData() : {}, pf = lv + ":";
     for (const key in d) {
       if (key.indexOf(pf) !== 0) continue;
       const w = key.slice(pf.length), e = d[key] || {};
       if (SRS.isGrammarKey && SRS.isGrammarKey(w)) continue;
-      if (!(e.reviews > 0) || e.correct > 0) set.add(w);
+      if (e.correct > 0) set.add(w);
     }
   } catch (e) {}
   return set;
@@ -2723,7 +2821,7 @@ function loadExZy(cb){
   EX_ZY_LOADING = true;
   // 注音＋(台灣読音に修正した)拼音オーバーレイを並行ロード。EX_PY にあれば ex.py より優先。
   Promise.all([
-    fetch("data/ex-zhuyin.json?v=18").then(r => r.ok ? r.json() : null),
+    fetch("data/ex-zhuyin.json?v=19").then(r => r.ok ? r.json() : null),
     fetch("data/ex-pinyin.json?v=3").then(r => r.ok ? r.json() : null).catch(() => null),
     fetch("data/ex-locale.json?v=3").then(r => r.ok ? r.json() : null).catch(() => null)
   ]).then(([zy, py, loc]) => { EX_ZY = zy || {}; EX_PY = py || {}; EX_LOC = loc || null;
@@ -2792,7 +2890,7 @@ function loadRubyMap(cb){
   if (RUBYMAP) { if (cb) cb(); return; }
   if (RUBYMAP_LOADING) return;
   RUBYMAP_LOADING = true;
-  fetch("data/reading-ruby.json?v=14").then(r => r.ok ? r.json() : null).then(m => { RUBYMAP = m || {}; RUBYMAP_LOADING = false; if (cb) cb(); }).catch(() => { RUBYMAP_LOADING = false; });
+  fetch("data/reading-ruby.json?v=15").then(r => r.ok ? r.json() : null).then(m => { RUBYMAP = m || {}; RUBYMAP_LOADING = false; if (cb) cb(); }).catch(() => { RUBYMAP_LOADING = false; });
 }
 // その文字（通し番号 ci）のルビ HTML を返す。both は注音（上）＋拼音（下）の 2 行。
 // 注音の整形。入力は生テキスト、出力は HTML。
@@ -2860,7 +2958,13 @@ function toggleHidePron(){
 }
 function renderCard(){
   const w = deck[fcIdx], mk = twMKey();
-  document.getElementById("fc").classList.remove("flip");
+  // 裏面のまま次のカードへ進むと、表へ戻る回転の途中で次の語の答えが見えてしまう(2026-12-17 回饋 #61)
+  // → 裏返っているときは回転アニメを切って一瞬で表に戻す。
+  { const _fc = document.getElementById("fc"), _in = _fc.querySelector(".fc-inner");
+    if (_in && _fc.classList.contains("flip")) {
+      _in.style.transition = "none"; _fc.classList.remove("flip"); void _in.offsetWidth;
+      requestAnimationFrame(() => { _in.style.transition = ""; });
+    } else _fc.classList.remove("flip"); }
   document.getElementById("fcWord").textContent = w.w;
   document.getElementById("fcZy").innerHTML = twPyOnly() ? "" : twZy(w.zy);   // 声調を大きく見せるため HTML で入れる
   document.getElementById("fcPy").textContent = w.py;
@@ -3880,7 +3984,8 @@ if (typeof window !== "undefined") window.twCopyRef = twCopyRef;
 function renderProfile(){
   const parse = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const srs = parse("stw_srs", {}), exam = parse("stw_exam_history", []);
-  const keys = Object.keys(srs);
+  // 「学んだ語」は 1 回でも正解した語だけ(2026-12、単語カードの絞り込みと同じ数え方)
+  const keys = Object.keys(srs).filter(k => srs[k] && srs[k].correct > 0);
   const total = keys.length, mastered = keys.filter(k => srs[k].interval >= 21).length, learning = total - mastered;
   const per = { l1:{t:0,m:0}, l2:{t:0,m:0}, l3:{t:0,m:0}, l4:{t:0,m:0}, l5:{t:0,m:0}, l6:{t:0,m:0} };
   keys.forEach(k => { const lv = k.split(":")[0]; if (per[lv]) { per[lv].t++; if (srs[k].interval >= 21) per[lv].m++; } });
@@ -3895,6 +4000,7 @@ function renderProfile(){
       <div style="flex:1;min-width:0;overflow:hidden"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.name || u.email || "")}</b><span style="display:block;font-size:12.5px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.email || ""}</span></div>
       <button class="pf-logout" onclick="STW_WEB.logout();renderProfile()">${twT("acLogout")}</button></div>
       <p class="pf-sync">✓ ${twT("pfSynced")}</p>
+      ${window.ReactNativeWebView || (window.STAYTW_NATIVE && STAYTW_NATIVE.isNativeApp) ? "" : `<p style="margin:6px 0 0"><a href="#" onclick="if(window.StayPay)StayPay.manage();return false" style="font-size:13px;color:var(--tx3);text-decoration:underline">${window.StayPay && StayPay.t ? StayPay.t("mgLink") : "Manage monthly plan"}</a></p>`}
       <label class="pf-mailopt" style="display:flex;align-items:flex-start;gap:10px;margin:10px 0 4px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;font-size:13.5px;color:var(--tx2);line-height:1.6;cursor:pointer">
         <input type="checkbox" id="pfMailOpt" onchange="twSetMailOpt(this.checked)" disabled style="width:17px;height:17px;margin-top:2px;flex-shrink:0;accent-color:var(--ac)">
         <span>${twT("pfMailOpt")}</span></label>
@@ -3937,7 +4043,8 @@ function renderProfile(){
       return `<div class="pf-lv"><span class="pf-lvn">${lvName[lv]}</span><div class="pf-bar pf-bar2"><i class="m" style="width:${pm}%"></i><i class="l" style="width:${pl}%"></i></div><span class="pf-lvc">${per[lv].t} / ${tot || "—"}</span></div>`; }).join("")}
       <div class="pf-lvkey"><span><i class="m"></i>${twT("srsMastered")}</span><span><i class="l"></i>${twT("srsLearning")}</span></div></div>
     ${exam.length ? `<h3 class="pf-h">${twT("exHistory")}</h3><div class="ex-hist">${exam.slice(-8).reverse().map(h =>
-      `<div class="ex-hist-item"><span>${new Date(h.ts).toLocaleDateString()}</span><b>${h.score} / ${h.total}</b><span>${Math.round(h.score / h.total * 100)}%</span></div>`).join("")}</div>` : ""}`;
+      `<div class="ex-hist-item"><span>${new Date(h.ts).toLocaleDateString()}</span><b>${h.score} / ${h.total}</b><span>${Math.round(h.score / h.total * 100)}%</span></div>`).join("")}</div>` : ""}
+    <div style="text-align:center;margin-top:22px"><button class="pf-del" onclick="twResetProgress()">${twT("rstLink")}</button></div>`;
   try { renderRefBlock(); } catch (e) {}
   try { if (window.STWRef) { STWRef.render(); STWRef.sync(); } } catch (e) {}
   if (li && STW_WEB.mailOpt) STW_WEB.mailOpt().then(on => {
@@ -3961,6 +4068,17 @@ function twDeleteAccount(){
   document.getElementById("delAccBg").classList.add("show");
 }
 function twCloseDelAcc(){ document.getElementById("delAccBg").classList.remove("show"); }
+// 学習進度の重設(2026-12 回報 #58:カードを眺めただけの語が「学んだ語」に入っていて、最初からやり直したい)
+function twResetProgress(){ document.getElementById("rstBg").classList.add("show"); }
+function twCloseReset(){ document.getElementById("rstBg").classList.remove("show"); }
+async function twDoReset(){
+  const btn = document.querySelector("#rstBg .dax-del");
+  if (btn){ btn.disabled = true; btn.textContent = "…"; }
+  try { await STW_WEB.resetProgress(); } catch(e){}
+  try { sessionStorage.setItem("stw_rst_done", "1"); } catch(e){}
+  location.reload();   // 画面のあちこちが古い記録を握っているので、読み直すのが一番確実
+}
+try { if (sessionStorage.getItem("stw_rst_done")) { sessionStorage.removeItem("stw_rst_done"); setTimeout(function(){ try { showToast(twT("rstDone")); } catch(e){} }, 900); } } catch(e){}
 // プロフィールの「アップグレード」入口。App 内なら原生 paywall を直接開く(審査員が内購をすぐ見つけられる)、Web なら方案シート。
 function twUpgrade(){
   if (!window.Paywall) return;
@@ -3995,7 +4113,7 @@ function renderSrsHome(){
   document.getElementById("srsHome").innerHTML = `
     <p style="font-size:14.5px;color:var(--tx2);line-height:1.9">${twT("srsIntro")}</p>
     <div class="srs-stats-grid">
-      <div class="srs-stat"><b>${st.total}<span style="font-size:13px;color:var(--tx3)"> / ${total}</span></b><span>${twT("srsLearned")}</span></div>
+      <div class="srs-stat"><b>${st.learned}<span style="font-size:13px;color:var(--tx3)"> / ${total}</span></b><span>${twT("srsLearned")}</span></div>
       <div class="srs-stat ${due ? "hot" : ""}"><b>${due}</b><span>${twT("srsDue")}（ALL）</span></div>
       <div class="srs-stat"><b>${st.learning}</b><span>${twT("srsLearning")}</span></div>
       <div class="srs-stat"><b>${st.mastered}</b><span>${twT("srsMastered")}</span></div>
@@ -4540,7 +4658,7 @@ const PA = (() => {
     <div class="hb-quick">
       <button class="hot" onclick="Listen.open()"><span class="qi">${icon("headphones",{size:18})}</span>${esc(twT("lsTitle"))}</button>
       <button onclick="SRS.start('${currentLevel}')"><span class="qi">${icon("refresh",{size:18})}</span>${esc(twT("toolSrs"))}</button>
-      <button onclick="switchPanel('fc')"><span class="qi">🃏</span>${esc(twT("toolVocabCard"))}</button>
+      <button onclick="switchPanel('fc')"><span class="qi">${icon("book",{size:18})}</span>${esc(twT("toolVocabCard"))}</button>
       <button onclick="switchPanel('quiz')"><span class="qi">${icon("edit",{size:18})}</span>${esc(twT("toolQuiz"))}</button>
       <button onclick="switchPanel('zhuyin')"><span class="qi">ㄅ</span>${esc(twT("toolZhuyin"))}</button>
       <a href="life?utm_source=hub"><span class="qi">${icon("chat",{size:18})}</span>${esc(twT("hbLife"))}</a>
@@ -4946,6 +5064,7 @@ window.stwBack = function(){
   const vis = (e) => !!(e && e.offsetParent !== null);
   try {
     // ① 最上面的彈出視窗/全螢幕
+    if (document.querySelector(".wn2")) { WhatsNew.close(); return "handled"; }   // 新功能介紹（整頁）
     if (document.querySelector(".tour-box")) { TOUR.close(); return "handled"; }
     if (on("phonBg")) { document.getElementById("phonBg").classList.remove("show"); personaNext(_phonNextKey); return "handled"; }
     if (on("personaBg")) { pickPersona(""); return "handled"; }

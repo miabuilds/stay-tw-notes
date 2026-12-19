@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>更新履歴 | StayTW</title>
+<meta name="description" content="StayTW 更新履歴">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root{--bg:#FAF8F3;--bg2:#FFFFFF;--tx:#1C1C1E;--tx2:#5F5C57;--tx3:#8A857A;--bd:#E5DECF;--ac:#B8362A;--soft:rgba(184,54,42,.10);--good:#2E7D57;--goodbg:rgba(46,125,87,.12);--fb:#946200;--fbbg:rgba(192,112,0,.13)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121113;--bg2:#1B1A1C;--tx:#EDE8DE;--tx2:#B3ADA0;--tx3:#8A857A;--bd:#2C2A27;--ac:#E4715F;--soft:rgba(228,113,95,.15);--good:#6FC79B;--goodbg:rgba(111,199,155,.14);--fb:#E8A857;--fbbg:rgba(232,168,87,.15)}}
+  :root[data-theme="dark"]{--bg:#121113;--bg2:#1B1A1C;--tx:#EDE8DE;--tx2:#B3ADA0;--tx3:#8A857A;--bd:#2C2A27;--ac:#E4715F;--soft:rgba(228,113,95,.15);--good:#6FC79B;--goodbg:rgba(111,199,155,.14);--fb:#E8A857;--fbbg:rgba(232,168,87,.15)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Hiragino Sans","Apple SD Gothic Neo","Noto Sans TC","Noto Sans JP","Noto Sans KR","Segoe UI",Roboto,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 56px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  [data-t]{display:none}
+  body[data-lang="ja"] [data-t="ja"]{display:revert}body[data-lang="en"] [data-t="en"]{display:revert}body[data-lang="ko"] [data-t="ko"]{display:revert}body[data-lang="vi"] [data-t="vi"]{display:revert}body[data-lang="id"] [data-t="id"]{display:revert}
+  .back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--bd);border-radius:99px;background:var(--bg2);color:var(--tx2);font-size:13.5px;text-decoration:none}
+  .back:active{opacity:.7}
+  .back svg{flex:none}
+  h1{font-size:26px;line-height:1.35;margin:22px 0 4px}
+  .sub{font-size:14px;color:var(--tx2)}
+  .lg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .lg a{font-size:12.5px;color:var(--tx2);text-decoration:none;border:1px solid var(--bd);border-radius:99px;padding:5px 12px;background:var(--bg2)}
+  body[data-lang="ja"] .lg a[data-l="ja"],body[data-lang="en"] .lg a[data-l="en"],body[data-lang="ko"] .lg a[data-l="ko"],body[data-lang="vi"] .lg a[data-l="vi"],body[data-lang="id"] .lg a[data-l="id"]{color:var(--ac);border-color:var(--ac);font-weight:700}
+  .tl{margin-top:22px;border-left:2px solid var(--bd);padding-left:18px}
+  .tl-item{position:relative;padding:14px 0}
+  .tl-item::before{content:"";position:absolute;left:-25px;top:20px;width:11px;height:11px;border-radius:50%;background:var(--ac);border:2.5px solid var(--bg)}
+  .tl-d{font-size:12px;color:var(--tx3);font-variant-numeric:tabular-nums}
+  .tl-t{font-size:15.5px;font-weight:700;margin:1px 0 4px}
+  .tl-x{font-size:13.5px;color:var(--tx2);line-height:1.85}
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px;vertical-align:1.5px}
+  .tag.new{background:var(--soft);color:var(--ac)}
+  .tag.fix{background:var(--goodbg);color:var(--good)}
+  .tag.fb{background:var(--fbbg);color:var(--fb)}
+  .tag[data-t]{display:none}
+  body[data-lang="ja"] .tag[data-t="ja"],body[data-lang="en"] .tag[data-t="en"],body[data-lang="ko"] .tag[data-t="ko"],body[data-lang="vi"] .tag[data-t="vi"],body[data-lang="id"] .tag[data-t="id"]{display:inline-block}
+</style>
+</head>
+<body data-lang="ja">
+<div class="wrap">
+  <a class="back" href="app"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-t="ja">StayTWに戻る</span><span data-t="en">Back to StayTW</span><span data-t="ko">StayTW로 돌아가기</span><span data-t="vi">Quay lại StayTW</span><span data-t="id">Kembali ke StayTW</span></a>
+  <h1 data-t="ja">更新履歴</h1><h1 data-t="en">Changelog</h1><h1 data-t="ko">업데이트 기록</h1><h1 data-t="vi">Nhật ký cập nhật</h1><h1 data-t="id">Catatan pembaruan</h1>
+  <p class="sub" data-t="ja">ユーザーに見える変更だけを載せています。</p><p class="sub" data-t="en">Only the changes you can actually see or hear.</p><p class="sub" data-t="ko">사용자가 직접 체감할 수 있는 변경만 적습니다.</p><p class="sub" data-t="vi">Chỉ ghi những thay đổi mà người dùng nhìn thấy được.</p><p class="sub" data-t="id">Hanya perubahan yang terlihat oleh pengguna.</p>
+  <nav class="lg" aria-label="Language"><a href="?lang=ja" data-l="ja" lang="ja">日本語</a><a href="?lang=en" data-l="en" lang="en">English</a><a href="?lang=ko" data-l="ko" lang="ko">한국어</a><a href="?lang=vi" data-l="vi" lang="vi">Tiếng Việt</a><a href="?lang=id" data-l="id" lang="id">Indonesia</a></nav>
+
+  <div class="tl">
+    <div class="tl-item">
+      <div class="tl-d">2026.12.18</div>
+      <div class="tl-t" data-t="ja">単語カード：次の答えが一瞬見える問題を修正</div>
+      <div class="tl-t" data-t="en">Flashcards: next answer no longer flashes</div>
+      <div class="tl-t" data-t="ko">단어 카드: 다음 답이 잠깐 보이던 문제 수정</div>
+      <div class="tl-t" data-t="vi">Thẻ từ vựng: không còn lộ đáp án của thẻ sau</div>
+      <div class="tl-t" data-t="id">Kartu kata: jawaban berikutnya tidak lagi terlihat sekilas</div>
+      <div class="tl-x"><span class="tag fix" data-t="ja">修正</span><span class="tag fix" data-t="en">Fix</span><span class="tag fix" data-t="ko">수정</span><span class="tag fix" data-t="vi">Sửa lỗi</span><span class="tag fix" data-t="id">Perbaikan</span>
+        <span data-t="ja">カードを裏面にしたまま「次へ」を押すと、次の単語の答えが一瞬見えてしまう問題を直しました。ご報告ありがとうございました。</span>
+        <span data-t="en">Tapping Next while a card was flipped could briefly show the next word's answer. The next card now starts front side up. Thanks for the report.</span>
+        <span data-t="ko">카드를 뒷면으로 둔 채 ‘다음’을 누르면 다음 단어의 답이 잠깐 보이던 문제를 고쳤습니다. 제보 감사합니다.</span>
+        <span data-t="vi">Khi thẻ đang ở mặt sau mà bấm “Sau”, đáp án của từ tiếp theo từng lộ ra trong chốc lát. Lỗi này đã được sửa. Cảm ơn bạn đã báo.</span>
+        <span data-t="id">Menekan “Berikutnya” saat kartu terbalik sempat memperlihatkan jawaban kata berikutnya. Kini kartu berikutnya langsung tampil dari sisi depan. Terima kasih atas laporannya.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.12.18</div>
+      <div class="tl-t" data-t="ja">音が出ないときにお知らせを表示</div>
+      <div class="tl-t" data-t="en">A notice when audio can't play</div>
+      <div class="tl-t" data-t="ko">소리가 안 날 때 안내 표시</div>
+      <div class="tl-t" data-t="vi">Hiện thông báo khi không phát được âm thanh</div>
+      <div class="tl-t" data-t="id">Pemberitahuan saat suara tidak bisa diputar</div>
+      <div class="tl-x"><span class="tag fix" data-t="ja">修正</span><span class="tag fix" data-t="en">Fix</span><span class="tag fix" data-t="ko">수정</span><span class="tag fix" data-t="vi">Sửa lỗi</span><span class="tag fix" data-t="id">Perbaikan</span>
+        <span data-t="ja">スマホに音声機能が入っておらず音が再生できないとき、無反応のままではなく、お知らせが出るようになりました。</span>
+        <span data-t="en">If your phone has no built-in voice and audio can't play, you now get a notice instead of silence.</span>
+        <span data-t="ko">휴대폰에 기본 음성이 없어 소리가 재생되지 않을 때, 아무 반응 없이 넘어가지 않고 안내가 뜹니다.</span>
+        <span data-t="vi">Nếu điện thoại không có sẵn giọng đọc và âm thanh không phát được, ứng dụng sẽ hiện thông báo thay vì im lặng.</span>
+        <span data-t="id">Jika ponsel tidak memiliki suara bawaan dan audio tidak bisa diputar, kini muncul pemberitahuan, tidak lagi diam tanpa respons.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.12.18</div>
+      <div class="tl-t" data-t="ja">iPhoneでの再生が安定</div>
+      <div class="tl-t" data-t="en">Steadier playback on iPhone</div>
+      <div class="tl-t" data-t="ko">iPhone 재생 안정화</div>
+      <div class="tl-t" data-t="vi">Phát âm thanh ổn định hơn trên iPhone</div>
+      <div class="tl-t" data-t="id">Pemutaran lebih stabil di iPhone</div>
+      <div class="tl-x"><span class="tag fix" data-t="ja">修正</span><span class="tag fix" data-t="en">Fix</span><span class="tag fix" data-t="ko">수정</span><span class="tag fix" data-t="vi">Sửa lỗi</span><span class="tag fix" data-t="id">Perbaikan</span>
+        <span data-t="ja">音声ファイルの読み込み方を見直し、一部のiPhoneで再生が安定しました。</span>
+        <span data-t="en">We changed how audio files are loaded, so playback is more reliable on some iPhones.</span>
+        <span data-t="ko">음성 파일을 불러오는 방식을 바꿔 일부 iPhone에서 재생이 더 안정적입니다.</span>
+        <span data-t="vi">Đã điều chỉnh cách tải tệp âm thanh, giúp phát ổn định hơn trên một số máy iPhone.</span>
+        <span data-t="id">Cara memuat file audio disesuaikan sehingga pemutaran lebih stabil di sebagian iPhone.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.12.15</div>
+      <div class="tl-t" data-t="ja">My単語帳を書き出せるように</div>
+      <div class="tl-t" data-t="en">Export your word list</div>
+      <div class="tl-t" data-t="ko">My 단어장 내보내기</div>
+      <div class="tl-t" data-t="vi">Xuất sổ từ vựng của bạn</div>
+      <div class="tl-t" data-t="id">Ekspor buku kosakata Anda</div>
+      <div class="tl-x"><span class="tag new" data-t="ja">新機能</span><span class="tag new" data-t="en">New</span><span class="tag new" data-t="ko">새 기능</span><span class="tag new" data-t="vi">Tính năng mới</span><span class="tag new" data-t="id">Fitur baru</span>
+        <span data-t="ja">Web版ではCSVをダウンロード、アプリでは表形式のテキストとしてコピーできます。</span>
+        <span data-t="en">On the web you can download My Vocabulary as a CSV file; in the app you can copy it as table text.</span>
+        <span data-t="ko">웹에서는 CSV 파일로 내려받고, 앱에서는 표 형식 텍스트로 복사할 수 있습니다.</span>
+        <span data-t="vi">Trên web có thể tải về tệp CSV; trong ứng dụng có thể sao chép dưới dạng bảng.</span>
+        <span data-t="id">Di web Anda bisa mengunduh file CSV; di aplikasi Anda bisa menyalinnya sebagai teks tabel.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.12.14</div>
+      <div class="tl-t" data-t="ja">学習記録のリセット</div>
+      <div class="tl-t" data-t="en">Reset your learning progress</div>
+      <div class="tl-t" data-t="ko">학습 기록 초기화</div>
+      <div class="tl-t" data-t="vi">Đặt lại tiến độ học</div>
+      <div class="tl-t" data-t="id">Atur ulang progres belajar</div>
+      <div class="tl-x"><span class="tag new" data-t="ja">新機能</span><span class="tag new" data-t="en">New</span><span class="tag new" data-t="ko">새 기능</span><span class="tag new" data-t="vi">Tính năng mới</span><span class="tag new" data-t="id">Fitur baru</span>
+        <span data-t="ja">プロフィールから学習記録（学んだ単語、復習履歴、レッスンの完了、既読、模擬試験の記録）をリセットできます。ほかの端末にも同期されます。</span>
+        <span data-t="en">From your profile you can now reset learned words, review history, completed lessons, read marks and mock-test records. The reset syncs across your devices.</span>
+        <span data-t="ko">프로필에서 학습한 단어, 복습 기록, 레슨 완료, 읽음 표시, 모의고사 기록을 초기화할 수 있습니다. 다른 기기에도 동기화됩니다.</span>
+        <span data-t="vi">Trong trang cá nhân, bạn có thể đặt lại từ đã học, lịch sử ôn tập, bài học đã hoàn thành, đánh dấu đã đọc và kết quả thi thử. Thao tác này được đồng bộ trên các thiết bị.</span>
+        <span data-t="id">Dari halaman profil, Anda bisa mengatur ulang kata yang sudah dipelajari, riwayat ulasan, pelajaran selesai, tanda sudah dibaca, dan catatan tryout. Perubahan ini tersinkron di semua perangkat.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.12.14</div>
+      <div class="tl-t" data-t="ja">「学んだ単語」の数え方を変更</div>
+      <div class="tl-t" data-t="en">How "learned words" are counted</div>
+      <div class="tl-t" data-t="ko">'학습한 단어' 집계 방식 변경</div>
+      <div class="tl-t" data-t="vi">Thay đổi cách tính "từ đã học"</div>
+      <div class="tl-t" data-t="id">Cara menghitung "kata yang dipelajari"</div>
+      <div class="tl-x"><span class="tag fix" data-t="ja">修正</span><span class="tag fix" data-t="en">Fix</span><span class="tag fix" data-t="ko">수정</span><span class="tag fix" data-t="vi">Sửa lỗi</span><span class="tag fix" data-t="id">Perbaikan</span>
+        <span data-t="ja">カードをめくっただけの単語は数えず、正解したことのある単語だけを数えるようにしました。プロフィールと復習ページの数字も同じ基準にそろえました。</span>
+        <span data-t="en">A word now counts as learned only after you have answered it correctly, not just flipped its card. The numbers on the profile and review pages follow the same rule.</span>
+        <span data-t="ko">카드를 넘기기만 한 단어는 세지 않고, 정답을 맞힌 적이 있는 단어만 셉니다. 프로필과 복습 페이지의 숫자도 같은 기준으로 맞췄습니다.</span>
+        <span data-t="vi">Chỉ những từ bạn từng trả lời đúng mới được tính, không tính các từ mới chỉ lật thẻ. Số liệu ở trang cá nhân và trang ôn tập cũng theo cùng một cách tính.</span>
+        <span data-t="id">Kata baru dihitung setelah Anda pernah menjawabnya dengan benar, bukan sekadar membalik kartunya. Angka di halaman profil dan ulasan kini memakai aturan yang sama.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.12.13</div>
+      <div class="tl-t" data-t="ja">単語カードのシャッフルボタンを移動</div>
+      <div class="tl-t" data-t="en">Shuffle button moved on flashcards</div>
+      <div class="tl-t" data-t="ko">단어 카드 셔플 버튼 위치 변경</div>
+      <div class="tl-t" data-t="vi">Đổi vị trí nút xáo trộn trên thẻ từ</div>
+      <div class="tl-t" data-t="id">Tombol acak di kartu kata dipindahkan</div>
+      <div class="tl-x"><span class="tag fix" data-t="ja">修正</span><span class="tag fix" data-t="en">Fix</span><span class="tag fix" data-t="ko">수정</span><span class="tag fix" data-t="vi">Sửa lỗi</span><span class="tag fix" data-t="id">Perbaikan</span>
+        <span data-t="ja">「次へ」を押すときに間違えて触れないよう、シャッフルボタンを操作列の一番後ろに移しました。</span>
+        <span data-t="en">The shuffle button now sits at the end of the control row so you don't hit it by accident when tapping Next.</span>
+        <span data-t="ko">'다음'을 누르다가 실수로 누르지 않도록 셔플 버튼을 조작 줄 맨 끝으로 옮겼습니다.</span>
+        <span data-t="vi">Nút xáo trộn được chuyển xuống cuối hàng điều khiển để tránh bấm nhầm khi chuyển sang thẻ tiếp theo.</span>
+        <span data-t="id">Tombol acak kini berada di ujung baris kontrol agar tidak tertekan saat Anda mengetuk Berikutnya.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.12.11</div>
+      <div class="tl-t" data-t="ja">レッスン前のミニドラマ：入門レベル全77課</div>
+      <div class="tl-t" data-t="en">Pre-lesson skits for all 77 beginner lessons</div>
+      <div class="tl-t" data-t="ko">레슨 전 미니 드라마: 입문 레벨 77과 전체</div>
+      <div class="tl-t" data-t="vi">Tiểu phẩm trước bài học: đủ 77 bài cấp nhập môn</div>
+      <div class="tl-t" data-t="id">Drama pendek sebelum pelajaran: 77 pelajaran tingkat pemula</div>
+      <div class="tl-x"><span class="tag new" data-t="ja">新コンテンツ</span><span class="tag new" data-t="en">Content</span><span class="tag new" data-t="ko">새 콘텐츠</span><span class="tag new" data-t="vi">Nội dung mới</span><span class="tag new" data-t="id">Konten baru</span>
+        <span data-t="ja">ステージ学習の各レッスンの前に、クマたちの短いドラマが流れます。入門レベルの77課すべてにそろいました。読み方は公式語彙表で確認してから音声を収録しています。</span>
+        <span data-t="en">Each lesson on the learning path now opens with a short skit starring the bear. All 77 lessons of the beginner level are covered, and readings were checked against the official word list before recording.</span>
+        <span data-t="ko">단계별 학습의 각 레슨 앞에 곰 캐릭터의 짧은 드라마가 나옵니다. 입문 레벨 77과 전체에 들어갔으며, 발음은 공식 어휘표로 확인한 뒤 녹음했습니다.</span>
+        <span data-t="vi">Trước mỗi bài trong lộ trình học có một tiểu phẩm ngắn với nhân vật gấu. Toàn bộ 77 bài của cấp nhập môn đã có, cách đọc được đối chiếu với bảng từ vựng chính thức trước khi thu âm.</span>
+        <span data-t="id">Setiap pelajaran di jalur belajar kini dibuka dengan drama pendek bersama si beruang. Semua 77 pelajaran tingkat pemula sudah tersedia, dan pelafalannya dicek dengan daftar kosakata resmi sebelum direkam.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.11.30</div>
+      <div class="tl-t" data-t="ja">TOCFLカウントダウンと問題形式別の練習</div>
+      <div class="tl-t" data-t="en">TOCFL countdown and question-type practice</div>
+      <div class="tl-t" data-t="ko">TOCFL 카운트다운과 유형별 연습</div>
+      <div class="tl-t" data-t="vi">Đếm ngược TOCFL và luyện theo dạng đề</div>
+      <div class="tl-t" data-t="id">Hitung mundur TOCFL dan latihan per tipe soal</div>
+      <div class="tl-x"><span class="tag new" data-t="ja">新機能</span><span class="tag new" data-t="en">New</span><span class="tag new" data-t="ko">새 기능</span><span class="tag new" data-t="vi">Tính năng mới</span><span class="tag new" data-t="id">Fitur baru</span>
+        <span data-t="ja">TOCFLの公式日程までの日数を表示するカードと、Band A・B・Cの問題形式に合わせた練習を追加しました。</span>
+        <span data-t="en">A card now counts down to the official TOCFL test dates, and you can practise by question type for Band A, B and C.</span>
+        <span data-t="ko">TOCFL 공식 시험일까지 남은 날을 보여 주는 카드와 Band A·B·C 문제 유형별 연습을 추가했습니다.</span>
+        <span data-t="vi">Thêm thẻ đếm ngược đến ngày thi TOCFL chính thức và phần luyện tập theo dạng câu hỏi của Band A, B, C.</span>
+        <span data-t="id">Ada kartu hitung mundur menuju jadwal resmi TOCFL serta latihan berdasarkan tipe soal Band A, B, dan C.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.11.30</div>
+      <div class="tl-t" data-t="ja">12月の週刊記事 10本</div>
+      <div class="tl-t" data-t="en">10 weekly articles for December</div>
+      <div class="tl-t" data-t="ko">12월 주간 읽기 글 10편</div>
+      <div class="tl-t" data-t="vi">10 bài đọc hằng tuần cho tháng 12</div>
+      <div class="tl-t" data-t="id">10 artikel mingguan untuk Desember</div>
+      <div class="tl-x"><span class="tag new" data-t="ja">新コンテンツ</span><span class="tag new" data-t="en">Content</span><span class="tag new" data-t="ko">새 콘텐츠</span><span class="tag new" data-t="vi">Nội dung mới</span><span class="tag new" data-t="id">Konten baru</span>
+        <span data-t="ja">12月分の読み物を10本追加しました。11月30日から日付に合わせて順に公開されます。</span>
+        <span data-t="en">Ten new reading articles for December, appearing week by week from November 30.</span>
+        <span data-t="ko">12월 읽기 글 10편을 추가했습니다. 11월 30일부터 날짜에 맞춰 차례로 공개됩니다.</span>
+        <span data-t="vi">Thêm 10 bài đọc cho tháng 12, lần lượt xuất hiện theo ngày kể từ 30/11.</span>
+        <span data-t="id">Sepuluh artikel bacaan baru untuk Desember, muncul bertahap sesuai tanggal mulai 30 November.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.11.30</div>
+      <div class="tl-t" data-t="ja">読み方をTOCFL公式語彙表に合わせて修正</div>
+      <div class="tl-t" data-t="en">Readings aligned with the official TOCFL word list</div>
+      <div class="tl-t" data-t="ko">발음 표기를 TOCFL 공식 어휘표에 맞춰 수정</div>
+      <div class="tl-t" data-t="vi">Chỉnh cách đọc theo bảng từ vựng TOCFL chính thức</div>
+      <div class="tl-t" data-t="id">Pelafalan disesuaikan dengan daftar kosakata resmi TOCFL</div>
+      <div class="tl-x"><span class="tag fix" data-t="ja">修正</span><span class="tag fix" data-t="en">Fix</span><span class="tag fix" data-t="ko">수정</span><span class="tag fix" data-t="vi">Sửa lỗi</span><span class="tag fix" data-t="id">Perbaikan</span>
+        <span data-t="ja">例文・文法・会話・記事の読み方を公式語彙表と照らし合わせ、約600か所を直しました。ピンインは大きく濃くして読みやすくし、初回アンケートでピンイン・注音・両方を選べるようにしました。</span>
+        <span data-t="en">We checked the readings in example sentences, grammar, phrases and articles against the official word list and corrected about 600 places. Pinyin is now larger and darker, and the welcome survey lets you choose pinyin, zhuyin or both.</span>
+        <span data-t="ko">예문·문법·회화·읽기 글의 발음 표기를 공식 어휘표와 대조해 약 600곳을 고쳤습니다. 병음은 더 크고 진하게 바꿨고, 첫 설문에서 병음·주음·둘 다를 고를 수 있습니다.</span>
+        <span data-t="vi">Cách đọc trong câu ví dụ, ngữ pháp, hội thoại và bài đọc đã được đối chiếu với bảng từ vựng chính thức, sửa khoảng 600 chỗ. Pinyin to và đậm hơn, và khảo sát ban đầu cho phép chọn pinyin, chú âm hoặc cả hai.</span>
+        <span data-t="id">Pelafalan di contoh kalimat, tata bahasa, percakapan, dan artikel dicek dengan daftar resmi, dan sekitar 600 bagian diperbaiki. Pinyin kini lebih besar dan lebih gelap, dan survei awal menanyakan pilihan pinyin, zhuyin, atau keduanya.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.11.26</div>
+      <div class="tl-t" data-t="ja">読み方が複数ある漢字のタップ辞書</div>
+      <div class="tl-t" data-t="en">Tap a character with more than one reading</div>
+      <div class="tl-t" data-t="ko">발음이 여러 개인 한자 탭 사전</div>
+      <div class="tl-t" data-t="vi">Chạm vào chữ có nhiều cách đọc</div>
+      <div class="tl-t" data-t="id">Ketuk karakter yang punya lebih dari satu bacaan</div>
+      <div class="tl-x"><span class="tag new" data-t="ja">新機能</span><span class="tag new" data-t="en">New</span><span class="tag new" data-t="ko">새 기능</span><span class="tag new" data-t="vi">Tính năng mới</span><span class="tag new" data-t="id">Fitur baru</span>
+        <span data-t="ja">記事の中で読み方が複数ある漢字をタップすると、その文脈での読み方と意味、もう一つの読み方が表示されます。記事の注音もあわせて修正しました。</span>
+        <span data-t="en">In articles, tapping a character that has several readings now shows the reading used in that sentence, its meaning, and the other reading. Zhuyin in the articles was corrected as well.</span>
+        <span data-t="ko">읽기 글에서 발음이 여러 개인 한자를 누르면 그 문맥에서의 발음과 뜻, 다른 발음이 함께 표시됩니다. 글의 주음 표기도 함께 수정했습니다.</span>
+        <span data-t="vi">Trong bài đọc, khi chạm vào một chữ có nhiều cách đọc, ứng dụng hiển thị cách đọc trong ngữ cảnh đó, nghĩa và cách đọc còn lại. Chú âm trong các bài đọc cũng đã được sửa.</span>
+        <span data-t="id">Di artikel, mengetuk karakter dengan beberapa bacaan kini menampilkan bacaan yang dipakai di kalimat itu, artinya, dan bacaan lainnya. Zhuyin di artikel juga ikut diperbaiki.</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-d">2026.11.20</div>
+      <div class="tl-t" data-t="ja">ユニット名を英語・韓国語・ベトナム語・インドネシア語に</div>
+      <div class="tl-t" data-t="en">Unit names now in your language</div>
+      <div class="tl-t" data-t="ko">유닛 이름을 한국어로</div>
+      <div class="tl-t" data-t="vi">Tên bài học bằng ngôn ngữ của bạn</div>
+      <div class="tl-t" data-t="id">Nama unit kini dalam bahasa Anda</div>
+      <div class="tl-x"><span class="tag fb" data-t="ja">ご要望</span><span class="tag fb" data-t="en">Your feedback</span><span class="tag fb" data-t="ko">사용자 의견</span><span class="tag fb" data-t="vi">Góp ý người dùng</span><span class="tag fb" data-t="id">Masukan pengguna</span>
+        <span data-t="ja">「ユニット名が日本語のまま」というご報告を受け、75のユニット名・レッスン名を各言語に翻訳しました。</span>
+        <span data-t="en">A learner told us some unit names still appeared in Japanese. 75 unit and lesson names are now translated into English, Korean, Vietnamese and Indonesian.</span>
+        <span data-t="ko">유닛 이름이 일본어로 나온다는 제보를 받고, 유닛·레슨 이름 75개를 영어·한국어·베트남어·인도네시아어로 번역했습니다.</span>
+        <span data-t="vi">Có người dùng báo rằng một số tên chủ đề vẫn hiển thị bằng tiếng Nhật. 75 tên chủ đề và bài học đã được dịch sang tiếng Anh, Hàn, Việt và Indonesia.</span>
+        <span data-t="id">Seorang pengguna melaporkan bahwa beberapa nama unit masih tampil dalam bahasa Jepang. Sebanyak 75 nama unit dan pelajaran kini diterjemahkan ke bahasa Inggris, Korea, Vietnam, dan Indonesia.</span></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var L=["ja", "en", "ko", "vi", "id"],D="ja",T={ja:"更新履歴 | StayTW",en:"Changelog | StayTW",ko:"업데이트 기록 | StayTW",vi:"Nhật ký cập nhật | StayTW",id:"Catatan pembaruan | StayTW"},H={ja:"ja",en:"en",ko:"ko",vi:"vi",id:"id"};
+  function n(v){v=String(v||"").toLowerCase();v=v.indexOf("zh")===0?"zh":v.slice(0,2);return L.indexOf(v)>=0?v:"";}
+  function set(l){document.body.setAttribute("data-lang",l);document.documentElement.lang=H[l];document.title=T[l];}
+  var l="";
+  try{l=n(new URLSearchParams(location.search).get("lang"));}catch(e){}
+  if(!l){try{l=n(localStorage.getItem("stw-lang"));}catch(e){}}
+  if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""];for(var i=0;i<a.length&&!l;i++)l=n(a[i]);}
+  set(l||D);
+  try{var m=localStorage.getItem("stw-theme");if(m==="dark"||m==="light")document.documentElement.setAttribute("data-theme",m);}catch(e){}
+  var ls=document.querySelectorAll(".lg a");
+  for(var j=0;j<ls.length;j++)ls[j].addEventListener("click",function(ev){ev.preventDefault();var x=this.getAttribute("data-l");set(x);try{history.replaceState(null,"","?lang="+x);}catch(e){}});
+})();
+</script>
+</body>
+</html>

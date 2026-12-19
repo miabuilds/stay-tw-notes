@@ -14,6 +14,15 @@ function cors(req) {
     "Access-Control-Allow-Headers": "Content-Type,Authorization",
   };
 }
+// AI 請求一律先走 ai-relay(固定在美國執行的中繼 Worker,service binding AI_RELAY;原始碼 ~/Documents/GitHub/ai-relay)。
+// 這支 Worker 會在離用戶最近的機房跑,香港機房直接打 Anthropic 會被地區限制擋 → 香港用戶「AI 沒有回應」(2026-11-30 BirdSpeak 回報)。
+// 中繼沒綁到或中繼自己出錯才退回直接打,所以中繼掛了也不會比以前差。
+async function aiFetch(env, init) {
+  if (env.AI_RELAY) {
+    try { const r = await env.AI_RELAY.fetch("https://ai-relay.internal/v1/messages", init); if (r.headers.get("x-relay")) return r; } catch (e) {}
+  }
+  return fetch("https://api.anthropic.com/v1/messages", init);
+}
 const json = (data, status, extra) =>
   new Response(JSON.stringify(data), { status: status || 200, headers: { "Content-Type": "application/json", ...extra } });
 
@@ -420,7 +429,7 @@ export default {
         const sysZ = `Convert the learner's sentence (written in ${langName} or mixed) into ONE natural spoken Taiwan Mandarin line, Traditional characters, Taiwan usage. LANGUAGE RULE: Taiwan Mandarin (台灣華語) ONLY. NOT Taiwanese Hokkien (台語/閩南語: no 呷、嘸、毋、袂、佇、恁、攏、哩賀、今日有呷飯沒). NOT Mainland China Mandarin (no simplified characters, no 儿化, no mainland words: 地鐵→捷運, 出租車/打車→計程車/叫車, 視頻→影片, 質量→品質, 信息→訊息, 軟件→軟體, 土豆→馬鈴薯, 網絡→網路, 打印→列印, 早上好/上午好→早安, 下午好→午安/你好, 晚上好→晚安/你好, 搞定→弄好, 靠譜→可靠). It is what the learner wants to say next in this role-play: ${String(b.scene || "").slice(0, 200)}. Output ONLY the Chinese line, nothing else.`;
         let rz;
         try {
-          rz = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
+          rz = await aiFetch(env, { method: "POST",
             headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
             body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 120, system: sysZ, messages: [{ role: "user", content: text }] }) });
         } catch (e) { return json({ error: "ai_error" }, 502, h); }
@@ -491,7 +500,7 @@ CORR: if the learner's LAST message has a clear mistake, one short gentle note I
       // ストリーミング:Anthropic の SSE から文字だけ取り出して、そのまま流す。画面は REPLY 行から順に描ける
       let rc;
       try {
-        rc = await fetch("https://api.anthropic.com/v1/messages", {
+        rc = await aiFetch(env, {
           method: "POST",
           headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
           body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 600, stream: true, system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }], messages }),
@@ -549,7 +558,7 @@ If the input is not a real Chinese word, set "w" to "" and leave the rest empty.
 
       let rc;
       try {
-        rc = await fetch("https://api.anthropic.com/v1/messages", {
+        rc = await aiFetch(env, {
           method: "POST",
           headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
           body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 700, system: sys, messages: [{ role: "user", content: word }] }),
@@ -596,7 +605,7 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
 
       let rc;
       try {
-        rc = await fetch("https://api.anthropic.com/v1/messages", {
+        rc = await aiFetch(env, {
           method: "POST",
           headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
           body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 500, system: sys, messages: [{ role: "user", content: convo || "(no conversation)" }] }),
@@ -642,7 +651,7 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
   "encourage": one short warm ${langName} sentence.`;
       let rc;
       try {
-        rc = await fetch("https://api.anthropic.com/v1/messages", {
+        rc = await aiFetch(env, {
           method: "POST",
           headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
           body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 800, system: sys, messages: [{ role: "user", content: draft }] }),
@@ -659,6 +668,13 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
       return json(out, 200, h);
     }
 
+    // 診斷:這次請求在哪個機房跑、從這裡直接打 AI 通不通、中繼在哪個機房(up:401=通、403=被地區擋)
+    if (url.pathname === "/api/ai-where") {
+      let direct = 0, relay = null;
+      try { direct = (await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: "{}" })).status; } catch (e) { direct = -1; }
+      try { if (env.AI_RELAY) relay = await (await env.AI_RELAY.fetch("https://ai-relay.internal/__where")).json(); } catch (e) { relay = { error: String(e && e.message).slice(0, 80) }; }
+      return json({ here: { colo: (req.cf && req.cf.colo) || "", country: (req.cf && req.cf.country) || "", direct }, relay }, 200, h);
+    }
     if (url.pathname === "/api/tts" && req.method === "POST") {
       // 自然人聲。優先 Azure（文章朗讀同款 zh-TW-HsiaoChenNeural），次 Google，皆無 → 501，前端退回瀏覽器音。
       const hasAzure = !!env.AZURE_SPEECH_KEY, hasGoogle = !!env.GOOGLE_TTS_KEY;

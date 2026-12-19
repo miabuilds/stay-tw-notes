@@ -1,0 +1,998 @@
+[
+ {
+  "key": "u3:0",
+  "scene": "restaurant",
+  "title": {
+   "zh": "吃飯還是吃麵？",
+   "ja": "ご飯にしますか、麺にしますか？",
+   "en": "Rice or noodles?",
+   "ko": "밥 먹을래요, 면 먹을래요?",
+   "vi": "Ăn cơm hay ăn mì?",
+   "id": "Nasi atau mi?"
+  },
+  "used": [
+   "飯",
+   "麵",
+   "小籠包",
+   "水",
+   "茶",
+   "珍珠奶茶"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "act": "think",
+    "z": "熊熊，你想吃飯還是吃麵？",
+    "py": "xióng xióng nǐ xiǎng chī fàn hái shì chī miàn",
+    "t": {
+     "ja": "ションション、ご飯と麺、どっちが食べたいですか？",
+     "en": "Xiongxiong, do you want rice or noodles?",
+     "ko": "슝슝, 밥 먹을래요, 면 먹을래요?",
+     "vi": "Xiongxiong, bạn muốn ăn cơm hay ăn mì?",
+     "id": "Xiongxiong, kamu mau makan nasi atau mi?"
+    }
+   },
+   {
+    "who": "b",
+    "act": "happy",
+    "z": "我想吃小籠包！",
+    "py": "wǒ xiǎng chī xiǎo lóng bāo",
+    "t": {
+     "ja": "ぼくは小籠包が食べたいです！",
+     "en": "I want soup dumplings!",
+     "ko": "저는 샤오룽바오 먹고 싶어요!",
+     "vi": "Mình muốn ăn tiểu long bao!",
+     "id": "Aku mau makan xiaolongbao!"
+    }
+   },
+   {
+    "who": "q",
+    "z": "好。這裡有水，也有茶。",
+    "py": "hǎo zhè lǐ yǒu shuǐ yě yǒu chá",
+    "t": {
+     "ja": "いいですよ。ここにはお水もお茶もあります。",
+     "en": "Okay. They have water and tea here.",
+     "ko": "좋아요. 여기 물도 있고 차도 있어요.",
+     "vi": "Được. Ở đây có nước, cũng có trà.",
+     "id": "Oke. Di sini ada air, ada teh juga."
+    }
+   },
+   {
+    "who": "b",
+    "act": "think",
+    "z": "沒有珍珠奶茶嗎？",
+    "py": "méi yǒu zhēn zhū nǎi chá ma",
+    "t": {
+     "ja": "タピオカミルクティーはないんですか？",
+     "en": "No bubble tea?",
+     "ko": "버블티는 없어요?",
+     "vi": "Không có trà sữa trân châu à?",
+     "id": "Tidak ada bubble tea?"
+    }
+   },
+   {
+    "who": "q",
+    "act": "laugh",
+    "z": "你不是有一杯嗎？",
+    "py": "nǐ bú shì yǒu yì bēi ma",
+    "t": {
+     "ja": "もう一杯持っているじゃないですか。",
+     "en": "Don't you already have one?",
+     "ko": "이미 한 잔 있잖아요?",
+     "vi": "Bạn chẳng phải đang có một ly rồi sao?",
+     "id": "Bukannya kamu sudah punya satu gelas?"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u3:1",
+  "scene": "classroom",
+  "title": {
+   "zh": "早餐吃什麼？",
+   "ja": "朝ごはんは何を食べますか？",
+   "en": "What's for breakfast?",
+   "ko": "아침에 뭐 먹어요?",
+   "vi": "Bữa sáng ăn gì?",
+   "id": "Sarapan makan apa?"
+  },
+  "used": [
+   "早餐",
+   "滷肉飯",
+   "晚餐",
+   "水果"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "熊熊，你早餐吃什麼？",
+    "py": "xióng xióng nǐ zǎo cān chī shén me",
+    "t": {
+     "ja": "ションション、朝ごはんは何を食べますか？",
+     "en": "Xiongxiong, what do you eat for breakfast?",
+     "ko": "슝슝, 아침에 뭐 먹어요?",
+     "vi": "Xiongxiong, bữa sáng bạn ăn gì?",
+     "id": "Xiongxiong, kamu sarapan apa?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "我吃滷肉飯。",
+    "py": "wǒ chī lǔ ròu fàn",
+    "t": {
+     "ja": "ルーローハンを食べます。",
+     "en": "I eat braised pork rice.",
+     "ko": "루러우판 먹어요.",
+     "vi": "Mình ăn cơm thịt kho.",
+     "id": "Aku makan nasi babi kecap."
+    }
+   },
+   {
+    "who": "q",
+    "act": "surprise",
+    "z": "早餐吃滷肉飯？那晚餐呢？",
+    "py": "zǎo cān chī lǔ ròu fàn nà wǎn cān ne",
+    "t": {
+     "ja": "朝からルーローハンですか？じゃあ、晩ごはんは？",
+     "en": "Braised pork rice for breakfast? What about dinner, then?",
+     "ko": "아침에 루러우판이요? 그럼 저녁은요?",
+     "vi": "Bữa sáng ăn cơm thịt kho á? Thế bữa tối thì sao?",
+     "id": "Sarapan nasi babi kecap? Terus makan malamnya?"
+    }
+   },
+   {
+    "who": "b",
+    "act": "happy",
+    "z": "晚餐也吃滷肉飯！",
+    "py": "wǎn cān yě chī lǔ ròu fàn",
+    "t": {
+     "ja": "晩ごはんもルーローハンです！",
+     "en": "Braised pork rice for dinner too!",
+     "ko": "저녁에도 루러우판 먹어요!",
+     "vi": "Bữa tối cũng ăn cơm thịt kho!",
+     "id": "Makan malam juga nasi babi kecap!"
+    }
+   },
+   {
+    "who": "q",
+    "act": "laugh",
+    "z": "你也要吃一點水果吧！",
+    "py": "nǐ yě yào chī yì diǎn shuǐ guǒ ba",
+    "t": {
+     "ja": "果物も少しは食べてくださいね！",
+     "en": "You should eat a little fruit too!",
+     "ko": "과일도 좀 먹어요!",
+     "vi": "Bạn cũng phải ăn chút trái cây chứ!",
+     "id": "Kamu juga harus makan sedikit buah, dong!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u3:2",
+  "scene": "store",
+  "title": {
+   "zh": "這是誰的早餐？",
+   "ja": "だれの朝ごはんですか？",
+   "en": "Whose breakfast is it?",
+   "ko": "누구 아침이에요?",
+   "vi": "Bữa sáng của ai?",
+   "id": "Sarapan siapa?"
+  },
+  "used": [
+   "麵包",
+   "牛奶",
+   "包子"
+  ],
+  "lines": [
+   {
+    "who": "b",
+    "z": "我想買麵包和牛奶。",
+    "py": "wǒ xiǎng mǎi miàn bāo hàn niú nǎi",
+    "t": {
+     "ja": "ぼくはパンと牛乳を買いたいです。",
+     "en": "I want to buy bread and milk.",
+     "ko": "저는 빵이랑 우유 사고 싶어요.",
+     "vi": "Mình muốn mua bánh mì và sữa.",
+     "id": "Aku mau beli roti dan susu."
+    }
+   },
+   {
+    "who": "q",
+    "z": "是你的早餐嗎？",
+    "py": "shì nǐ de zǎo cān ma",
+    "t": {
+     "ja": "あなたの朝ごはんですか？",
+     "en": "Is that your breakfast?",
+     "ko": "슝슝 아침이에요?",
+     "vi": "Bữa sáng của bạn à?",
+     "id": "Itu sarapanmu?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "不是，是我妹妹的早餐。",
+    "py": "bú shì shì wǒ mèi mei de zǎo cān",
+    "t": {
+     "ja": "いいえ、妹の朝ごはんです。",
+     "en": "No, it's my little sister's breakfast.",
+     "ko": "아니요, 제 여동생 아침이에요.",
+     "vi": "Không, là bữa sáng của em gái mình.",
+     "id": "Bukan, itu sarapan adik perempuanku."
+    }
+   },
+   {
+    "who": "q",
+    "act": "think",
+    "z": "那你吃什麼？",
+    "py": "nà nǐ chī shén me",
+    "t": {
+     "ja": "じゃあ、あなたは何を食べるんですか？",
+     "en": "Then what are you having?",
+     "ko": "그럼 슝슝은 뭐 먹어요?",
+     "vi": "Thế bạn ăn gì?",
+     "id": "Terus kamu makan apa?"
+    }
+   },
+   {
+    "who": "b",
+    "act": "happy",
+    "z": "我要吃三個包子！",
+    "py": "wǒ yào chī sān ge bāo zi",
+    "t": {
+     "ja": "ぼくは肉まんを三つ食べます！",
+     "en": "I'm having three steamed buns!",
+     "ko": "저는 찐빵 세 개 먹을 거예요!",
+     "vi": "Mình sẽ ăn ba cái bánh bao!",
+     "id": "Aku mau makan tiga bakpao!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u3:3",
+  "scene": "shop",
+  "title": {
+   "zh": "今天是六月十日！",
+   "ja": "今日は六月十日です！",
+   "en": "Today is June 10th!",
+   "ko": "오늘은 6월 10일이에요!",
+   "vi": "Hôm nay là ngày 10 tháng 6!",
+   "id": "Hari ini tanggal 10 Juni!"
+  },
+  "focus": [
+   "六月十日",
+   "一百零五",
+   "三杯",
+   "一杯"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "act": "happy",
+    "z": "熊熊，今天是六月十日！",
+    "py": "xióng xióng jīn tiān shì liù yuè shí rì",
+    "t": {
+     "ja": "ションション、今日は六月十日ですよ！",
+     "en": "Xiongxiong, today is June 10th!",
+     "ko": "슝슝, 오늘은 6월 10일이에요!",
+     "vi": "Xiongxiong, hôm nay là ngày 10 tháng 6 đấy!",
+     "id": "Xiongxiong, hari ini tanggal 10 Juni!"
+    }
+   },
+   {
+    "who": "b",
+    "act": "think",
+    "z": "六月十日？今天有什麼事嗎？",
+    "py": "liù yuè shí rì jīn tiān yǒu shén me shì ma",
+    "t": {
+     "ja": "六月十日？今日は何かあるんですか？",
+     "en": "June 10th? Is something happening today?",
+     "ko": "6월 10일이요? 오늘 무슨 일 있어요?",
+     "vi": "Ngày 10 tháng 6? Hôm nay có chuyện gì à?",
+     "id": "10 Juni? Memangnya hari ini ada apa?"
+    }
+   },
+   {
+    "who": "q",
+    "z": "今天三杯珍珠奶茶一百零五塊！",
+    "py": "jīn tiān sān bēi zhēn zhū nǎi chá yì bǎi líng wǔ kuài",
+    "t": {
+     "ja": "今日はタピオカミルクティーが三杯で百五元です！",
+     "en": "Today three bubble teas are only 105 dollars!",
+     "ko": "오늘은 버블티 세 잔에 105위안이에요!",
+     "vi": "Hôm nay ba ly trà sữa trân châu chỉ 105 tệ!",
+     "id": "Hari ini tiga gelas bubble tea cuma 105 dolar!"
+    }
+   },
+   {
+    "who": "b",
+    "act": "happy",
+    "z": "很便宜！我要買三杯！",
+    "py": "hěn pián yí wǒ yào mǎi sān bēi",
+    "t": {
+     "ja": "安いですね！ぼく、三杯買います！",
+     "en": "That's cheap! I'm buying three!",
+     "ko": "싸네요! 저 세 잔 살래요!",
+     "vi": "Rẻ quá! Mình mua ba ly!",
+     "id": "Murah banget! Aku mau beli tiga gelas!"
+    }
+   },
+   {
+    "who": "q",
+    "act": "laugh",
+    "z": "有一杯是我的嗎？",
+    "py": "yǒu yì bēi shì wǒ de ma",
+    "t": {
+     "ja": "一杯はわたしの分ですか？",
+     "en": "Is one of them for me?",
+     "ko": "한 잔은 제 거예요?",
+     "vi": "Có ly nào là của mình không?",
+     "id": "Ada satu gelas buat aku, kan?"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u3:4",
+  "scene": "nightmarket",
+  "title": {
+   "zh": "你什麼都想吃！",
+   "ja": "何でも食べたいんですね！",
+   "en": "You want to eat everything!",
+   "ko": "뭐든 다 먹고 싶어 하네요!",
+   "vi": "Bạn cái gì cũng muốn ăn!",
+   "id": "Kamu mau makan semuanya!"
+  },
+  "used": [
+   "冰",
+   "鹹酥雞"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "今天很熱，我想吃冰。",
+    "py": "jīn tiān hěn rè wǒ xiǎng chī bīng",
+    "t": {
+     "ja": "今日は暑いですね。かき氷が食べたいです。",
+     "en": "It's hot today. I want shaved ice.",
+     "ko": "오늘 덥네요. 빙수 먹고 싶어요.",
+     "vi": "Hôm nay nóng quá, mình muốn ăn đá bào.",
+     "id": "Hari ini panas. Aku mau makan es serut."
+    }
+   },
+   {
+    "who": "b",
+    "act": "happy",
+    "z": "我想吃鹹酥雞！",
+    "py": "wǒ xiǎng chī xián sū jī",
+    "t": {
+     "ja": "ぼくは台湾風から揚げが食べたいです！",
+     "en": "I want salty crispy chicken!",
+     "ko": "저는 대만식 닭튀김 먹고 싶어요!",
+     "vi": "Mình muốn ăn gà rán muối tiêu!",
+     "id": "Aku mau makan ayam goreng krispi!"
+    }
+   },
+   {
+    "who": "q",
+    "act": "think",
+    "z": "你不熱嗎？",
+    "py": "nǐ bú rè ma",
+    "t": {
+     "ja": "暑くないんですか？",
+     "en": "Aren't you hot?",
+     "ko": "안 더워요?",
+     "vi": "Bạn không nóng à?",
+     "id": "Kamu tidak kepanasan?"
+    },
+    "lite": "none"
+   },
+   {
+    "who": "b",
+    "z": "很熱！我吃鹹酥雞，也吃冰。",
+    "py": "hěn rè wǒ chī xián sū jī yě chī bīng",
+    "t": {
+     "ja": "暑いですよ！だから、から揚げもかき氷も食べます。",
+     "en": "I am! So I'll have the chicken and shaved ice too.",
+     "ko": "더워요! 그래서 닭튀김도 먹고 빙수도 먹을 거예요.",
+     "vi": "Nóng chứ! Nên mình ăn gà rán, ăn cả đá bào nữa.",
+     "id": "Panas, dong! Jadi aku makan ayam goreng, makan es juga."
+    }
+   },
+   {
+    "who": "q",
+    "act": "laugh",
+    "z": "你什麼都想吃！",
+    "py": "nǐ shén me dōu xiǎng chī",
+    "t": {
+     "ja": "何でも食べたいんですね！",
+     "en": "You want to eat everything!",
+     "ko": "뭐든 다 먹고 싶어 하네요!",
+     "vi": "Bạn cái gì cũng muốn ăn!",
+     "id": "Kamu mau makan semuanya!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u3:5",
+  "scene": "station",
+  "title": {
+   "zh": "明天去公園？",
+   "ja": "明日、公園に行きますか？",
+   "en": "Park tomorrow?",
+   "ko": "내일 공원 갈래요?",
+   "vi": "Mai đi công viên nhé?",
+   "id": "Besok ke taman?"
+  },
+  "used": [
+   "明天",
+   "早上",
+   "晚上",
+   "現在"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "我們明天早上去公園，好嗎？",
+    "py": "wǒ men míng tiān zǎo shang qù gōng yuán hǎo ma",
+    "t": {
+     "ja": "明日の朝、公園に行きませんか？",
+     "en": "Let's go to the park tomorrow morning, okay?",
+     "ko": "우리 내일 아침에 공원 갈래요?",
+     "vi": "Sáng mai mình đi công viên nhé?",
+     "id": "Besok pagi kita ke taman, yuk?"
+    }
+   },
+   {
+    "who": "b",
+    "act": "sad",
+    "z": "明天早上？我想睡覺。",
+    "py": "míng tiān zǎo shang wǒ xiǎng shuì jiào",
+    "t": {
+     "ja": "明日の朝ですか？ぼくは寝ていたいです。",
+     "en": "Tomorrow morning? I want to sleep.",
+     "ko": "내일 아침이요? 저는 자고 싶어요.",
+     "vi": "Sáng mai á? Mình muốn ngủ.",
+     "id": "Besok pagi? Aku mau tidur."
+    }
+   },
+   {
+    "who": "q",
+    "act": "think",
+    "z": "那明天晚上呢？",
+    "py": "nà míng tiān wǎn shang ne",
+    "t": {
+     "ja": "じゃあ、明日の夜はどうですか？",
+     "en": "Then how about tomorrow evening?",
+     "ko": "그럼 내일 저녁은요?",
+     "vi": "Thế tối mai thì sao?",
+     "id": "Kalau besok malam?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "晚上我要吃晚餐。",
+    "py": "wǎn shang wǒ yào chī wǎn cān",
+    "t": {
+     "ja": "夜は晩ごはんを食べます。",
+     "en": "In the evening I have to eat dinner.",
+     "ko": "저녁에는 저녁밥 먹어야 해요.",
+     "vi": "Buổi tối mình phải ăn tối.",
+     "id": "Malamnya aku harus makan malam."
+    }
+   },
+   {
+    "who": "q",
+    "act": "laugh",
+    "z": "那我們現在去吧！",
+    "py": "nà wǒ men xiàn zài qù ba",
+    "t": {
+     "ja": "じゃあ、今から行きましょう！",
+     "en": "Then let's go right now!",
+     "ko": "그럼 우리 지금 가요!",
+     "vi": "Vậy mình đi ngay bây giờ đi!",
+     "id": "Kalau begitu kita pergi sekarang saja!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u4:0",
+  "scene": "home",
+  "title": {
+   "zh": "你的生日是幾月幾號？",
+   "ja": "誕生日は何月何日ですか？",
+   "en": "When's your birthday?",
+   "ko": "생일이 몇 월 며칠이에요?",
+   "vi": "Sinh nhật bạn ngày mấy tháng mấy?",
+   "id": "Ulang tahunmu tanggal berapa?"
+  },
+  "used": [
+   "生日",
+   "月",
+   "號",
+   "星期日"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "熊熊，你的生日是幾月幾號？",
+    "py": "xióng xióng nǐ de shēng rì shì jǐ yuè jǐ hào",
+    "t": {
+     "ja": "ションション、誕生日は何月何日ですか？",
+     "en": "Xiongxiong, when is your birthday?",
+     "ko": "슝슝, 생일이 몇 월 며칠이에요?",
+     "vi": "Xiongxiong, sinh nhật bạn ngày mấy tháng mấy?",
+     "id": "Xiongxiong, ulang tahunmu tanggal berapa?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "六月十三號，是這個星期日。",
+    "py": "liù yuè shí sān hào shì zhè ge xīng qí rì",
+    "t": {
+     "ja": "六月十三日です。今週の日曜日ですよ。",
+     "en": "June 13th. It's this Sunday.",
+     "ko": "6월 13일이에요. 이번 주 일요일이에요.",
+     "vi": "Ngày 13 tháng 6, là Chủ nhật tuần này.",
+     "id": "Tanggal 13 Juni, hari Minggu ini."
+    }
+   },
+   {
+    "who": "q",
+    "act": "think",
+    "z": "你生日想要什麼？",
+    "py": "nǐ shēng rì xiǎng yào shén me",
+    "t": {
+     "ja": "誕生日に何がほしいですか？",
+     "en": "What do you want for your birthday?",
+     "ko": "생일에 뭐 갖고 싶어요?",
+     "vi": "Sinh nhật bạn muốn quà gì?",
+     "id": "Kamu mau apa untuk ulang tahunmu?"
+    }
+   },
+   {
+    "who": "b",
+    "act": "happy",
+    "z": "我想要十三杯珍珠奶茶！",
+    "py": "wǒ xiǎng yào shí sān bēi zhēn zhū nǎi chá",
+    "t": {
+     "ja": "タピオカミルクティーが十三杯ほしいです！",
+     "en": "I want thirteen bubble teas!",
+     "ko": "버블티 열세 잔 갖고 싶어요!",
+     "vi": "Mình muốn mười ba ly trà sữa trân châu!",
+     "id": "Aku mau tiga belas gelas bubble tea!"
+    },
+    "lite": true
+   },
+   {
+    "who": "q",
+    "act": "surprise",
+    "z": "十三杯？一杯就好！",
+    "py": "shí sān bēi yì bēi jiù hǎo",
+    "t": {
+     "ja": "十三杯？一杯で十分です！",
+     "en": "Thirteen? One is enough!",
+     "ko": "열세 잔이요? 한 잔이면 돼요!",
+     "vi": "Mười ba ly? Một ly là đủ rồi!",
+     "id": "Tiga belas gelas? Satu saja cukup!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u4:1",
+  "scene": "street",
+  "title": {
+   "zh": "要不要去夜市？",
+   "ja": "夜市に行きませんか？",
+   "en": "Want to go to the night market?",
+   "ko": "야시장에 갈래요?",
+   "vi": "Đi chợ đêm không?",
+   "id": "Mau ke pasar malam?"
+  },
+  "focus": [
+   "要不要",
+   "在哪裡",
+   "誰"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "熊熊，你要不要去夜市？",
+    "py": "xióng xióng nǐ yào bú yào qù yè shì",
+    "t": {
+     "ja": "ションション、夜市に行きませんか？",
+     "en": "Xiongxiong, do you want to go to the night market?",
+     "ko": "슝슝, 야시장에 갈래요?",
+     "vi": "Xiongxiong, bạn có muốn đi chợ đêm không?",
+     "id": "Xiongxiong, mau ke pasar malam?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "要！夜市在哪裡？",
+    "py": "yào yè shì zài nǎ lǐ",
+    "t": {
+     "ja": "行きます！夜市はどこですか？",
+     "en": "Yes! Where is the night market?",
+     "ko": "갈래요! 야시장이 어디에 있어요?",
+     "vi": "Có! Chợ đêm ở đâu?",
+     "id": "Mau! Pasar malamnya di mana?"
+    },
+    "act": "happy"
+   },
+   {
+    "who": "q",
+    "z": "在學校旁邊，走路五分鐘。",
+    "py": "zài xué xiào páng biān zǒu lù wǔ fēn zhōng",
+    "t": {
+     "ja": "学校のとなりです。歩いて五分ですよ。",
+     "en": "It's next to the school, a five-minute walk.",
+     "ko": "학교 옆이에요. 걸어서 5분이에요.",
+     "vi": "Ở cạnh trường, đi bộ năm phút.",
+     "id": "Di sebelah sekolah, jalan kaki lima menit."
+    }
+   },
+   {
+    "who": "b",
+    "z": "還有誰要去？",
+    "py": "hái yǒu shéi yào qù",
+    "t": {
+     "ja": "ほかに誰が行きますか？",
+     "en": "Who else is going?",
+     "ko": "또 누가 가요?",
+     "vi": "Còn ai đi nữa không?",
+     "id": "Siapa lagi yang ikut?"
+    },
+    "act": "think"
+   },
+   {
+    "who": "q",
+    "z": "我妹妹也要去，她很喜歡夜市！",
+    "py": "wǒ mèi mei yě yào qù tā hěn xǐ huān yè shì",
+    "t": {
+     "ja": "妹も行きます。夜市が大好きなんです！",
+     "en": "My little sister is coming too. She loves the night market!",
+     "ko": "제 여동생도 가요. 야시장을 정말 좋아해요!",
+     "vi": "Em gái mình cũng đi, em ấy rất thích chợ đêm!",
+     "id": "Adikku juga ikut. Dia suka sekali pasar malam!"
+    },
+    "act": "happy"
+   }
+  ]
+ },
+ {
+  "key": "u4:2",
+  "scene": "classroom",
+  "title": {
+   "zh": "週末去打球",
+   "ja": "週末、球技をしよう",
+   "en": "Let's play ball this weekend",
+   "ko": "주말에 공놀이해요",
+   "vi": "Cuối tuần đi chơi bóng",
+   "id": "Akhir pekan main bola"
+  },
+  "used": [
+   "週末",
+   "上午",
+   "下午",
+   "每天"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "熊熊，週末我們去打球，好嗎？",
+    "py": "xióng xióng zhōu mò wǒ men qù dǎ qiú hǎo ma",
+    "t": {
+     "ja": "ションション、週末、いっしょに球技をしませんか？",
+     "en": "Xiongxiong, let's play ball this weekend, okay?",
+     "ko": "슝슝, 주말에 같이 공놀이할래요?",
+     "vi": "Xiongxiong, cuối tuần chúng mình đi chơi bóng nhé?",
+     "id": "Xiongxiong, akhir pekan kita main bola, yuk?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "好！上午去還是下午去？",
+    "py": "hǎo shàng wǔ qù hái shì xià wǔ qù",
+    "t": {
+     "ja": "いいですね！午前に行きますか、午後に行きますか？",
+     "en": "Sure! In the morning or in the afternoon?",
+     "ko": "좋아요! 오전에 갈까요, 오후에 갈까요?",
+     "vi": "Được! Đi buổi sáng hay buổi chiều?",
+     "id": "Ayo! Pagi atau sore?"
+    },
+    "act": "happy"
+   },
+   {
+    "who": "q",
+    "z": "下午吧。週末上午我想睡覺。",
+    "py": "xià wǔ ba zhōu mò shàng wǔ wǒ xiǎng shuì jiào",
+    "t": {
+     "ja": "午後にしましょう。週末の午前は寝ていたいんです。",
+     "en": "Let's go in the afternoon. I want to sleep in on weekend mornings.",
+     "ko": "오후에 가요. 주말 오전에는 자고 싶어요.",
+     "vi": "Buổi chiều đi. Sáng cuối tuần mình muốn ngủ.",
+     "id": "Sore saja. Akhir pekan pagi aku mau tidur."
+    }
+   },
+   {
+    "who": "b",
+    "z": "我也是！我每天都想睡覺。",
+    "py": "wǒ yě shì wǒ měi tiān dōu xiǎng shuì jiào",
+    "t": {
+     "ja": "ぼくもです！ぼくは毎日寝ていたいです。",
+     "en": "Me too! I want to sleep every day.",
+     "ko": "저도요! 저는 매일 자고 싶어요.",
+     "vi": "Mình cũng thế! Ngày nào mình cũng muốn ngủ.",
+     "id": "Aku juga! Aku tiap hari ingin tidur."
+    },
+    "act": "laugh"
+   },
+   {
+    "who": "q",
+    "z": "那我們下午三點見！",
+    "py": "nà wǒ men xià wǔ sān diǎn jiàn",
+    "t": {
+     "ja": "じゃあ、午後三時に会いましょう！",
+     "en": "Then see you at three in the afternoon!",
+     "ko": "그럼 오후 세 시에 만나요!",
+     "vi": "Vậy ba giờ chiều gặp nhé!",
+     "id": "Kalau begitu, sampai jumpa jam tiga sore!"
+    },
+    "act": "wave"
+   }
+  ]
+ },
+ {
+  "key": "u4:3",
+  "scene": "room",
+  "title": {
+   "zh": "我的筆在哪裡？",
+   "ja": "ぼくのペンはどこ？",
+   "en": "Where's my pen?",
+   "ko": "제 펜 어디 있어요?",
+   "vi": "Bút của mình ở đâu?",
+   "id": "Penaku di mana?"
+  },
+  "used": [
+   "上面",
+   "下面",
+   "這裡"
+  ],
+  "lines": [
+   {
+    "who": "b",
+    "act": "sad",
+    "z": "小藍，我的筆在哪裡？",
+    "py": "xiǎo lán wǒ de bǐ zài nǎ lǐ",
+    "t": {
+     "ja": "シャオラン、ぼくのペンはどこですか？",
+     "en": "Xiaolan, where's my pen?",
+     "ko": "샤오란, 제 펜 어디 있어요?",
+     "vi": "Xiaolan, bút của mình ở đâu?",
+     "id": "Xiaolan, penaku di mana?"
+    }
+   },
+   {
+    "who": "q",
+    "act": "think",
+    "z": "在桌子上面嗎？",
+    "py": "zài zhuō zi shàng miàn ma",
+    "t": {
+     "ja": "机の上にありますか？",
+     "en": "Is it on the desk?",
+     "ko": "책상 위에 있어요?",
+     "vi": "Có ở trên bàn không?",
+     "id": "Ada di atas meja?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "沒有，床下面也沒有。",
+    "py": "méi yǒu chuáng xià miàn yě méi yǒu",
+    "t": {
+     "ja": "ありません。ベッドの下にもありません。",
+     "en": "No. It's not under the bed either.",
+     "ko": "없어요. 침대 밑에도 없어요.",
+     "vi": "Không có, dưới gầm giường cũng không có.",
+     "id": "Tidak ada. Di bawah kasur juga tidak ada."
+    }
+   },
+   {
+    "who": "q",
+    "act": "laugh",
+    "z": "在這裡！在書的下面。",
+    "py": "zài zhè lǐ zài shū de xià miàn",
+    "t": {
+     "ja": "ここにありますよ！本の下です。",
+     "en": "Here it is! Under the book.",
+     "ko": "여기 있어요! 책 밑에 있어요.",
+     "vi": "Ở đây này! Ở dưới quyển sách.",
+     "id": "Di sini! Di bawah buku."
+    }
+   },
+   {
+    "who": "b",
+    "act": "happy",
+    "z": "謝謝你，小藍！",
+    "py": "xiè xie nǐ xiǎo lán",
+    "t": {
+     "ja": "ありがとう、シャオラン！",
+     "en": "Thanks, Xiaolan!",
+     "ko": "고마워요, 샤오란!",
+     "vi": "Cảm ơn Xiaolan!",
+     "id": "Terima kasih, Xiaolan!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u4:4",
+  "scene": "store",
+  "title": {
+   "zh": "多少錢？",
+   "ja": "いくらですか？",
+   "en": "How much is it?",
+   "ko": "얼마예요?",
+   "vi": "Bao nhiêu tiền?",
+   "id": "Berapa harganya?"
+  },
+  "used": [
+   "錢",
+   "塊",
+   "三",
+   "兩",
+   "十"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "這個麵包多少錢？",
+    "py": "zhè ge miàn bāo duō shǎo qián",
+    "t": {
+     "ja": "このパンはいくらですか？",
+     "en": "How much is this bread?",
+     "ko": "이 빵 얼마예요?",
+     "vi": "Bánh mì này bao nhiêu tiền?",
+     "id": "Roti ini berapa harganya?"
+    }
+   },
+   {
+    "who": "b",
+    "z": "一個三十塊。",
+    "py": "yí ge sān shí kuài",
+    "t": {
+     "ja": "一つ三十元です。",
+     "en": "Thirty dollars each.",
+     "ko": "한 개에 30위안이에요.",
+     "vi": "Một cái ba mươi tệ.",
+     "id": "Satu tiga puluh dolar."
+    }
+   },
+   {
+    "who": "q",
+    "z": "我買兩個。你呢？",
+    "py": "wǒ mǎi liǎng ge nǐ ne",
+    "t": {
+     "ja": "わたしは二つ買います。あなたは？",
+     "en": "I'll get two. What about you?",
+     "ko": "저는 두 개 살게요. 슝슝은요?",
+     "vi": "Mình mua hai cái. Còn bạn?",
+     "id": "Aku beli dua. Kamu?"
+    }
+   },
+   {
+    "who": "b",
+    "act": "sad",
+    "z": "我只有十塊。",
+    "py": "wǒ zhǐ yǒu shí kuài",
+    "t": {
+     "ja": "ぼくは十元しかありません。",
+     "en": "I only have ten dollars.",
+     "ko": "저는 10위안밖에 없어요.",
+     "vi": "Mình chỉ có mười tệ thôi.",
+     "id": "Aku cuma punya sepuluh dolar."
+    }
+   },
+   {
+    "who": "q",
+    "act": "laugh",
+    "z": "好吧，一個給你！",
+    "py": "hǎo ba yí ge gěi nǐ",
+    "t": {
+     "ja": "しょうがないですね。一つあげます！",
+     "en": "All right, one of them is for you!",
+     "ko": "알겠어요, 하나 줄게요!",
+     "vi": "Thôi được, cho bạn một cái!",
+     "id": "Ya sudah, satu buat kamu!"
+    }
+   }
+  ]
+ },
+ {
+  "key": "u4:5",
+  "scene": "restaurant",
+  "title": {
+   "zh": "這家店很好吃",
+   "ja": "このお店、おいしい",
+   "en": "This place is delicious",
+   "ko": "이 집 맛있어요",
+   "vi": "Quán này ngon lắm",
+   "id": "Tempat ini enak"
+  },
+  "focus": [
+   "很好吃",
+   "很好喝",
+   "很貴"
+  ],
+  "lines": [
+   {
+    "who": "q",
+    "z": "這家店的麵很好吃！",
+    "py": "zhè jiā diàn de miàn hěn hǎo chī",
+    "t": {
+     "ja": "このお店の麺、おいしいですね！",
+     "en": "The noodles here are delicious!",
+     "ko": "이 집 국수 맛있네요!",
+     "vi": "Mì ở quán này ngon quá!",
+     "id": "Mi di tempat ini enak!"
+    },
+    "act": "happy"
+   },
+   {
+    "who": "b",
+    "z": "對，湯也很好喝。",
+    "py": "duì tāng yě hěn hǎo hē",
+    "t": {
+     "ja": "はい、スープもおいしいです。",
+     "en": "Yes, the soup is good too.",
+     "ko": "네, 국물도 맛있어요.",
+     "vi": "Ừ, nước dùng cũng ngon.",
+     "id": "Iya, kuahnya juga enak."
+    }
+   },
+   {
+    "who": "q",
+    "z": "可是這裡很貴。",
+    "py": "kě shì zhè lǐ hěn guì",
+    "t": {
+     "ja": "でも、ここは高いですね。",
+     "en": "But it's expensive here.",
+     "ko": "그런데 여기 비싸요.",
+     "vi": "Nhưng ở đây đắt lắm.",
+     "id": "Tapi di sini mahal."
+    },
+    "act": "sad"
+   },
+   {
+    "who": "b",
+    "z": "沒關係，今天我爸爸請我們。",
+    "py": "méi guān xi jīn tiān wǒ bà ba qǐng wǒ men",
+    "t": {
+     "ja": "大丈夫です。今日は父がごちそうしてくれます。",
+     "en": "Don't worry, my dad is treating us today.",
+     "ko": "괜찮아요. 오늘은 우리 아빠가 사 주세요.",
+     "vi": "Không sao, hôm nay bố mình mời.",
+     "id": "Tidak apa-apa, hari ini ayahku yang traktir."
+    }
+   },
+   {
+    "who": "q",
+    "z": "真的嗎？謝謝你爸爸！",
+    "py": "zhēn de ma xiè xie nǐ bà ba",
+    "t": {
+     "ja": "本当ですか？お父さんにありがとうと伝えてください！",
+     "en": "Really? Please thank your dad!",
+     "ko": "정말요? 아버님께 감사하다고 전해 주세요!",
+     "vi": "Thật à? Cảm ơn bố bạn nhé!",
+     "id": "Benarkah? Terima kasih untuk ayahmu!"
+    },
+    "act": "happy"
+   }
+  ]
+ }
+]
