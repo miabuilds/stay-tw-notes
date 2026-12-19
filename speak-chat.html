@@ -464,7 +464,9 @@ function chEnter(){
   const k=curScene.char, c=CH_CHARS[k], x=CHX(k), bg=document.getElementById("chBg");
   document.body.classList.add("chmode");
   bg.style.backgroundImage="linear-gradient(180deg,"+c.c+" 0%,color-mix(in srgb,"+c.c+" 45%,#2a2420) 100%)";   // 圖還沒來(或載不到)時的底色
-  const im=new Image(); im.onload=function(){ if(curScene&&curScene.char===k) bg.style.backgroundImage="url(images/chars/"+k+"-bg.webp)"; }; im.src="images/chars/"+k+"-bg.webp";
+  const base="images/chars/"+k+"-bg.webp", own="images/chars/"+k+"-"+curScene.mission+"-bg.webp", mid=curScene.mission;   // 情境有自己的背景(<代號>-<情境>-bg.webp)就用,沒有就用角色那張
+  const put=function(u){ if(curScene&&curScene.char===k&&curScene.mission===mid) bg.style.backgroundImage="url("+u+")"; };
+  const im=new Image(); im.onload=function(){ put(own); }; im.onerror=function(){ const i2=new Image(); i2.onload=function(){ put(base); }; i2.src=base; }; im.src=own;
   document.getElementById("brand").textContent=c.n;
   main().innerHTML='<div class="chmis fold" id="chMis" onclick="this.classList.toggle(\'fold\')"></div><div class="chnar">'+esc((chMisNow()||{}).sc||x.scene)+'<div class="chnar-m" id="chNarM"></div></div><div class="chat" id="chat"></div>';
   if(_chFadeOb) _chFadeOb.disconnect(); _chFadeOb=new MutationObserver(chFade); _chFadeOb.observe(main(),{childList:true,subtree:true}); chFade();
