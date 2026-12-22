@@ -12,28 +12,28 @@
 // API ルート（functions/api/*）と HTML 以外は素通し。
 const META = {
   ja: {
-    title: "台湾華語スタディ StayTW — 繁体字・注音で学ぶ台湾の中国語｜TOCFL対応・無料アプリ",
-    desc: "日本語話者のための台湾華語（繁体字＋注音＋台湾読み）学習アプリ。単語・文法・フレーズ・模試、TOCFL L1〜6対応。登録不要・ブラウザで無料。iOSアプリも公開中。",
+    title: "台湾華語スタディ StayTW — 繁体字・注音で学ぶ台湾の中国語｜TOCFL対応・無料で始められる",
+    desc: "日本語話者のための台湾華語（繁体字＋注音・ピンイン＋台湾読み）学習アプリ。単語・文法・フレーズ・模試、TOCFL L1〜6対応。登録不要、無料で始められます。iOS・Androidアプリも公開中。",
     locale: "ja_JP",
   },
   en: {
-    title: "Taiwan Mandarin Study StayTW — Traditional Characters & Zhuyin | TOCFL, Free",
-    desc: "Learn Taiwanese Mandarin the way Taiwan actually reads: traditional characters, Zhuyin, native audio. Vocabulary, grammar, phrases and mock exams for TOCFL 1-6. Free in your browser, iOS app available.",
+    title: "Taiwan Mandarin Study StayTW — Traditional Characters & Zhuyin | TOCFL, Free to start",
+    desc: "Learn Taiwanese Mandarin the way Taiwan actually reads: traditional characters, Zhuyin or Pinyin, native audio. Vocabulary, grammar, phrases and mock exams for TOCFL 1-6. Free to start in your browser, with iOS and Android apps.",
     locale: "en_US",
   },
   ko: {
-    title: "대만 화어 스터디 StayTW — 번체자·주음으로 배우는 대만 중국어 | TOCFL 대응·무료",
-    desc: "번체자＋주음＋대만식 발음으로 배우는 대만 중국어. 단어·문법·회화·모의고사, TOCFL 1~6급 대응. 가입 없이 브라우저에서 무료, iOS 앱도 있습니다.",
+    title: "대만 화어 스터디 StayTW — 번체자·주음으로 배우는 대만 중국어 | TOCFL 대응·무료로 시작",
+    desc: "번체자＋주음·병음＋대만식 발음으로 배우는 대만 중국어. 단어·문법·회화·모의고사, TOCFL 1~6급 대응. 가입 없이 무료로 시작할 수 있어요. iOS·Android 앱도 있습니다.",
     locale: "ko_KR",
   },
   vi: {
-    title: "StayTW — Học tiếng Trung Đài Loan: chữ phồn thể, Zhuyin, phát âm Đài Loan | TOCFL, Miễn phí",
-    desc: "Học tiếng Trung đúng cách người Đài Loan dùng: chữ phồn thể, Zhuyin (ㄅㄆㄇ), âm thanh người bản xứ. Từ vựng, ngữ pháp, câu giao tiếp, thi thử TOCFL 1-6. Giao diện tiếng Việt, miễn phí trên trình duyệt, có app iOS.",
+    title: "StayTW — Học tiếng Trung Đài Loan: chữ phồn thể, Zhuyin, phát âm Đài Loan | TOCFL, bắt đầu miễn phí",
+    desc: "Học tiếng Trung đúng cách người Đài Loan dùng: chữ phồn thể, Zhuyin (ㄅㄆㄇ) hoặc Pinyin, âm thanh người bản xứ. Từ vựng, ngữ pháp, câu giao tiếp, thi thử TOCFL 1-6. Giao diện tiếng Việt, bắt đầu miễn phí trên trình duyệt, có app iOS và Android.",
     locale: "vi_VN",
   },
   id: {
-    title: "StayTW — Belajar Mandarin Taiwan: karakter tradisional, Zhuyin, pelafalan Taiwan | TOCFL, Gratis",
-    desc: "Belajar Mandarin seperti yang dipakai di Taiwan: karakter tradisional, Zhuyin (ㄅㄆㄇ), audio penutur asli. Kosakata, tata bahasa, frasa, ujian latihan TOCFL 1-6. Antarmuka bahasa Indonesia, gratis di browser, ada aplikasi iOS.",
+    title: "StayTW — Belajar Mandarin Taiwan: karakter tradisional, Zhuyin, pelafalan Taiwan | TOCFL, mulai gratis",
+    desc: "Belajar Mandarin seperti yang dipakai di Taiwan: karakter tradisional, Zhuyin (ㄅㄆㄇ) atau Pinyin, audio penutur asli. Kosakata, tata bahasa, frasa, ujian latihan TOCFL 1-6. Antarmuka bahasa Indonesia, mulai gratis di browser, ada aplikasi iOS dan Android.",
     locale: "id_ID",
   },
 };

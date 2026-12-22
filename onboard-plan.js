@@ -201,7 +201,7 @@ const OnboardPlan = (() => {
     persona = p || "";
     const t = L();
     render(0, `
-      <div class="ob2-stage"><span class="ob2-dial" aria-hidden="true"><i></i><i></i><b></b></span><img src="images/bear.svg" alt="" style="width:104px;height:auto"></div>
+      <div class="ob2-stage"><span class="ob2-dial" aria-hidden="true"><i></i><i></i><b></b></span><img src="images/v2/e4-plan.webp" alt="" style="width:104px;height:auto"></div>
       <h3 class="ob2-h">${esc(t.q)}</h3>
       <p class="ob2-d">${esc(t.qd)}</p>
       <div class="ob2-opts">${MINS.map((m, i) => `<button class="ob2-opt" type="button" onclick="OnboardPlan.pick(${m}, this)"><b>${esc(fill(t.m, { n: m }))}</b><span>${esc(t.lv[i])}</span><i class="ck" aria-hidden="true">✓</i></button>`).join("")}</div>

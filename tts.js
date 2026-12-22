@@ -198,10 +198,28 @@ const TTS = (() => {
 
   function setRate(r){ SPD = Math.max(0.5, Math.min(2, +r || 1)); try { localStorage.setItem("stw_tts_rate", SPD); } catch (e) {} if (audioEl) { try { audioEl.defaultPlaybackRate = SPD; audioEl.playbackRate = SPD; } catch (e) {} } }
   function getRate(){ return SPD; }
+  // 指定した音檔（audio/tts/<f>）をそのまま鳴らす。中国語以外（聞いて覚える単語の「母語の意味」）用。
+  // 中国語の音声と同じ audioEl を使う（iOS のロック画面再生・自動再生の許可を引き継ぐため）。
+  // 読めなくても裝置語音には落とさない（中国語の声で日本語を読ませない）→ そのまま onend。
+  function playFile(f, onend) {
+    if (!audioEl || !f) return false;
+    if ("speechSynthesis" in window && speechSynthesis.speaking) speechSynthesis.cancel();
+    const _r = Math.max(1, SPD);   // 母語は遅くしない（0.5x の日本語は聞きづらい）
+    try { audioEl.defaultPlaybackRate = _r; } catch (e) {}
+    audioEl.onended = () => { if (onend) onend(); };
+    audioEl.onerror = () => { if (onend) onend(); };
+    audioEl.src = TTS_BASE + "audio/tts/" + f;
+    audioEl.dataset.f = f;
+    try { audioEl.playbackRate = _r; } catch (e) {}
+    const myToken = ++playToken;
+    const p = audioEl.play();
+    if (p && p.then) p.then(() => { if (myToken !== playToken) { try { audioEl.pause(); } catch (e) {} } }).catch(() => {});
+    return true;
+  }
   // 事前生成 mp3 があるか（「用聽的背」は mp3 のみ再生する方針なので、無い語を除外するのに使う）
   function has(text) { return !!(MANIFEST && text && MANIFEST[text]); }
   function ready() { return !!MANIFEST; }
-  return { speak, speakKey, stop, options, setVoice, currentURI, refresh, setRate, getRate, has, ready };
+  return { speak, speakKey, stop, options, setVoice, currentURI, refresh, setRate, getRate, has, ready, playFile };
 })();
 // 既存コードとの互換用グローバル
 // ★重要：TTS は const 宣言なので window に自動では乗らない。全画面の一時停止は

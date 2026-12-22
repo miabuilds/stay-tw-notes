@@ -70,14 +70,14 @@ html[data-fs="xlarge"] .tsk,html[data-fs="xxlarge"] .tsk{gap:9px}
 .tsk-cast{position:absolute;left:0;right:0;bottom:3%;height:60%;display:flex;justify-content:space-between;padding:0 8%}
 .tsk-ch{position:relative;height:100%;aspect-ratio:1;transition:transform .35s cubic-bezier(.3,1.4,.5,1),filter .3s}
 .tsk-body{width:100%;height:100%;transform-origin:50% 95%}
-.tsk-body svg{width:100%;height:100%;display:block}
+.tsk-body svg,.tsk-body .tsa{width:100%;height:100%;display:block}
 .tsk-q .tsk-body{transform:scaleX(-1)}
 .tsa .tsa-mo,.tsa .tsa-wu,.tsa .tsa-ec,.tsa .tsa-eb{display:none}
 .tsa.talk .tsa-mo{display:inline}.tsa.talk .tsa-mc{display:none}
 .tsa.wv .tsa-wu{display:inline}.tsa.wv .tsa-wd{display:none}
 .tsa.hp .tsa-ec{display:inline}.tsa.hp .tsa-eo{display:none}
 .tsa.bl:not(.hp) .tsa-eb{display:inline}.tsa.bl:not(.hp) .tsa-eo{display:none}
-.tsa .tsa-body{animation:tskBreath 3s ease-in-out infinite;transform-origin:70px 130px}
+.tsa .tsa-body{animation:tskBreath 3s ease-in-out infinite}
 .tsa .tsa-wave{animation:tskWave .5s ease-in-out infinite;transform-origin:102px 92px}
 .tsk.paused .tsa .tsa-body,.tsk.paused .tsa .tsa-wave{animation-play-state:paused}
 .tsk.playing[data-who="b"] .tsk-q,.tsk.playing[data-who="q"] .tsk-b{filter:saturate(.8) brightness(.96);transform:scale(.94)}
@@ -208,7 +208,7 @@ html[data-fs="xlarge"] .tsk,html[data-fs="xxlarge"] .tsk{gap:9px}
       tick();
     });
   }
-  const svg = (w) => cur && cur.el[w] && cur.el[w].querySelector("svg");
+  const svg = (w) => cur && cur.el[w] && cur.el[w].querySelector(".tsa");   // 12/21 角色改成圖片(.tsa 外框)
   function mouth(w, o) { const s = svg(w); if (s) s.classList.toggle("talk", !!o); }
   function blinkLoop(S, w) {
     const go = () => {

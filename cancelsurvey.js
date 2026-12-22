@@ -66,12 +66,15 @@
     bg.querySelector("#csSkip").addEventListener("click", () => { post(session, { skip: true, lang: lang() }); close(); });
     bg.querySelector("#csSend").addEventListener("click", () => {
       if (!pick) return;
-      post(session, { reason: pick, note: bg.querySelector("#csNote").value, lang: lang() }); close();
+      const pr = post(session, { reason: pick, note: bg.querySelector("#csNote").value, lang: lang() }); close();
+      // 取消後的限時價(winback.js):後端回 winback 就接著告訴他
+      try { if (pr && pr.then) pr.then((r) => (r && r.ok ? r.json() : null)).then((d) => { if (d && d.winback && window.Winback) setTimeout(() => Winback.show(d.winback, true), 900); }).catch(() => {}); } catch (e) {}
       try { if (typeof showToast === "function") showToast(L.thanks); } catch (e) {}
     });
   }
   // 測驗/闖關進行中不打斷:等回到面板才跳;最多等 10 分鐘,這次沒跳下次開再問。
   function maybe(me, session) {
+    try { if (me && me.winback && !me.cancelAsk && !me.premium && window.Winback) Winback.maybe(me.winback); } catch (e) {}   // 限時價期間內的提醒
     if (shown || !me || !me.cancelAsk || !session) return;
     shown = true; let tries = 0;
     const tick = () => {

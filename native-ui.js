@@ -61,7 +61,7 @@
     m.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(24,20,17,.94);display:flex;align-items:center;justify-content:center;padding:24px;font:500 15px/1.7 ' + FONT;
     var card = document.createElement('div');
     card.style.cssText = 'background:#fff;color:#1C1C1E;border-radius:18px;max-width:340px;width:100%;padding:24px 22px;text-align:center';
-    var img = document.createElement('img'); img.src = 'images/bear.svg'; img.alt = ''; img.style.cssText = 'width:84px;height:auto;margin-bottom:10px';
+    var img = document.createElement('img'); img.src = 'images/v2/e3-update.webp'; img.alt = ''; img.style.cssText = 'width:84px;height:auto;margin-bottom:10px';
     var h = document.createElement('div'); h.style.cssText = 'font-size:17px;font-weight:800;margin-bottom:6px'; h.textContent = T('updForceTitle', '最新版に更新してください');
     var p = document.createElement('div'); p.style.cssText = 'font-size:13.5px;color:#6A6A6A;margin-bottom:16px'; p.textContent = T('updForceDesc', 'このバージョンには更新しないと直らない問題があります。30秒ほどで終わります。');
     var b = document.createElement('button'); b.textContent = T('updBtn', '更新する');

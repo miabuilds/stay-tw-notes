@@ -13,18 +13,23 @@ const ExamWidget = (() => {
   const L = () => { try { const l = twGetLang(); return S[l] ? l : "en"; } catch (e) { return "en"; } };
   const S = {
     ja: { uY: "年", uM: "月", uD: "日", exUnset: "未設定", exChange: "変更する", exNeed: "年・月・日をすべて選んでください", exPast: "今日より前の日は選べません", exAsk: "TOCFL を申し込みましたか？受験日を入れると、ホームとウィジェットに残り日数が出ます。", exSave: "保存", exLabel: "TOCFL の受験日", exNote: "受験日を入れると、ホームに残り日数が出ます。", exClear: "消す", exLeft: "TOCFL まで", exDays: "日", exToday: "今日が TOCFL の受験日です。落ち着いていきましょう", exSet: "受験日を設定", exSaved: "受験日を保存しました", exCleared: "受験日を消しました",
+      wLv: "「今日の一語」のレベル", wLvAuto: "学習中のレベルに合わせる", wLvNote: "ウィジェットに出す単語のレベルです。学習中のレベルと別にできます。変えたあと、ウィジェットに反映されるまで少し時間がかかることがあります。",
       wTitle: "ホーム画面ウィジェット", wSub: "今日の一語・連続学習・受験日カウントダウンをホーム画面に置けます。", wHow: "追加のしかた", wTag: "NEW", wBtn: "追加のしかたを見る",
       wSteps: ["ホーム画面の何もないところを長押しします", "左上の「編集」→「ウィジェットを追加」を押します（古い iOS は左上の「＋」）", "「StayTW」を検索して選びます", "置きたい種類と大きさを選んで「ウィジェットを追加」を押します"], wNote: "3 種類あります：今日の一語／連続学習／受験日カウントダウン。", ok: "閉じる" },
     en: { uY: "Year", uM: "Month", uD: "Day", exUnset: "Not set", exChange: "Change", exNeed: "Please choose the year, month and day", exPast: "Please choose today or a later date", exAsk: "Signed up for TOCFL? Enter your test date and we’ll count down the days on Home and in the widget.", exSave: "Save", exLabel: "TOCFL test date", exNote: "Enter your test date to see the days left on Home.", exClear: "Clear", exLeft: "Until TOCFL", exDays: "days", exToday: "Today is your TOCFL test. You've got this", exSet: "Set test date", exSaved: "Test date saved", exCleared: "Test date cleared",
+      wLv: "Word of the Day level", wLvAuto: "Same as my study level", wLvNote: "Choose which level the widget takes its words from. It can be different from the level you are studying. The widget may take a moment to update after you change this.",
       wTitle: "Home Screen widgets", wSub: "Put Word of the Day, your streak, and your test countdown on the Home Screen.", wHow: "How to add", wTag: "NEW", wBtn: "See how to add",
       wSteps: ["Touch and hold an empty area on the Home Screen", "Tap Edit at the top left, then Add Widget (on older iOS, tap the + button)", "Search for “StayTW” and select it", "Pick a widget and size, then tap Add Widget"], wNote: "There are three: Word of the Day, Streak, and Test Countdown.", ok: "Close" },
     ko: { uY: "년", uM: "월", uD: "일", exUnset: "미설정", exChange: "변경", exNeed: "연·월·일을 모두 선택해 주세요", exPast: "오늘 이전 날짜는 선택할 수 없어요", exAsk: "TOCFL에 접수하셨나요? 시험일을 입력하면 홈과 위젯에 남은 날짜가 표시됩니다.", exSave: "저장", exLabel: "TOCFL 시험일", exNote: "시험일을 입력하면 홈에 남은 날짜가 표시됩니다.", exClear: "지우기", exLeft: "TOCFL까지", exDays: "일", exToday: "오늘이 TOCFL 시험일이에요. 차분하게 해 봐요", exSet: "시험일 설정", exSaved: "시험일을 저장했어요", exCleared: "시험일을 지웠어요",
+      wLv: "‘오늘의 단어’ 레벨", wLvAuto: "학습 중인 레벨과 같게", wLvNote: "위젯에 나오는 단어의 레벨입니다. 학습 중인 레벨과 다르게 설정할 수 있어요. 변경 후 위젯에 반영되기까지 시간이 조금 걸릴 수 있어요.",
       wTitle: "홈 화면 위젯", wSub: "오늘의 단어, 연속 학습, 시험 카운트다운을 홈 화면에 둘 수 있어요.", wHow: "추가하는 방법", wTag: "NEW", wBtn: "추가하는 방법 보기",
       wSteps: ["홈 화면의 빈 곳을 길게 누릅니다", "왼쪽 위의 ‘편집’ → ‘위젯 추가’를 누릅니다(이전 iOS는 왼쪽 위 ‘+’)", "‘StayTW’를 검색해 선택합니다", "원하는 종류와 크기를 고르고 ‘위젯 추가’를 누릅니다"], wNote: "세 가지가 있어요: 오늘의 단어 / 연속 학습 / 시험 카운트다운.", ok: "닫기" },
     vi: { uY: "Năm", uM: "Tháng", uD: "Ngày", exUnset: "Chưa đặt", exChange: "Thay đổi", exNeed: "Hãy chọn đủ năm, tháng và ngày", exPast: "Hãy chọn hôm nay hoặc ngày sau đó", exAsk: "Bạn đã đăng ký thi TOCFL chưa? Nhập ngày thi để đếm ngược ở Trang chủ và trên tiện ích.", exSave: "Lưu", exLabel: "Ngày thi TOCFL", exNote: "Nhập ngày thi để xem số ngày còn lại ở Trang chủ.", exClear: "Xóa", exLeft: "Đến kỳ thi TOCFL", exDays: "ngày", exToday: "Hôm nay là ngày thi TOCFL. Bình tĩnh làm bài nhé", exSet: "Đặt ngày thi", exSaved: "Đã lưu ngày thi", exCleared: "Đã xóa ngày thi",
+      wLv: "Cấp độ của “Từ hôm nay”", wLvAuto: "Giống cấp độ đang học", wLvNote: "Chọn cấp độ từ vựng hiển thị trên tiện ích. Có thể khác với cấp độ bạn đang học. Sau khi đổi, tiện ích có thể cần một lúc để cập nhật.",
       wTitle: "Tiện ích Màn hình chính", wSub: "Đặt Từ hôm nay, chuỗi ngày học và đếm ngược ngày thi ra Màn hình chính.", wHow: "Cách thêm", wTag: "NEW", wBtn: "Xem cách thêm",
       wSteps: ["Chạm và giữ vào chỗ trống trên Màn hình chính", "Chạm Sửa ở góc trên bên trái, rồi Thêm tiện ích (iOS cũ: chạm nút +)", "Tìm “StayTW” và chọn", "Chọn loại và kích cỡ, rồi chạm Thêm tiện ích"], wNote: "Có ba loại: Từ hôm nay / Chuỗi ngày học / Đếm ngược ngày thi.", ok: "Đóng" },
     id: { uY: "Tahun", uM: "Bulan", uD: "Tanggal", exUnset: "Belum diatur", exChange: "Ubah", exNeed: "Pilih tahun, bulan, dan tanggal", exPast: "Pilih hari ini atau tanggal setelahnya", exAsk: "Sudah daftar TOCFL? Isi tanggal ujian, dan sisa harinya akan muncul di Beranda dan widget.", exSave: "Simpan", exLabel: "Tanggal ujian TOCFL", exNote: "Isi tanggal ujian untuk melihat sisa hari di Beranda.", exClear: "Hapus", exLeft: "Menuju TOCFL", exDays: "hari", exToday: "Hari ini ujian TOCFL-mu. Tetap tenang ya", exSet: "Atur tanggal ujian", exSaved: "Tanggal ujian disimpan", exCleared: "Tanggal ujian dihapus",
+      wLv: "Level “Kata Hari Ini”", wLvAuto: "Sama dengan level belajar saya", wLvNote: "Pilih level kata yang tampil di widget. Boleh berbeda dari level yang sedang kamu pelajari. Setelah diubah, widget mungkin perlu beberapa saat untuk diperbarui.",
       wTitle: "Widget Layar Utama", wSub: "Taruh Kata Hari Ini, runtun belajar, dan hitung mundur ujian di Layar Utama.", wHow: "Cara menambahkan", wTag: "NEW", wBtn: "Lihat cara menambahkan",
       wSteps: ["Sentuh dan tahan area kosong di Layar Utama", "Ketuk Edit di kiri atas, lalu Tambah Widget (iOS lama: ketuk tombol +)", "Cari “StayTW” lalu pilih", "Pilih jenis dan ukuran, lalu ketuk Tambah Widget"], wNote: "Ada tiga: Kata Hari Ini / Runtun Belajar / Hitung Mundur Ujian.", ok: "Tutup" },
   };
@@ -116,9 +121,12 @@ const ExamWidget = (() => {
     const n = diff(s.r2);
     return { k: "open", txt: n === 0 ? T("regLast") : T("regOpen").replace("{d}", md(s.r2)).replace("{n}", n) };
   }
+  const JA_KANJI = { "橫": "横", "濱": "浜", "霸": "覇", "廣": "広", "學": "学", "國": "国" };
   function places(p) {
     if (!p || !p.length) return "";
     const sep = /^(ja|ko)$/.test(L()) ? "・" : ", ";
+    // 会場名は官方サイトの繁体字のまま届く。日本語 UI では日本の字体に(那霸→那覇、橫濱→横浜、廣島→広島)
+    if (L() === "ja") p = p.map((x) => String(x).replace(/[橫濱霸廣學國]/g, (c) => JA_KANJI[c]));
     return p.slice(0, 3).join(sep) + (p.length > 3 ? " " + T("nxMore").replace("{n}", p.length - 3) : "");
   }
   function regLines(g) {
@@ -168,6 +176,16 @@ const ExamWidget = (() => {
   }
 
   // ── ウィジェット案内 ──
+  // 小工具「今日一字」要顯示哪一級(2026-12-05 Mia):空字串=跟著學習中的級別。只有帶六級字表的新版 App 才出現這個選項。
+  const K_WLV = "stw_widget_level", WLV = ["l1", "l2", "l3", "l4", "l5", "l6"];
+  function levelOK() { const n = window.STAYTW_NATIVE; return widgetOK() && !!n.widgetLevels; }
+  function getWLevel() { try { const v = localStorage.getItem(K_WLV) || ""; return WLV.indexOf(v) >= 0 ? v : ""; } catch (e) { return ""; } }
+  function setWLevel(v) {
+    v = WLV.indexOf(v) >= 0 ? v : "";
+    try { v ? localStorage.setItem(K_WLV, v) : localStorage.removeItem(K_WLV); } catch (e) {}
+    // 馬上告訴 App(它會寫給小工具並叫小工具重畫);App 之後每次開啟也會自己再讀一次
+    try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: "WIDGET_PREFS", payload: { lang: twGetLang(), level: v || localStorage.getItem("stw-level") || "l1" } })); } catch (e) {}
+  }
   function widgetOK() { const n = window.STAYTW_NATIVE; return !!(n && n.isNativeApp && n.platform === "ios" && n.widgets); }
   function tipSeen() { try { return localStorage.getItem(K_TIP) === "1"; } catch (e) { return true; } }
   function dismissTip() { try { localStorage.setItem(K_TIP, "1"); } catch (e) {} try { if (typeof PA !== "undefined") PA.render(); } catch (e) {} }
@@ -238,6 +256,9 @@ const ExamWidget = (() => {
   function closeHow() { const m = document.getElementById("ewHow"); if (m) { m.remove(); try { if (typeof PA !== "undefined") PA.render(); } catch (e) {} return true; } return false; }
 
   /** ハブに差し込むカード（残り日数 ＋ ウィジェット案内）。出すものが無ければ空文字。 */
+  function wantsExam() {
+    try { return localStorage.getItem("stw_persona") === "exam"; } catch (e) { return false; }
+  }
   function card() {
     let out = "";
     const n = daysLeft();
@@ -246,7 +267,8 @@ const ExamWidget = (() => {
         ? `<div class="ew-exam"><div class="ew-exam-t">${esc(T("exToday"))}</div></div>`
         : `<div class="ew-exam" onclick="ExamWidget.openSetter()"><div class="ew-exam-l"><b>${esc(T("exLeft"))}</b><span>${esc(fmt(getDay()))}</span>${ownRegLine()}</div><div class="ew-exam-n">${n}<small>${esc(T("exDays"))}</small></div></div>`;
       loadDates();
-    } else {
+    } else if (wantsExam()) {
+      // 首頁精簡(12/22):沒設考試日、目的也不是考試的人,不在首頁放 TOCFL 日程卡(模試頁、設定裡照樣有)
       out += officialCard();
     }
     if (widgetOK() && !tipSeen()) {
@@ -276,7 +298,9 @@ const ExamWidget = (() => {
       w.hidden = !widgetOK();
       if (widgetOK()) w.innerHTML = `<label>${esc(T("wTitle"))}</label>
         <button class="btn" style="width:100%" onclick="ExamWidget.openHow()">${esc(T("wBtn"))}</button>
-        <p class="set-note">${esc(T("wSub"))}</p>`;
+        <p class="set-note">${esc(T("wSub"))}</p>` + (levelOK() ? `<label for="ewWLv" style="margin-top:14px">${esc(T("wLv"))}</label>
+        <div class="ew-sel"><select id="ewWLv" onchange="ExamWidget.setWLevel(this.value)"><option value="">${esc(T("wLvAuto"))}</option>${WLV.map((x, i) => `<option value="${x}" ${getWLevel() === x ? "selected" : ""}>Level ${i + 1}</option>`).join("")}</select></div>
+        <p class="set-note" style="margin-top:8px">${esc(T("wLvNote"))}</p>` : "");
     }
   }
 
@@ -334,6 +358,6 @@ const ExamWidget = (() => {
     document.head.appendChild(st);
   } catch (e) {}
 
-  return { card, paintSettings, setDay, getDay, daysLeft, openHow, closeHow, dismissTip, widgetOK, openSetter, saveSetter, fixDays, setRegion, hideOfficial, showOfficial, pick };
+  return { card, paintSettings, setDay, getDay, daysLeft, openHow, closeHow, dismissTip, widgetOK, openSetter, saveSetter, fixDays, setRegion, hideOfficial, showOfficial, pick, setWLevel, getWLevel };
 })();
 if (typeof window !== "undefined") window.ExamWidget = ExamWidget;   // const は window に乗らない

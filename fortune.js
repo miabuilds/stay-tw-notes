@@ -164,7 +164,7 @@ const Fortune = (() => {
         </div>
         <div class="fo-tx">
           <div class="fo-t">${esc(T("foCheckIn", "今日の運勢を引く"))}</div>
-          <div class="fo-d">${esc(T("foCheckInSub", "打卡して、きょうの宜・忌と幸運の一字を見る"))}</div>
+          <div class="fo-d">${esc(T("foCheckInSub", "チェックインして、きょうの宜・忌と幸運の一字を見る"))}</div>
         </div>
       </button>`;
     }
@@ -184,7 +184,7 @@ const Fortune = (() => {
         <div class="fo-no"><span>第</span><b>${esc(cnNum(f.no))}</b><span>籤</span></div>
         <div class="fo-rank-wrap">
           <span class="fo-rank fo-${f.rank.k}">${f.rank.z}</span>
-          <span class="fo-count">${esc(T("foDays", "打卡 {n} 日目").replace("{n}", String(n)))}</span>
+          <span class="fo-count">${esc(T("foDays", "チェックイン {n} 日目").replace("{n}", String(n)))}</span>
         </div>
         <div class="fo-seal">平安</div>
       </div>

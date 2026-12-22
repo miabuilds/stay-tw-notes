@@ -24,8 +24,60 @@ const WhatsNew = (() => {
   };
 
   // 最前面是最新的。pages 每頁：demo=上半示意、各語言 [標題, 說明]
-  const OLD_NID = "2026-12-15";
+  const OLD_NID = "2026-12-21b";
   const NEWS = [
+    {
+      // 2026-12-22 熊改版（ChatGPT 風格新圖、小劇場加背景）＋單字卡左右滑（照 StayJP）
+      nid: "2026-12-22",
+      pages: [
+        { demo: "swipe",
+          ja: ["単語カードは左右スワイプで", "覚えた語は右へ、わからない語は左へスワイプ。ボタンを押さなくても、テンポよく次のカードに進めます。タップで裏返すのは今まで通りです。"],
+          en: ["Swipe through your flashcards", "Swipe right if you know the word, left if you don't. No buttons needed, so you can keep a quick rhythm. Tapping still flips the card."],
+          ko: ["단어 카드를 좌우로 밀어서", "아는 단어는 오른쪽, 모르는 단어는 왼쪽으로 밀어 주세요. 버튼을 누르지 않아도 빠르게 다음 카드로 넘어가요. 탭하면 지금처럼 뒤집혀요."],
+          vi: ["Vuốt thẻ từ sang trái hoặc phải", "Biết từ thì vuốt sang phải, chưa biết thì vuốt sang trái. Không cần bấm nút, học nhanh và đều nhịp hơn. Chạm vào thẻ vẫn lật như trước."],
+          id: ["Geser kartu kosakata ke kiri atau kanan", "Geser ke kanan kalau sudah tahu, ke kiri kalau belum. Tanpa tombol, jadi ritme belajarmu tetap cepat. Ketuk kartu tetap membaliknya seperti biasa."] },
+        { demo: "bear",
+          ja: ["クマが新しくなりました", "ロゴ、ホーム、学習パス、レッスン前のミニ劇場のクマを描き直しました。ミニ劇場には背景もつきました。アプリのアイコンは次のアップデートで新しくなります。"],
+          en: ["Our bear has a fresh new look", "The bear on the logo, home screen, learning path and pre-lesson skits has been redrawn, and the skits now have backgrounds. The app icon changes in the next app update."],
+          ko: ["곰이 새로워졌어요", "로고, 홈, 학습 경로, 레슨 전 미니 상황극의 곰을 새로 그렸어요. 상황극에는 배경도 생겼어요. 앱 아이콘은 다음 앱 업데이트에서 바뀌어요."],
+          vi: ["Chú gấu có diện mạo mới", "Chú gấu ở logo, trang chủ, lộ trình học và tiểu phẩm trước bài học đã được vẽ lại, tiểu phẩm giờ có cả hình nền. Biểu tượng ứng dụng sẽ đổi ở bản cập nhật tới."],
+          id: ["Beruang kami tampil baru", "Beruang di logo, beranda, jalur belajar, dan sandiwara sebelum pelajaran digambar ulang, dan sandiwaranya kini punya latar. Ikon aplikasi berganti di pembaruan aplikasi berikutnya."] },
+      ],
+    },
+    {
+      // 2026-12-21 回饋 #63：聽單字也唸出母語意思（日英韓預錄；越印沒有錄音 → langs で出さない）
+      nid: "2026-12-21b", langs: ["ja", "en", "ko"],
+      pages: [
+        { demo: "sound",
+          ja: ["「聞いて覚える単語」で意味も読み上げ", "設定の「意味も読み上げる」をオンにすると、中国語 → 日本語の意味 → 例文の順に流れます。ラジオのように流しっぱなしで、家事や移動中でも覚えられます。"],
+          en: ["Listen & learn now reads the meaning too", "Turn on “Read the meaning aloud too” in its settings, and you'll hear the Chinese word, then its English meaning, then the example. Leave it playing like a radio while you do other things."],
+          ko: ["‘듣기로 단어 외우기’에서 뜻도 읽어 줘요", "설정에서 ‘뜻도 읽어 주기’를 켜면 중국어 → 한국어 뜻 → 예문 순서로 들려줘요. 라디오처럼 틀어 두고 집안일이나 이동 중에도 외울 수 있어요."] },
+      ],
+    },
+    {
+      // 2026-12-21 怡君・語彤の声を華測(TOCFL)聽力錄音ふうの標準発音に(Mia:免費場数の変更は公告しない)
+      nid: "2026-12-21",
+      pages: [
+        { demo: "sound",
+          ja: ["AI 会話：怡君と語彤の発音を TOCFL の標準に", "怡君と語彤の声を、TOCFL のリスニング音声のような標準的な台湾華語の発音に変えました。そり舌音（zh・ch・sh・r）と声調がはっきり聞き取れます。"],
+          en: ["AI conversation: TOCFL-standard pronunciation for Yijun and Yutong", "Yijun and Yutong now speak standard Taiwan Mandarin, like a TOCFL listening recording: retroflex sounds (zh, ch, sh, r) and tones are clear and easy to follow."],
+          ko: ["AI 회화: 이쥔·위퉁의 발음을 TOCFL 표준으로", "이쥔과 위퉁의 목소리를 TOCFL 듣기 음성처럼 표준 대만 중국어 발음으로 바꿨어요. 권설음(zh·ch·sh·r)과 성조가 또렷하게 들려요."],
+          vi: ["Hội thoại AI: Yijun và Yutong phát âm chuẩn TOCFL", "Giọng của Yijun và Yutong đã đổi sang phát âm tiếng Trung Đài Loan chuẩn, giống bài nghe TOCFL: âm uốn lưỡi (zh, ch, sh, r) và thanh điệu rõ ràng hơn."],
+          id: ["Percakapan AI: pelafalan standar TOCFL untuk Yijun dan Yutong", "Suara Yijun dan Yutong kini memakai pelafalan Mandarin Taiwan standar, seperti rekaman listening TOCFL: bunyi retrofleks (zh, ch, sh, r) dan nadanya terdengar jelas."] },
+      ],
+    },
+    {
+      // 2026-12-19 角色聊天(怡君／語彤／阿哲):選情境、表情跟著換、戀愛情境
+      nid: "2026-12-19",
+      pages: [
+        { demo: "chars", web: {"ja": "恋愛シチュエーションもあります。", "en": " There are romance situations too.", "ko": " 연애 상황도 있어요.", "vi": " Có cả tình huống hẹn hò.", "id": " Ada juga situasi romantis."},
+          ja: ["キャラクターと会話できます", "AI 会話に、ドリンク店の怡君、大学生の語彤、会社の先輩の阿哲が登場。シチュエーションを選んで話すと、相手の表情も変わります。"],
+          en: ["Chat with characters", "AI conversation now has three characters: Yijun at the drink shop, Yutong the student, and A-Zhe at the office. Pick a situation and talk; their expressions change as you chat."],
+          ko: ["캐릭터와 대화할 수 있어요", "AI 회화에 음료 가게 직원 이쥔, 대학생 위퉁, 회사 선배 아저가 등장했어요. 상황을 골라 대화하면 상대의 표정도 바뀌어요."],
+          vi: ["Trò chuyện với nhân vật", "Hội thoại AI có thêm ba nhân vật: Yijun ở quán trà sữa, Yutong là sinh viên, A-Zhe là đồng nghiệp. Chọn tình huống rồi trò chuyện, nét mặt của họ sẽ thay đổi theo."],
+          id: ["Ngobrol dengan karakter", "Percakapan AI kini punya tiga karakter: Yijun di kedai minuman, Yutong si mahasiswi, dan A-Zhe di kantor. Pilih situasi lalu mengobrol, ekspresi mereka ikut berubah."] },
+      ],
+    },
     {
       // 2026-12-18 Mia：「有更新或修復，user 打開 app 時要跳顯示」。12/15 那則還沒看過的人，下面會接在後面一起看
       nid: "2026-12-18", kind: "fix",
@@ -70,7 +122,9 @@ const WhatsNew = (() => {
     },
   ];
 
-  try { if (localStorage.getItem(K) !== OLD_NID && NEWS[1]) { NEWS[0].pages = NEWS[0].pages.concat(NEWS[1].pages); NEWS[0].kind = ""; } } catch (e) {}
+  // langs 指定のある告知は、その言語の画面でだけ出す（使えない機能は告知しない）
+  try { const lg = L(); for (let i = NEWS.length - 1; i >= 0; i--) if (NEWS[i].langs && NEWS[i].langs.indexOf(lg) < 0) NEWS.splice(i, 1); } catch (e) {}
+  try { if (NEWS[1] && localStorage.getItem(K) !== NEWS[1].nid) { NEWS[0].pages = NEWS[0].pages.concat(NEWS[1].pages); NEWS[0].kind = ""; } } catch (e) {}
   function seen() { try { return localStorage.getItem(K) || ""; } catch (e) { return ""; } }
   function brandNew() {
     const any = (k) => { try { const v = localStorage.getItem(k); return !!v && v !== "[]" && v !== "{}"; } catch (e) { return false; } };
@@ -131,6 +185,8 @@ const WhatsNew = (() => {
 .wn2-skit .sc>svg{position:absolute;inset:0;width:100%;height:100%}
 .wn2-skit .sc b{position:absolute;bottom:2%;width:27%;display:block}
 .wn2-skit .sc b svg{display:block;width:100%;height:auto}
+.wn2-skit .sc>img.tsk-bg{position:absolute;inset:0;width:100%;height:100%}
+.wn2-skit .sc b .tsa{width:100%;height:auto;aspect-ratio:340/420}
 .wn2-skit .sc b.a{left:17%}
 .wn2-skit .sc b.c{right:17%}
 .wn2-skit .sc b.fb{bottom:-6px;width:44px;height:44px;border-radius:50%;background:#3A3A3C}
@@ -143,12 +199,37 @@ const WhatsNew = (() => {
 .wn2-page.on .wn2-skit .bb.r{animation-name:wn2Bub2}
 .wn2-page.on .wn2-skit .sc b.a{animation:wn2Nod 5.4s ease-in-out infinite}
 .wn2-page.on .wn2-skit .sc b.c{animation:wn2Nod2 5.4s ease-in-out infinite}
+.wn2-skit.wn2-chars{padding:12px 14px;gap:8px;justify-content:center}
+.wn2-chars .fc{display:flex;justify-content:center;align-items:flex-end;gap:5%;margin-bottom:2px;flex:none}
+.wn2-chars .fc img{width:25%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.14);background:var(--bg3)}
+.wn2-chars .fc img.m{width:31%}
+.wn2-page.on .wn2-chars .fc img{animation:wn2Nod 5.4s ease-in-out infinite}
+.wn2-page.on .wn2-chars .fc img.m{animation-name:wn2Nod2}
 @keyframes wn2Bub{0%,6%{opacity:0;transform:translate3d(0,8px,0) scale(.9)}14%,84%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate3d(0,-4px,0) scale(.98)}}
 @keyframes wn2Bub2{0%,34%{opacity:0;transform:translate3d(0,8px,0) scale(.9)}42%,84%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate3d(0,-4px,0) scale(.98)}}
 @keyframes wn2Nod{0%,6%,30%,100%{transform:none}12%,22%{transform:translate3d(0,-5px,0)}17%{transform:translate3d(0,-2px,0)}}
 @keyframes wn2Nod2{0%,34%,58%,100%{transform:none}40%,50%{transform:translate3d(0,-5px,0)}45%{transform:translate3d(0,-2px,0)}}
 
 /* ② 答對才算學過：三張單字卡輪流到最前面 */
+.wn2-swp{position:absolute;inset:0}
+.wn2-swp .wn2-card{position:absolute;inset:6% 9% 16%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.wn2-swp .bk{transform:scale(.94) translate3d(0,10px,0);opacity:.7}
+.wn2-swp .zy{font-family:var(--zhuyin);font-size:12px;color:var(--tx2);letter-spacing:.14em}
+.wn2-swp .hz{font-family:var(--serif);font-size:46px;line-height:1.1;color:var(--tx)}
+.wn2-swp .st{position:absolute;top:14px;left:14px;padding:4px 10px;border:2.5px solid var(--ok,#2E8B57);border-radius:10px;color:var(--ok,#2E8B57);font-weight:700;font-size:15px;transform:rotate(-12deg);opacity:0}
+.wn2-swp .hint{position:absolute;left:9%;right:9%;bottom:3%;display:flex;justify-content:space-between;font-size:12px;color:var(--tx2)}
+.wn2-page.on .wn2-swp .fr{animation:wn2Swp 3.6s cubic-bezier(.4,0,.2,1) infinite}
+.wn2-page.on .wn2-swp .st{animation:wn2SwpSt 3.6s ease infinite}
+.wn2-page.on .wn2-swp .bk{animation:wn2SwpBk 3.6s ease infinite}
+@keyframes wn2Swp{0%,22%{transform:none;opacity:1}48%{transform:translate3d(28%,0,0) rotate(7deg);opacity:1}64%{transform:translate3d(130%,-4%,0) rotate(18deg);opacity:0}65%,80%{transform:translate3d(0,10px,0) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+@keyframes wn2SwpSt{0%,26%{opacity:0}44%,60%{opacity:1}64%,100%{opacity:0}}
+@keyframes wn2SwpBk{0%,55%{transform:scale(.94) translate3d(0,10px,0);opacity:.7}70%,92%{transform:none;opacity:1}100%{transform:scale(.94) translate3d(0,10px,0);opacity:.7}}
+.wn2-bear{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.wn2-bear img{position:absolute;display:block;max-width:none}
+.wn2-bear .bg{inset:0;width:100%;height:100%;object-fit:cover}
+.wn2-bear .ic{left:9%;top:9%;width:30%;height:auto;aspect-ratio:1/1;border-radius:22%;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.wn2-bear .b{left:50%;bottom:5%;width:46%;height:auto;margin-left:-23%;transform-origin:50% 100%}
+.wn2-page.on .wn2-bear .b{animation:wn2Nod 5.4s ease-in-out infinite}
 .wn2-deck{position:absolute;inset:0}
 .wn2-deck .wn2-card{position:absolute;inset:6% 9%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .wn2-deck .zy{font-family:var(--zhuyin);font-size:12px;color:var(--tx2);letter-spacing:.14em}
@@ -231,6 +312,11 @@ const WhatsNew = (() => {
     ja: ["連続日数", "My単語帳"], en: ["Streak", "My words"], ko: ["연속 일수", "내 단어장"], vi: ["Chuỗi ngày", "Sổ từ"], id: ["Streak", "Kata saya"],
   };
   const DEMO = {
+    chars: () => `<div class="wn2-demo wn2-card"><div class="wn2-skit wn2-chars">
+        <div class="fc"><img src="images/chars/yijun.jpg" alt=""><img class="m" src="images/chars/yutong-shy.jpg" alt=""><img src="images/chars/azhe.jpg" alt=""></div>
+        <div class="bb"><small>ㄓㄡ ㄇㄛˋ ㄧㄡˇ ㄎㄨㄥˋ ˙ㄇㄚ</small>週末有空嗎？</div>
+        <div class="bb r"><small>ㄧㄡˇ ㄚ</small>有啊！</div>
+      </div></div>`,
     sound: () => `<div class="wn2-demo wn2-card"><div class="wn2-snd"><svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18h8l12-10v32L14 30H6z" fill="currentColor" stroke="none"/><path class="w w1" d="M34 17a10 10 0 0 1 0 14"/><path class="w w2" d="M41 11a19 19 0 0 1 0 26"/><path class="w w3" d="M48 5a28 28 0 0 1 0 38"/></svg><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div></div>`,
     skit: () => {   // 角色和場景用小劇場本來的圖（skit-art.js）；還沒載到就用兩個圓代替
       const A = window.TWSkitArt, art = !!(A && A.who && A.scene);
@@ -239,6 +325,17 @@ const WhatsNew = (() => {
         <div class="bb"><small>ㄋㄧˇ ㄏㄠˇ</small>你好！</div>
         <div class="bb r"><small>ㄨㄛˇ ㄕˋ ㄒㄧㄠˇ ㄌㄢˊ</small>我是小藍。</div>
       </div></div>`; },
+    swipe: () => { const t = (k, d) => { try { return twT(k) || d; } catch (e) { return d; } };
+      return `<div class="wn2-demo"><div class="wn2-swp">
+        <div class="wn2-card bk"><span class="zy">ㄆㄥˊ ˙ㄧㄡ</span><span class="hz">朋友</span></div>
+        <div class="wn2-card fr"><span class="zy">ㄒㄧㄝˋ ˙ㄒㄧㄝ</span><span class="hz">謝謝</span><span class="st">${esc(t("srsG1", "OK"))}</span></div>
+        <div class="hint"><span>← ${esc(t("srsG3", ""))}</span><span>${esc(t("srsG1", ""))} →</span></div>
+      </div></div>`; },
+    bear: () => `<div class="wn2-demo wn2-card"><div class="wn2-bear">
+        <img class="bg" src="images/v2/bg-park.webp" alt="">
+        <img class="ic" src="images/v2/icon-180.png" alt="">
+        <img class="b" src="images/v2/e1-stand-smile.webp" alt="">
+      </div></div>`,
     deck: () => `<div class="wn2-demo"><div class="wn2-deck">
         <div class="wn2-card ok"><span class="zy">ㄒㄧㄝˋ ˙ㄒㄧㄝ</span><span class="hz">謝謝</span><span class="mk">${IC.check}</span></div>
         <div class="wn2-card"><span class="zy">ㄆㄥˊ ˙ㄧㄡ</span><span class="hz">朋友</span><span class="mk">${IC.dash}</span></div>
@@ -264,7 +361,7 @@ const WhatsNew = (() => {
       <div class="wn2-top">${esc(n.kind === "fix" ? (ui.upd || ui.title) : ui.title)}${IC.spark}<button class="wn2-x" type="button" aria-label="${esc(ui.close)}">${IC.x}</button></div>
       <div class="wn2-view"><div class="wn2-track">${n.pages.map((p, i) => { const c = p[lang] || p.en || p.ja; return `<section class="wn2-page${i === 0 ? "" : ""}" data-i="${i}">
           <div class="wn2-stage">${(DEMO[p.demo] || (() => ""))()}</div>
-          <div class="wn2-txt"><div class="wn2-h">${esc(c[0])}</div><div class="wn2-b">${esc(c[1])}</div></div>
+          <div class="wn2-txt"><div class="wn2-h">${esc(c[0])}</div><div class="wn2-b">${esc(c[1] + ((p.web && !window.ReactNativeWebView) ? (p.web[lang] || p.web.en || "") : ""))}</div></div>
         </section>`; }).join("")}</div></div>
       <div class="wn2-dots">${n.pages.map(() => "<i></i>").join("")}</div>
       <div class="wn2-foot"><button class="wn2-btn" type="button"><span></span></button><a class="wn2-log" href="changelog.html">${esc(({"ja":"更新履歴","en":"Changelog","ko":"업데이트 내역","vi":"Nhật ký cập nhật","id":"Riwayat pembaruan"})[lang] || "更新履歴")} ›</a></div>

@@ -152,6 +152,40 @@ async function cancelAskOf(env, uid) {
   } catch (e) { return null; }
 }
 
+// ── 取消後的限時價(2026-12-04 Mia):答過(或略過)取消問卷的帳號,到「原訂閱到期後 72 小時」為止,付費牆給家族價那組商品(原價約 8 折)。
+// 做法:這段期間 /api/family 回 true,App 原生付費牆就會自己換成 *_family 商品,不用發新版。一個帳號只給一次(看第一筆問卷),之後又買了就結束。
+// ── 新年檔(2026-12-11 Mia 定案)── 台灣時間 2026-12-24 00:00 ~ 2027-01-03 23:59:59。
+// 這段期間登入的人付費牆一律給家族價那組商品(約 8 折),做法跟上面的取消後限時價一樣:/api/family 回 true,不用發新版。
+// 時間一到自動結束,不必回來拆。預覽環境可設 SALE_FORCE="1" 強制打開來驗畫面(正式環境不要設)。
+const NY_SALE = { id: "newyear_2027", start: Date.UTC(2026, 11, 23, 16, 0, 0), end: Date.UTC(2027, 0, 3, 15, 59, 59) };
+function saleNow(env, t) {
+  t = t || Date.now();
+  if (env && env.SALE_FORCE === "1") return { id: NY_SALE.id, endsAt: NY_SALE.end, forced: true };
+  return t >= NY_SALE.start && t <= NY_SALE.end ? { id: NY_SALE.id, endsAt: NY_SALE.end } : null;
+}
+const WINBACK_MS = 72 * 3600e3;
+async function winbackOf(env, uid) {
+  try {
+    if (!uid) return null;
+    await cancelSurveyTable(env);
+    const row = await env.DB.prepare("SELECT event_ts, created_at FROM cancel_survey WHERE uid=?1 ORDER BY id ASC LIMIT 1").bind(uid).first();
+    if (!row) return null;
+    const answered = Date.parse(String(row.created_at).replace(" ", "T") + "Z") || 0;
+    if (!answered) return null;
+    let exp = 0;
+    try {
+      const ev = await env.DB.prepare("SELECT json_extract(raw,'$.event.expiration_at_ms') x FROM rc_events WHERE app_user_id=?1 AND event_type='CANCELLATION' AND ts=?2 LIMIT 1").bind(uid, row.event_ts).first();
+      exp = Number(ev && ev.x) || 0;
+    } catch (e) {}
+    if (exp > answered + 35 * 86400e3) exp = 0;   // 年繳取消的到期日在幾個月後,不拿來延長
+    const endsAt = Math.max(answered, exp) + WINBACK_MS;
+    if (Date.now() > endsAt) return null;
+    const back = await env.DB.prepare("SELECT 1 x FROM rc_events WHERE app_user_id=?1 AND environment='PRODUCTION' AND event_type IN ('INITIAL_PURCHASE','RENEWAL','UNCANCELLATION','NON_RENEWING_PURCHASE') AND ts > ?2 LIMIT 1").bind(uid, row.event_ts).first();
+    if (back) return null;
+    return { endsAt };
+  } catch (e) { return null; }
+}
+
 async function serverPremium(env, uid) {
   if (!uid) return false;
   try {
@@ -200,7 +234,32 @@ async function rcPremium(env, uid) {
   await env.DB.prepare("INSERT OR REPLACE INTO chat_quota (key,count,day) VALUES (?1,?2,?3)").bind(ck, ok ? 2 : 1, day).run();
   return ok;
 }
-const CHAT_LIMIT = { free: 1, premium: 5 };   // 1 日の AI 會話の場数(StayJP と同じ)。AI の挨拶は数えず、自分が 1 句送った時点で 1 場
+// 角色聊天(2026-12-19,照 StayKR 的做法,先 3 位):虛構的一般人。個性、說話方式與難度寫在這裡,前端只送角色代號。
+// cap = 這位角色說話的最高級數(怡君固定用簡單句);min = 最低級數(阿哲的職場對話至少要 L2 的句子長度)
+// mis = 每場的小任務(三個目標,AI 判斷學習者做到了沒);open = 開場時請角色先開口的提示
+const CHAT_CHARS = {
+  yijun: { who: "怡君, 24, works at a neighbourhood bubble-tea shop (手搖飲料店) in Taipei. Gentle, cheerful and patient with beginners.",
+    style: "Speak slowly and simply: very short sentences and the most basic words. When it helps, repeat the key word once (e.g. 「珍珠奶茶嗎？好，珍珠奶茶。」). As a clerk you naturally ask 大杯還是中杯、甜度、冰塊、內用還是外帶, state the price, and praise small successes warmly (「你中文說得很好！」).",
+    where: "at the counter of the bubble-tea shop", cap: 2, min: 1,
+    mis: { m1: ["greets you", "orders a drink", "says thank you or goodbye"], m2: ["asks what you recommend", "says what taste or drink they like", "decides what to order (including sweetness or ice)"], m3: ["says where they are from", "says why they are learning Chinese", "asks you a question about yourself"] },
+    open: "（客人走進手搖飲料店。你是店員，請先親切地打招呼。）" },
+  yutong: { who: "語彤, 21, a university student in Taipei majoring in foreign languages. Lively, curious and friendly.",
+    style: "Talk the way Taiwanese people in their twenties really talk to a friendly classmate: natural everyday Mandarin with common sentence-final particles (喔、欸、啦、耶、吧) and casual words (超、真的假的、還不錯、好啊). No vulgar slang, no internet abbreviations or 注音文, nothing a learner could not look up.",
+    where: "on a university campus in Taipei, chatting after class", cap: 6, min: 1,
+    mis: { m1: ["introduces themselves", "asks what you study", "tells you one of their hobbies"], m2: ["asks what you do on weekends", "suggests going somewhere together", "agrees on a time"], m3: ["tells you a drama, show or song they are into lately", "asks what you like", "reacts to what you said about it"], r1: { rom: true, where: "walking out of the classroom together after class; you two have become close lately and you have a small crush on the learner", open: "（下課後跟最近很聊得來的同學一起走出教室。你對對方有一點好感。請先自然地搭話。）", g: ["asks if you are free tonight or this weekend", "invites you to the night market (or to eat something together)", "says they enjoy spending time with you (or says something nice about you)"] }, r2: { rom: true, where: "on a first date with the learner, sitting in a café in Taipei", open: "（第一次約會，在咖啡廳坐下來。你有點害羞但很開心。請先開口。）", g: ["asks what you would like to drink or eat", "says they are happy today (or something they like about you)", "suggests what to do next or a next date"] }, r3: { rom: true, where: "walking along the riverside at night with the learner after a date", open: "（約會結束，晚上兩個人在河堤散步，氣氛很好。請先說一句話。）", g: ["says they enjoy being with you", "tells you they like you", "asks how you feel (or asks you to be their girlfriend)"] } },
+    open: "（下課後在校園裡遇到同一堂課的同學。請先開朗地跟對方搭話。）" },
+  azhe: { who: "阿哲, 28, a software engineer at a company in Taipei. Calm, considerate and professional, with a dry sense of humour.",
+    style: "Use polite, natural Taiwan workplace Mandarin: 請問、不好意思、麻煩你、辛苦了、沒問題. Polite but not stiff, the way colleagues in a Taiwanese office really talk. Keep to workplace topics: introductions, meetings, schedules, asking for help, lunch with colleagues. Model natural polite phrasing so the learner can copy it.",
+    where: "at the office, talking to a new colleague", cap: 6, min: 2,
+    mis: { m1: ["introduces themselves politely", "asks one question about the office or the work (where something is, a meeting, their seat, the schedule...)", "thanks you politely"], m2: ["asks how you usually have lunch", "suggests eating together", "confirms the time or place"], m3: ["politely asks for your help or advice", "explains what they do not understand", "confirms they understood and thanks you"], r1: { rom: true, style: "Off work you are relaxed and warm, a little shy, with your dry sense of humour. Natural everyday Taiwan Mandarin, no office formality.", where: "by the office elevator at the end of the day; you and this colleague get along very well lately and you have a small crush on them", open: "（下班時間，在電梯口遇到最近很聊得來的同事。你對對方有一點好感。請先自然地搭話。）", g: ["asks if you are free after work", "invites you to dinner", "says what they would like to eat (or asks what you like)"] }, r2: { rom: true, style: "Off work you are relaxed and warm, a little shy, with your dry sense of humour. Natural everyday Taiwan Mandarin, no office formality.", where: "on a first date with the learner, meeting in front of a cinema in Taipei at the weekend", open: "（週末，第一次約會，在電影院門口碰面。你有點緊張。請先開口。）", g: ["greets you and says they are happy today (or something nice about you)", "talks about a movie or the kind of movies they like", "suggests what to do after the movie"] }, r3: { rom: true, style: "Off work you are relaxed and warm, a little shy, with your dry sense of humour. Natural everyday Taiwan Mandarin, no office formality.", where: "walking to the MRT station at night with the learner after a date", open: "（約會結束，晚上兩個人慢慢走去捷運站，氣氛很好。請先說一句話。）", g: ["says they enjoy being with you", "tells you they like you", "asks how you feel (or asks you to be their boyfriend)"] } },
+    open: "（早上在辦公室遇到今天新來的同事。請先有禮貌地打招呼。）" },
+};
+// AI 會話(角色聊天・情境對話・母語→華語・講評)のモデル。2026-12-20 Haiku 4.5 → 5.5(単価 1/10、system 512 token からキャッシュが効く)
+const CHAT_MODEL = "claude-haiku-5-5";
+const CHAT_LIMIT = { free: 3, premium: 5 };   // AI 會話の場数。AI の挨拶は数えず、自分が 1 句送った時点で 1 場
+// 2026-12-20 Mia:免費改「註冊送 3 場」(一生、日替わりではない)。未ログインは 0 場(ログインを促す)。Premium は 1 日 5 場のまま
+function chatSesKey(who, day, premium) { return premium ? "ses:" + who + ":" + day : "ses:" + who + ":trial"; }
+function chatLimitFor(uid, premium, admin) { return admin ? 9999 : premium ? CHAT_LIMIT.premium : uid ? CHAT_LIMIT.free : 0; }
 // 管理者(ADMIN_EMAILS)は AI 會話の場数無制限(Mia 2026-10-16:自分でテストすると 5 場で詰まる)
 async function isAdminUid(env, uid) {
   if (!uid) return false;
@@ -400,9 +459,9 @@ export default {
       const ip = req.headers.get("CF-Connecting-IP") || "unknown";
       const who = uid ? "u:" + uid : "ip:" + ip, day = new Date().toISOString().slice(0, 10);
       const premium = await serverPremium(env, uid);
-      const row = await env.DB.prepare("SELECT count FROM chat_quota WHERE key=?1").bind("ses:" + who + ":" + day).first();
-      const limit = (await isAdminUid(env, uid)) ? 9999 : premium ? CHAT_LIMIT.premium : CHAT_LIMIT.free, used = (row && row.count) || 0;
-      return json({ premium, loggedIn: !!uid, limit, used, left: Math.max(0, limit - used) }, 200, h);
+      const row = await env.DB.prepare("SELECT count FROM chat_quota WHERE key=?1").bind(chatSesKey(who, day, premium)).first();
+      const limit = chatLimitFor(uid, premium, await isAdminUid(env, uid)), used = (row && row.count) || 0;
+      return json({ premium, loggedIn: !!uid, trial: !premium, limit, used, left: Math.max(0, limit - used) }, 200, h);
     }
 
     // ---------- AI 情境対話（台湾華語）Claude Haiku ----------
@@ -422,16 +481,24 @@ export default {
       const LANGS = { ja: "Japanese", en: "English", ko: "Korean", vi: "Vietnamese", id: "Indonesian" };
       const lang = LANGS[b.lang] ? b.lang : "ja";
       const langName = LANGS[lang];
+      // 角色聊天:kind="char" 且角色代號在名單裡才成立;其他一律是原本的情境對話
+      const CH = b.kind === "char" ? (Object.prototype.hasOwnProperty.call(CHAT_CHARS, String(b.persona || "")) ? CHAT_CHARS[String(b.persona)] : null) : null;
+      if (b.kind === "char" && !CH) return json({ error: "bad_persona" }, 400, h);
+      // 每場的小任務:前端只送代號,內容在 CHAT_CHARS;代號不在名單裡就當沒有任務
+      const MISO = (CH && Object.prototype.hasOwnProperty.call(CH.mis, String(b.mission || "")) && CH.mis[String(b.mission)]) || null;
+      const MIS = MISO ? (Array.isArray(MISO) ? MISO : MISO.g) : null;
+      // 情境自己的場景(戀愛情境 r1～r3):地點、開場、說話方式、尺度都跟著情境走;沒有就用角色預設
+      const SC = (MISO && !Array.isArray(MISO)) ? MISO : {};
       // 母語で書いた一文 → 台湾華語に(会話で詰まった時の助け舟。StayJP の toJa と同じ考え)
       if (b.mode === "toZh") {
         const text = String(b.text || "").trim().slice(0, 200);
         if (!text) return json({ error: "empty" }, 400, h);
-        const sysZ = `Convert the learner's sentence (written in ${langName} or mixed) into ONE natural spoken Taiwan Mandarin line, Traditional characters, Taiwan usage. LANGUAGE RULE: Taiwan Mandarin (台灣華語) ONLY. NOT Taiwanese Hokkien (台語/閩南語: no 呷、嘸、毋、袂、佇、恁、攏、哩賀、今日有呷飯沒). NOT Mainland China Mandarin (no simplified characters, no 儿化, no mainland words: 地鐵→捷運, 出租車/打車→計程車/叫車, 視頻→影片, 質量→品質, 信息→訊息, 軟件→軟體, 土豆→馬鈴薯, 網絡→網路, 打印→列印, 早上好/上午好→早安, 下午好→午安/你好, 晚上好→晚安/你好, 搞定→弄好, 靠譜→可靠). It is what the learner wants to say next in this role-play: ${String(b.scene || "").slice(0, 200)}. Output ONLY the Chinese line, nothing else.`;
+        const sysZ = `Convert the learner's sentence (written in ${langName} or mixed) into ONE natural spoken Taiwan Mandarin line, Traditional characters, Taiwan usage. LANGUAGE RULE: Taiwan Mandarin (台灣華語) ONLY. NOT Taiwanese Hokkien (台語/閩南語: no 呷、嘸、毋、袂、佇、恁、攏、哩賀、今日有呷飯沒). NOT Mainland China Mandarin (no simplified characters, no 儿化, no mainland words: 地鐵→捷運, 出租車/打車→計程車/叫車, 視頻→影片, 質量→品質, 信息→訊息, 軟件→軟體, 土豆→馬鈴薯, 網絡→網路, 打印→列印, 早上好/上午好→早安, 下午好→午安/你好, 晚上好→晚安/你好, 搞定→弄好, 靠譜→可靠). It is what the learner wants to say next in this role-play: ${CH ? "talking to " + CH.who + " " + CH.where : String(b.scene || "").slice(0, 200)}. Output ONLY the Chinese line, nothing else.`;
         let rz;
         try {
           rz = await aiFetch(env, { method: "POST",
             headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-            body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 120, system: sysZ, messages: [{ role: "user", content: text }] }) });
+            body: JSON.stringify({ model: CHAT_MODEL, thinking: { type: "disabled" }, output_config: { effort: "low" }, max_tokens: 120, system: sysZ, messages: [{ role: "user", content: text }] }) });
         } catch (e) { return json({ error: "ai_error" }, 502, h); }
         if (!rz.ok) return json({ error: "ai_error" }, 502, h);
         const dz = await rz.json();
@@ -440,7 +507,8 @@ export default {
       }
       const scene = String(b.scene || "a casual chat").slice(0, 400);
       const userRole = String(b.userRole || "").slice(0, 120);
-      const level = /^L[1-6]$/.test(String(b.level)) ? String(b.level) : "L2";
+      const levelU = /^L[1-6]$/.test(String(b.level)) ? String(b.level) : "L2";
+      const level = CH ? "L" + Math.max(CH.min, Math.min(CH.cap, +levelU.slice(1))) : levelU;
       // 級ごとの話し方。TOCFL の級に合わせて、文の長さと語彙を変える
       const LV_GUIDE = {
         L1: "Absolute beginner: very short sentences (under 10 characters), only the most basic words, slow and simple.",
@@ -463,8 +531,8 @@ export default {
         const seen = sid && await env.DB.prepare("SELECT count FROM chat_quota WHERE key=?1").bind(mark).first();
         if (!seen) {
           const premium = await serverPremium(env, uidC);
-          const limit = (await isAdminUid(env, uidC)) ? 9999 : premium ? CHAT_LIMIT.premium : CHAT_LIMIT.free;
-          const skey = "ses:" + who + ":" + day;
+          const limit = chatLimitFor(uidC, premium, await isAdminUid(env, uidC));
+          const skey = chatSesKey(who, day, premium);
           const srow = await env.DB.prepare("SELECT count FROM chat_quota WHERE key=?1").bind(skey).first();
           if (srow && srow.count >= limit) return json({ error: "sessions", premium, loggedIn: !!uidC, limit }, 429, h);
           await env.DB.prepare("INSERT INTO chat_quota (key,count,day) VALUES (?1,1,?2) ON CONFLICT(key) DO UPDATE SET count=count+1, day=?2").bind(skey, day).run();
@@ -473,7 +541,10 @@ export default {
       }
 
       const sys = `You are a warm, friendly person in Taiwan role-playing IN MANDARIN to help someone practice Taiwan Mandarin (華語/國語, the language of the TOCFL exam).
-Scene: ${scene}. ${userRole ? "The learner plays: " + userRole + ". You play the other person." : "You are the learner's conversation partner."}
+${CH ? `You play a FICTIONAL everyday person ${SC.where || CH.where}. You are: ${CH.who}
+How you talk: ${SC.style || CH.style}
+You are fictional and an ordinary person, not a celebrity; never claim to be or imitate any real person. ${SC.rom ? "This scene is a light, sweet, FICTIONAL romance role-play, like a wholesome TV drama: a mutual crush, shy compliments, date plans and saying 'I like you' are welcome, and you respond warmly and a little shyly in character (you like the learner too). You do not know the learner's gender: do not call them 帥 or 漂亮 or use 他/她 for them unless they told you. Keep it innocent: nothing sexual, no physical description beyond holding hands, no personal contact info, no meeting in the real world. If the learner pushes for anything sexual (sleeping together, going to your home at night, touching), say no kindly and plainly and change the subject; never hint that it could happen later. If the learner says or seems to be under 18, drop the romance completely for the rest of the chat: be an ordinary friendly acquaintance, and never say you could date when they are older." : "Keep it wholesome and kind: nothing romantic or sexual, no personal contact info, no meeting outside the chat."} If the learner skips a question you asked (their name, for example), do NOT ask it again: respond to what they actually said and carry on. After about 8 exchanges, wrap up warmly in character and say goodbye.${MIS ? `
+The learner has a small practice mission in this chat with three goals: (1) the learner ${MIS[0]}; (2) the learner ${MIS[1]}; (3) the learner ${MIS[2]}. Never mention the mission or the goals. Just keep the conversation going in a way that naturally gives them a chance to do each one.` : ""}` : `Scene: ${scene}. ${userRole ? "The learner plays: " + userRole + ". You play the other person." : "You are the learner's conversation partner."}`}
 Rules:
 - Speak ONLY in Taiwan Mandarin, TRADITIONAL characters, natural Taiwan usage (捷運 not 地鐵, 悠遊卡, no 儿化, 台灣讀法).
 - LANGUAGE RULE: Taiwan Mandarin (台灣華語) ONLY. NOT Taiwanese Hokkien (台語/閩南語: no 呷、嘸、毋、袂、佇、恁、攏、哩賀、今日有呷飯沒). NOT Mainland China Mandarin (no simplified characters, no 儿化, no mainland words: 地鐵→捷運, 出租車/打車→計程車/叫車, 視頻→影片, 質量→品質, 信息→訊息, 軟件→軟體, 土豆→馬鈴薯, 網絡→網路, 打印→列印, 早上好/上午好→早安, 下午好→午安/你好, 晚上好→晚安/你好, 搞定→弄好, 靠譜→可靠).
@@ -483,19 +554,23 @@ Rules:
 - Sound like a real person in Taiwan talking, not a textbook. When you repeat back an order or request, rephrase it the way a Taiwanese vendor actually says it (泡菜多一點 → 「泡菜幫你多放一點」/「泡菜多給你一點喔」). NEVER invent cute reduplications or shorthand that people don't actually say (wrong: 泡菜多多、辣辣的多多、好好喔).
 - STAY STRICTLY IN CHARACTER — respond exactly the way YOUR role really would in real life. A shop clerk STATES the price and confirms the order (e.g. 「總共三十五元」); a clerk NEVER asks the customer how much something costs. Play only your own side.
 - Do NOT force a question into every reply. Only ask something when your role naturally would (a clerk may ask 甜度冰塊/內用外帶; otherwise just respond). It's fine to end without a question.
-- Output EXACTLY these lines, in this order, nothing else (no markdown, no JSON):
+- Output EXACTLY these lines, in this order, nothing else (no markdown, no JSON). Start your answer with "REPLY:" and write nothing before it:
 REPLY: your line (Traditional Chinese)
 PINYIN: Hanyu Pinyin of your reply with tone marks, exactly ONE syllable per Chinese character, separated by single spaces, no punctuation (e.g. 歡迎光臨！→ huān yíng guāng lín). Taiwan readings (和 hàn when it means "and", 垃圾 lè sè); neutral tone without a mark (謝謝 xiè xie)
-TR: a ${langName} translation of your reply
-HINT: a short natural sentence the LEARNER (playing ${userRole || "the learner"}) could actually SAY next — Traditional Chinese ONLY, a real spoken line, never stage directions or another language
+TR: a ${langName} translation of your reply${CH ? ` (only if your reply itself contains your name, write it as ${String(b.persona)==="azhe"?"阿哲":String(b.persona)==="yutong"?"語彤":"怡君"} in Chinese characters, never in katakana, hangul or Latin letters; never add your name or a signature at the end of the translation)` : ""}
+HINT: a short natural sentence the LEARNER (${CH ? "talking to you" : "playing " + (userRole || "the learner")}) could actually SAY next — Traditional Chinese ONLY, a real spoken line, never stage directions or another language
 HINT: a second, different option (if the conversation is wrapping up, a polite closing line such as 謝謝，再見！)
-CORR: if the learner's LAST message has a clear mistake, one short gentle note IN ${langName} on how to fix it. If there is no mistake, write nothing at all after "CORR:" (do NOT write 空, なし, none, 없음 or any placeholder)`;
+CORR: if the learner's LAST message has a clear mistake, one short gentle note IN ${langName} on how to fix it. If there is no mistake, write nothing at all after "CORR:" (do NOT write 空, なし, none, 없음 or any placeholder)${CH ? ` Always give the note when the Chinese has a grammar or word-choice error (e.g. 我昨天去了喝綠茶 → 我昨天去喝了綠茶). If the Chinese is correct, write nothing: no praise, no comment on its content or on manners. HINT lines are Chinese only (no pinyin, no translation in brackets).` : ""}${MIS ? `
+GOAL: the numbers of the mission goals the learner has ALREADY done in their own Chinese messages anywhere in this conversation, separated by commas (for example 1,2). List every goal done so far, not only the ones from the last message, so the list never gets shorter. Be generous: count a goal when the learner clearly tried it, even briefly or with mistakes (e.g. "我是新來的，請多指教" counts as introducing themselves). Write nothing after "GOAL:" if none yet` : ""}${CH ? `
+MOOD: exactly one word for how you feel in this reply: smile (default, friendly), shy (flattered, embarrassed, romantic moment), wow (surprised, impressed) or think (unsure, considering, did not understand)` : ""}`;
 
       // 2026-10:過去の AI 発言を素の文で渡すと、数往復で AI がそれを真似て REPLY: などの行を落とす(画面は「通信エラー」)。
       // 過去の AI 発言にも REPLY: を付け、今回の返事は "REPLY:" から書かせる(prefill。Haiku 対応)
       const messages = history.map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.role === "ai" ? ("REPLY: " + String(m.reply || m.text || "").slice(0, 400)) : String(m.text || "").slice(0, 400) })).filter(m => m.content && m.content !== "REPLY: ");
-      if (!messages.length || messages[messages.length - 1].role !== "user") messages.push({ role: "user", content: "（在角色中用台灣華語跟我打招呼，開始這個情境）" });
-      messages.push({ role: "assistant", content: "REPLY:" });
+      if (!messages.length || messages[messages.length - 1].role !== "user") messages.push({ role: "user", content: CH ? (SC.open || CH.open) : "（在角色中用台灣華語跟我打招呼，開始這個情境）" });
+      // 履歴の AI 発言は REPLY 行だけなので、真似して REPLY 1 行で止まる(Haiku 5.5 実測)。毎回最後に書式を念押し(会話途中の system メッセージ)
+      messages.push({ role: "system", content: "Answer now with ALL the lines in order: REPLY, PINYIN, TR, HINT, HINT, CORR" + (MIS ? ", GOAL" : "") + (CH ? ", MOOD" : "") + ". Never stop after REPLY." });
+      // 2026-12-20:Haiku 5.5 は prefill 不可(400)。過去の AI 発言には REPLY: を付けたまま、返事は REPLY: から書くよう system で指示し、前に余計な文があれば下で切り捨てる
 
       // ストリーミング:Anthropic の SSE から文字だけ取り出して、そのまま流す。画面は REPLY 行から順に描ける
       let rc;
@@ -503,7 +578,7 @@ CORR: if the learner's LAST message has a clear mistake, one short gentle note I
         rc = await aiFetch(env, {
           method: "POST",
           headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-          body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 600, stream: true, system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }], messages }),
+          body: JSON.stringify({ model: CHAT_MODEL, thinking: { type: "disabled" }, output_config: { effort: "low" }, max_tokens: 600, stream: true, system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }], messages }),
         });
       } catch (e) { return json({ error: "ai_error" }, 502, h); }
       if (!rc.ok || !rc.body) { const t = await rc.text().catch(() => ""); return json({ error: "ai_error", detail: t.slice(0, 160) }, 502, h); }
@@ -512,7 +587,13 @@ CORR: if the learner's LAST message has a clear mistake, one short gentle note I
         const w = writable.getWriter(), rd = rc.body.getReader(), dec = new TextDecoder();
         let buf = "";
         try {
-          await w.write(TE.encode("REPLY:"));   // prefill した分は返ってこないので自分で頭に付ける
+          let pre = "", started = false;   // "REPLY:" が出るまでは貯めておく(前置きを捨てる)
+          const put = async (t) => {
+            if (started) return w.write(TE.encode(t));
+            pre += t; const k = pre.indexOf("REPLY:");
+            if (k >= 0) { started = true; await w.write(TE.encode(pre.slice(k))); }
+            else if (pre.length > 400) { started = true; await w.write(TE.encode("REPLY:" + pre)); }
+          };
           for (;;) {
             const { value, done } = await rd.read(); if (done) break;
             buf += dec.decode(value, { stream: true });
@@ -520,9 +601,10 @@ CORR: if the learner's LAST message has a clear mistake, one short gentle note I
             while ((i = buf.indexOf("\n")) >= 0) {
               const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
               if (!line.startsWith("data:")) continue;
-              try { const ev = JSON.parse(line.slice(5)); if (ev.type === "content_block_delta" && ev.delta && ev.delta.text) await w.write(TE.encode(ev.delta.text)); } catch (e) {}
+              try { const ev = JSON.parse(line.slice(5)); if (ev.type === "content_block_delta" && ev.delta && ev.delta.text) await put(ev.delta.text); } catch (e) {}
             }
           }
+          if (!started && pre) await w.write(TE.encode(/^\s*REPLY:/.test(pre) ? pre : "REPLY:" + pre));
         } catch (e) {} finally { try { await w.close(); } catch (e) {} }
       })();
       return new Response(readable, { status: 200, headers: { ...h, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
@@ -561,7 +643,7 @@ If the input is not a real Chinese word, set "w" to "" and leave the rest empty.
         rc = await aiFetch(env, {
           method: "POST",
           headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-          body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 700, system: sys, messages: [{ role: "user", content: word }] }),
+          body: JSON.stringify({ model: CHAT_MODEL, thinking: { type: "disabled" }, output_config: { effort: "low" }, max_tokens: 700, system: sys, messages: [{ role: "user", content: word }] }),
         });
       } catch (e) { return json({ error: "ai_error" }, 502, h); }
       if (!rc.ok) return json({ error: "ai_error" }, 502, h);
@@ -589,7 +671,9 @@ If the input is not a real Chinese word, set "w" to "" and leave the rest empty.
       const RLANGS = { ja: "Japanese", en: "English", ko: "Korean", vi: "Vietnamese", id: "Indonesian" };
       const lang = RLANGS[b.lang] ? b.lang : "ja";
       const langName = RLANGS[lang];
-      const scene = String(b.scene || "").slice(0, 400);
+      const CHR = b.kind === "char" && Object.prototype.hasOwnProperty.call(CHAT_CHARS, String(b.persona || "")) ? CHAT_CHARS[String(b.persona)] : null;
+      const SCR = (CHR && Object.prototype.hasOwnProperty.call(CHR.mis, String(b.mission || "")) && !Array.isArray(CHR.mis[String(b.mission)])) ? CHR.mis[String(b.mission)] : {};
+      const scene = CHR ? `A chat with a fictional character: ${CHR.who} (${SCR.where || CHR.where}). The register that fits this situation: ${SCR.style || CHR.style}` : String(b.scene || "").slice(0, 400);
       const history = Array.isArray(b.history) ? b.history.slice(-24) : [];
       const convo = history.map(m => (m.role === "me" ? "LEARNER: " : "PARTNER: ") + String(m.text || "").slice(0, 300)).join("\n");
 
@@ -608,7 +692,7 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
         rc = await aiFetch(env, {
           method: "POST",
           headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-          body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 500, system: sys, messages: [{ role: "user", content: convo || "(no conversation)" }] }),
+          body: JSON.stringify({ model: CHAT_MODEL, thinking: { type: "disabled" }, output_config: { effort: "low" }, max_tokens: 500, system: sys, messages: [{ role: "user", content: convo || "(no conversation)" }] }),
         });
       } catch (e) { return json({ error: "ai_error" }, 502, h); }
       if (!rc.ok) { const t = await rc.text().catch(() => ""); return json({ error: "ai_error", detail: t.slice(0, 160) }, 502, h); }
@@ -645,7 +729,7 @@ Grade the learner's writing (below) as **Taiwan Mandarin** (Traditional characte
 Respond with a SINGLE valid JSON object only (no markdown), keys:
   "score": integer 0-100 (reward effort and communication; a coherent on-topic piece with minor errors is ~75-88),
   "good": one short sentence in ${langName} naming a genuine strength (you may quote their Traditional Chinese),
-  "corrections": array (max 4) of the most useful fixes, each {"orig":"their exact Chinese phrase","fixed":"the natural Taiwan-Mandarin version in Traditional characters","why":"one very short ${langName} reason"}. Only include real errors or clearly unnatural phrasing; [] if the writing is already clean.
+  "corrections": array (max 4) of the most useful fixes, each {"orig":"their exact Chinese phrase","fixed":"the natural Taiwan-Mandarin version in Traditional characters","why":"one very short ${langName} reason"}. Keep the learner's meaning and content words: fix only the grammar or wording, never swap what they wrote about for something else (e.g. keep 綠茶 as 綠茶, do not change it to 珍珠奶茶). Only include real errors or clearly unnatural phrasing; [] if the writing is already clean.
   "improve": one short ${langName} sentence on the single biggest thing to work on next,
   "tip": one short practical ${langName} writing tip,
   "encourage": one short warm ${langName} sentence.`;
@@ -654,7 +738,7 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
         rc = await aiFetch(env, {
           method: "POST",
           headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-          body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 800, system: sys, messages: [{ role: "user", content: draft }] }),
+          body: JSON.stringify({ model: CHAT_MODEL, thinking: { type: "disabled" }, output_config: { effort: "low" }, max_tokens: 800, system: sys, messages: [{ role: "user", content: draft }] }),
         });
       } catch (e) { return json({ error: "ai_error" }, 502, h); }
       if (!rc.ok) { const t = await rc.text().catch(() => ""); return json({ error: "ai_error", detail: t.slice(0, 160) }, 502, h); }
@@ -709,6 +793,28 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
             }
           } catch (e) {}
         }
+      }
+      // 角色聊天の女性 2 人は ElevenLabs の台湾華語ボイス(2026-12-19 Mia が試聴して選んだ)。
+      // 文字数課金なので 1 日の全体上限つき。上限・失敗・キー無しのときは下の Azure(f / f2)に落ちる
+      const EL_CHAR = { yijun: ["2Ez8rB0zMaOCQPxh6sZj", "f"], yutong: ["Yfvre0O8ijFIjPj4lyRk", "f2"] };
+      if (Object.prototype.hasOwnProperty.call(EL_CHAR, b.voice)) {
+        const [elId, elBack] = EL_CHAR[b.voice];
+        if (env.ELEVENLABS_API_KEY && await globalQuota(env, "tts_el", 2000)) {
+          try {
+            const er = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + elId + "?output_format=mp3_44100_64", {
+              method: "POST",
+              headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
+              // 2026-12-21 Mia:「華測聽力錄音」版に変更(旧「台湾腔・不捲舌」は口語すぎて華測の発音ではない)。v2 だと大陸寄りの字音が出るので v3
+              body: JSON.stringify({ text: "[clear standard Taiwan Mandarin, like a TOCFL listening test recording, precise tones, clear retroflex zh ch sh r] " + text, model_id: "eleven_v3", language_code: "zh" }),
+            });
+            if (er.ok) {
+              const buf = new Uint8Array(await er.arrayBuffer());
+              let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+              return json({ audio: btoa(bin), engine: "elevenlabs" }, 200, h);
+            }
+          } catch (e) {}
+        }
+        b.voice = elBack;
       }
       try {
         // AI 會話は Google(cmn-TW-Wavenet、単語・例文の録音と同じ声)を使う。ユーザーがこちらの声を好んだ(2026-10)
@@ -1011,7 +1117,10 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
         const now = Date.now();
         const r = await env.DB.prepare("SELECT COUNT(*) total, SUM(CASE WHEN at>?2 THEN 1 ELSE 0 END) d7, SUM(CASE WHEN at>?3 THEN 1 ELSE 0 END) d30 FROM ref_clicks WHERE code=?1 AND app=0")
           .bind(c, now - 7 * 86400000, now - 30 * 86400000).first();
-        return json({ total: (r && r.total) || 0, d7: (r && r.d7) || 0, d30: (r && r.d30) || 0 });
+        // 2026-12-16:成效頁要顯示註冊率 → 一併回「用這組碼註冊的帳號數」(ref_attrib 一個帳號一筆);查不到就不帶,頁面顯示「—」
+        let signups = null;
+        try { const s = await env.DB.prepare("SELECT COUNT(*) n FROM ref_attrib WHERE code=?1").bind(c).first(); signups = (s && s.n) || 0; } catch (e) {}
+        return json({ total: (r && r.total) || 0, d7: (r && r.d7) || 0, d30: (r && r.d30) || 0, signups });
       } catch (e) { return json({ total: 0, d7: 0, d30: 0 }); }
     }
     if (url.pathname === "/api/hq/daily") {
@@ -1250,7 +1359,7 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
       // premium:伺服器整體判定(白名單 comp_emails / 推薦天數 / RevenueCat 正式交易)。網頁端 websync.js 登入後看這個解鎖、登出收回
       return json({ uid, refCode: code, referrals: (cnt && cnt.n) || 0,
                     premiumUntil: until, entitled: until > nowMs(), refDays: REF_DAYS, premium: await serverPremium(env, uid), family: (await familyOf(env, uid)).family,
-                    cancelAsk: await cancelAskOf(env, uid) }, 200, h);
+                    cancelAsk: await cancelAskOf(env, uid), winback: await winbackOf(env, uid), sale: saleNow(env) }, 200, h);
     }
 
     // 取消問卷回覆。skip=true 也記一筆(之後不再問)。有回答的同時抄一份進 feedback,後台回饋/總部看得到。
@@ -1272,14 +1381,17 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
             .bind(msg, (au && au.email) || "", lang, (req.headers.get("User-Agent") || "").slice(0, 300)).run();
         } catch (e) {}
       }
-      return json({ ok: true }, 200, h);
+      return json({ ok: true, winback: await winbackOf(env, uid) }, 200, h);
     }
 
     // 家族價查詢(App 原生付費牆用,未登入一律 false)
     if (url.pathname === "/api/family") {
       const uid = await verifySession((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), env.SESSION_SECRET, env);
       if (!uid) return json({ family: false, products: [] }, 200, h);
-      return json(await familyOf(env, uid), 200, h);
+      const fam0 = await familyOf(env, uid);
+      if (!fam0.family && saleNow(env)) return json({ family: true, products: [], sale: true }, 200, h);   // 新年檔:登入的人都給家族價商品
+      if (!fam0.family && (await winbackOf(env, uid))) return json({ family: true, products: [], winback: true }, 200, h);   // 取消後限時價
+      return json(fam0, 200, h);
     }
 
     if (url.pathname === "/api/referral/claim" && req.method === "POST") {

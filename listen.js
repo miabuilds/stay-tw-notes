@@ -7,7 +7,7 @@
   const MK = () => { try { return (typeof twMKey === "function") ? twMKey() : "j"; } catch (e) { return "j"; } };
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const KEY = "stw_listen_opts";
-  const DEF = { scope: "cur", filter: "all", order: "seq", ex: true, twice: false, meaning: true, loop: false, gap: 1.4 };
+  const DEF = { scope: "cur", filter: "all", order: "seq", ex: true, twice: false, meaning: true, meanVoice: false, loop: false, gap: 1.4 };
   const FREE_MAX = 30;
   const LEVELS = ["l1", "l2", "l3", "l4", "l5", "l6"];
 
@@ -28,6 +28,20 @@
   function curLevel() { try { return (typeof currentLevel !== "undefined") ? currentLevel : "l1"; } catch (e) { return "l1"; } }
   function levels() { return opts.scope === "all" ? LEVELS : (LEVELS.indexOf(opts.scope) >= 0 ? [opts.scope] : [curLevel()]); }
   function mean(v) { const k = MK(); return (v.m && (v.m[k] || v.m.e || v.m.j)) || ""; }
+  // 母語の意味も読み上げる（2026-12-21、回饋 #63）。音は事前生成 mp3（audio/mean-<j|e|k>.json：意味の原文→檔名）。
+  // 録音があるのは日・英・韓だけ → ベトナム語・インドネシア語の画面ではこの設定自体を出さない。
+  const MEAN_LANGS = ["j", "e", "k"], MEAN_V = 1;
+  const meanMap = {}, meanP = {};
+  function meanSupported() { return MEAN_LANGS.indexOf(MK()) >= 0; }
+  function meanOn() { return !!opts.meanVoice && meanSupported(); }
+  function loadMean() {
+    const k = MK(); if (!meanSupported()) return Promise.resolve(null);
+    if (meanMap[k]) return Promise.resolve(meanMap[k]);
+    if (!meanP[k]) meanP[k] = fetch("audio/mean-" + k + ".json?v=" + MEAN_V).then(r => r.ok ? r.json() : null)
+      .then(m => { if (m) meanMap[k] = m; else delete meanP[k]; return m; }).catch(() => { delete meanP[k]; return null; });
+    return meanP[k];
+  }
+  function meanFile(v) { const k = MK(), m = meanMap[k]; return (m && v.m && v.m[k] && m[v.m[k]]) || ""; }
   function exMean(v) { const k = MK(); return (v.ex && (v.ex[k] || v.ex.e || v.ex.j)) || ""; }
 
   // 再生リストを組む：範囲＋絞り込み。mp3 が無い語は除外（無音の空白になるのを防ぐ）
@@ -132,6 +146,7 @@
       + row(T("lsEx"), T("lsExSub"), sw("ex"))
       + row(T("lsTwice"), "", sw("twice"))
       + row(T("lsMeaning"), T("lsMeaningSub"), sw("meaning"))
+      + (meanSupported() ? row(T("lsMeanVoice"), T("lsMeanVoiceSub"), sw("meanVoice")) : "")
       + row(T("lsLoop"), "", sw("loop"))
       + '<button class="ls-start" ' + (n ? "" : "disabled") + ' onclick="Listen.start()">▶ ' + esc(T("lsStart").replace("{n}", n)) + "</button>"
       + (premium() ? "" : '<div class="ls-up">' + esc(T("lsFree").replace("{n}", FREE_MAX)) + ' <b onclick="Listen.upgrade()">' + esc(T("lsUpgrade")) + "</b></div>")
@@ -188,14 +203,16 @@
     if (locked && !premium()) { upgrade(); return; }
     opts[name] = val; save(); render();
   }
-  function opt2(k) { opts[k] = !opts[k]; save(); if (document.getElementById("lsPP")) renderPlayer(); else render(); }
+  function opt2(k) { opts[k] = !opts[k]; save(); if (k === "meanVoice" && opts[k]) loadMean(); if (document.getElementById("lsPP")) renderPlayer(); else render(); }
   function upgrade() { try { if (root.Paywall && Paywall.show) Paywall.show("listen"); else if (typeof twUpgrade === "function") twUpgrade(); } catch (e) {} }
   function toggleMeaning() { const m = document.getElementById("lsM"); if (m) m.classList.toggle("hid"); }
 
   function start() {
     list = build(); idx = 0; played = 0; phase = "word";
     if (!list.length) { const m = mask(); if (m) { const b = m.querySelector(".ls-start"); if (b) { b.textContent = T("lsNoAudio"); b.disabled = true; } } return; }
-    renderPlayer(); play();
+    renderPlayer();
+    if (meanOn() && !meanMap[MK()]) { playing = true; renderPP(); Promise.race([loadMean(), new Promise(r => setTimeout(r, 8000))]).then(() => { if (playing) play(); }); return; }
+    play();
   }
   function back() { stop(); render(); }
 
@@ -216,6 +233,15 @@
     try { TTS.stop(); TTS.speak(text, null, done); msState("playing"); }   // 速度は全体設定にまかせる
     catch (e) { clearGuard(); schedule(0.4, advancePhase); }
   }
+  function playMean(v) {
+    const f = meanFile(v); if (!f || !root.TTS || !TTS.playFile) { advancePhase(); return; }
+    const my = ++tok;
+    const done = () => { if (playing && my === tok) { clearGuard(); advancePhase(); } };
+    clearGuard();
+    guard = setTimeout(done, Math.min(30, 3 + String(mean(v)).length * 0.25) * 1000);
+    try { TTS.stop(); if (!TTS.playFile(f, done)) { clearGuard(); advancePhase(); } }
+    catch (e) { clearGuard(); schedule(0.4, advancePhase); }
+  }
   function play() {
     const v = cur(); if (!v) return done();
     playing = true; phase = "word"; renderPP(); requestWake(); msMeta(v);
@@ -224,7 +250,10 @@
   function advancePhase() {
     const v = cur(); if (!v || !playing) return;
     if (phase === "word" && opts.twice) { phase = "word2"; schedule(0.35, () => playText(v.w)); return; }
-    if ((phase === "word" || phase === "word2") && opts.ex && v.ex && v.ex.z && has(v.ex.z)) {
+    if ((phase === "word" || phase === "word2") && meanOn() && meanFile(v)) {
+      phase = "mean"; schedule(0.5, () => playMean(v)); return;
+    }
+    if ((phase === "word" || phase === "word2" || phase === "mean") && opts.ex && v.ex && v.ex.z && has(v.ex.z)) {
       phase = "ex"; const el = document.getElementById("lsEx"); if (el) el.classList.add("on");
       schedule(opts.gap, () => playText(v.ex.z)); return;
     }
@@ -260,7 +289,7 @@
       navigator.mediaSession.metadata = new MediaMetadata({
         title: v.w + (v.py ? "（" + v.py + "）" : ""), artist: mean(v),
         album: "StayTW · " + (idx + 1) + "/" + list.length,
-        artwork: [{ src: location.origin + "/images/bear.svg", sizes: "256x256", type: "image/svg+xml" }]
+        artwork: [{ src: location.origin + "/images/v2/icon-512.png", sizes: "512x512", type: "image/png" }]
       });
       const H = (k, f) => { try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {} };
       H("play", () => { if (!playing) toggle(); });

@@ -9,7 +9,7 @@ const TOUR = (() => {
   const T = (k, fb) => { try { const v = twT(k); return v && v !== k ? v : fb; } catch (e) { return fb; } };
   const STEPS = [
     { sel: ".levels", t: "tourLvT", b: "tourLvB", ft: "レベルを選ぶ", fb: "TOCFL の級ごとに単語・文法が分かれています。はじめてなら Level 1 から。" },
-    { sel: ".ls-row", t: "tourLsT", b: "tourLsB", ft: "毎日ここで闖關", fb: "1 課 3 分。見て覚えて、聞いて、声に出して答えます。間違えたものは自動で復習へ。" },
+    { sel: ".ls-row", t: "tourLsT", b: "tourLsB", ft: "毎日ここでレッスン", fb: "1 課 3 分。見て覚えて、聞いて、声に出して答えます。間違えたものは自動で復習へ。" },
     { sel: '.bnav [data-bn="srs"]', t: "tourSrsT", b: "tourSrsB", ft: "復習", fb: "忘れかけたころに出てきます。毎日ここだけは開いてください。" },
     { sel: "#setBtn", t: "tourSetT", b: "tourSetB", ft: "表示の設定", fb: "文字の大きさ・中国語の字体・注音／拼音の表示・言語をここで変えられます。" },
   ];

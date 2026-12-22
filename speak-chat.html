@@ -68,7 +68,7 @@ main{flex:1;padding:18px}
 .ttsload i:nth-child(2){animation-delay:.15s}.ttsload i:nth-child(3){animation-delay:.3s}
 @keyframes eqb{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1.15)}}
 .inbar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px}
-.inbar input{flex:1;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);border-radius:999px;padding:12px 18px;font-size:16px;font-family:var(--serif)}
+.inbar input{flex:1;min-width:0;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);border-radius:999px;padding:12px 18px;font-size:16px;font-family:var(--serif)}
 .inbar input:focus{outline:none;border-color:var(--ac)}
 .inbar button{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ac);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .inbar button:disabled{opacity:.4}
@@ -136,18 +136,110 @@ main{flex:1;padding:18px}
 .bub .zh rt{font-family:-apple-system,"PingFang TC",sans-serif;font-size:10.5px;color:var(--ac);letter-spacing:0;line-height:1.1}
 .bub .zh{line-height:2.15}
 .favitem .fzh rt{font-size:10px;color:var(--ac)}
+/* ── 角色聊天(2026-12-19)── 首頁的角色卡 */
+.chsec{margin:0 0 22px}
+.chsec-h{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:16px;font-weight:700}
+.chnew{font-family:-apple-system,sans-serif;font-size:10px;font-weight:700;color:#fff;background:var(--ac);border-radius:999px;padding:2px 8px;letter-spacing:.04em}
+.intro p.chsec-s{font-size:12.5px;color:var(--tx2);margin:3px 0 12px;text-align:left}
+.chlist{display:flex;flex-direction:column;gap:12px}
+.chcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;font-family:inherit;color:var(--tx);transition:.15s var(--ease)}
+.chcard:active{transform:translateY(1px)}
+@media(hover:hover){.chcard:hover{border-color:var(--ac)}}
+.chav{position:relative;flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:26px;font-weight:700}
+.chav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.chbody{flex:1;min-width:0}
+.chname{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.chname b{font-family:var(--serif);font-size:18px}
+.chname small{font-size:11px;color:var(--ac)}
+.chd{font-size:12px;color:var(--tx2);margin-top:1px}
+.chone{font-size:12.5px;color:var(--tx);margin-top:5px;line-height:1.5}
+.chtag{display:inline-block;margin-top:7px;font-size:11px;font-weight:600;color:var(--ac);background:var(--ac-soft);border-radius:999px;padding:2px 10px}
+.chgo{flex:none;color:var(--tx3)}
+.chscn{margin:-4px 0 2px;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
+.chscn[hidden]{display:none}
+.chscn-h{font-size:12px;font-weight:700;color:var(--tx2);padding:12px 16px 8px}
+.chscn button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:13px 16px;font-family:inherit;font-size:14px;color:var(--tx);cursor:pointer;min-height:48px}
+.chscn button:active{background:var(--bg2)}
+.chscn .st{flex:1;min-width:0}
+.chscn .rm{flex:none;font-size:10.5px;font-weight:700;color:#C2476B;background:rgba(194,71,107,.12);border-radius:999px;padding:2px 9px}
+.chscn .dn{flex:none;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.chscn .go{flex:none;color:var(--tx3);display:flex}
+.chscn-n{font-size:11px;color:var(--tx3);padding:9px 16px 12px;border-top:1px solid var(--line)}
+.chcard.open{border-color:var(--ac)}
+.chscn .th{flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--bg3)}
+.chscn button.lk{opacity:.5;cursor:default}
+.chscn .lkn{display:block;font-size:11px;color:var(--tx3);margin-top:2px}
+.chprog{display:inline-block;margin:7px 0 0 6px;font-size:11px;font-weight:600;color:var(--tx2)}
+/* 角色回話時旁邊的小頭像,跟著心情換表情(smile/shy/wow/think) */
+body.chmode .msg.ai{position:relative;padding-left:46px}
+.chface{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);background:var(--bg3)}
+.chfic{font-size:11px;color:var(--tx3);text-align:center;margin-top:10px}
+.sec-h{font-family:var(--serif);font-size:16px;font-weight:700;margin:0 0 12px}
+/* 對話中:角色圖當全螢幕背景,訊息少的時候靠下排,把臉露出來 */
+#chBg{display:none;position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:560px;transform:translateX(-50%);z-index:0;background-size:cover;background-position:center top;overflow:hidden}
+#chBg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 42%,rgba(0,0,0,.5) 100%)}
+#chBg i{position:absolute;inset:-4%;background:inherit;background-size:cover;background-position:center top;animation:chpan 26s ease-in-out infinite alternate}
+@keyframes chpan{from{transform:scale(1)}to{transform:scale(1.07) translateY(-1.5%)}}
+@media(prefers-reduced-motion:reduce){#chBg i{animation:none}}
+body.chmode #chBg{display:block}
+body.chmode .app{position:relative;z-index:1}
+body.chmode .hd{background:rgba(20,16,14,.42);border-bottom-color:rgba(255,255,255,.16);color:#fff}
+body.chmode .hd .back,body.chmode .hd .brand{color:#fff}
+body.chmode .hd .lang{display:none}
+body.chmode main{display:flex;flex-direction:column}
+body.chmode .chat{padding-top:14px}
+.chmis{position:sticky;top:76px;z-index:5;margin-bottom:14px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:11px 14px;box-shadow:0 4px 18px rgba(0,0,0,.14);color:#1C1C1E;cursor:pointer}
+[data-theme="dark"] .chmis{background:rgba(27,26,28,.88);color:#EDE8DE}
+.chmis-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.chmis-h .lb{font-size:10.5px;font-weight:700;color:var(--ac);border:1px solid var(--ac);border-radius:6px;padding:0 6px;flex:none}
+.chmis-h .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chmis-h .n{flex:none;font-size:12px;color:var(--ac)}
+.chbar{height:5px;border-radius:3px;background:rgba(0,0,0,.1);margin-top:8px;overflow:hidden}
+[data-theme="dark"] .chbar{background:rgba(255,255,255,.14)}
+.chbar b{display:block;height:100%;border-radius:3px;background:var(--ok);transition:width .5s var(--ease)}
+.chgoals{list-style:none;margin-top:9px;display:flex;flex-direction:column;gap:6px}
+.chmis.fold .chgoals{display:none}
+.chgoals li{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.45}
+.chgoals .ck{flex:none;width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(0,0,0,.28);display:grid;place-items:center;margin-top:1px;color:#fff;font-size:11px;font-weight:700}
+[data-theme="dark"] .chgoals .ck{border-color:rgba(255,255,255,.35)}
+.chgoals li.ok .ck{background:var(--ok);border-color:var(--ok)}
+.chgoals li.ok span{opacity:.6;text-decoration:line-through}
+.chgoals li.new .ck{animation:chpop .5s var(--ease)}
+@keyframes chpop{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.chnar-m{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);text-align:left}
+.chnar-t{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.chnar .chgoals .ck{border-color:rgba(255,255,255,.6)}
+.chnar .chnar-t{display:none}
+.chnar .chgoals{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:5px 14px;margin-top:0}
+.chnar .chgoals li{font-size:12px}
+/* 角色的臉要一直看得到:停在最新訊息時,捲到臉那一帶的舊訊息淡出;往上捲回去看就全部恢復(chFade) */
+body.chmode .chnar,body.chmode #chat>*{transition:opacity .25s}
+.chnar{align-self:center;max-width:92%;margin:auto auto 0;background:rgba(20,16,14,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:12.5px;line-height:1.65;border-radius:14px;padding:10px 14px;text-align:center;animation:chin .6s var(--ease) backwards}
+@keyframes chin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.chmode .msg,body.chmode .corr{animation:chin .35s var(--ease) backwards}
+body.chmode .msg.ai .bub{border-color:transparent;box-shadow:0 3px 14px rgba(0,0,0,.14)}
+body.chmode .msg.me .bub{box-shadow:0 3px 14px rgba(0,0,0,.18)}
+body.chmode .mrow button{background:rgba(20,16,14,.5);color:#fff;border-radius:999px;padding:4px 10px}
+body.chmode .typing{background:rgba(20,16,14,.5);color:#fff;border-radius:999px;padding:6px 14px}
+body.chmode .err{background:var(--bg2);border-radius:12px;padding:10px 14px}
+body.chmode .tozh button{background:var(--bg2);border-style:solid}
+body.chmode .ttsload{background:var(--bg2)}
+body.chmode .micnote{background:var(--bg2);border-radius:10px;margin:0 14px 8px;padding:6px 12px}
+body.chmode .inbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 </style>
 <script src="icons.js?v=2"></script>
 <script src="py2zy.js?v=5"></script>
-<script src="tbcl.js?v=3"></script>
+<script src="tbcl.js?v=4"></script>
 <script src="polyphone.js?v=6"></script>
-<script src="ai-consent.js?v=1"></script>
+<script src="ai-consent.js?v=2"></script>
+<script src="chat-chars.js?v=3"></script>
 </head>
 <body>
+<div id="chBg" aria-hidden="true"><i></i></div>
 <div class="app">
   <header class="hd">
     <button class="back" id="backBtn" onclick="onBack()" style="display:none" aria-label="back"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <span class="brand">台湾華語スタディ</span>
+    <span class="brand" id="brand">台湾華語スタディ</span>
     <button class="endbtn" id="endBtn" onclick="endReview()" style="display:none"></button>
     <button class="lang" id="langBtn" onclick="cycleLang()">日</button>
   </header>
@@ -172,11 +264,11 @@ main{flex:1;padding:18px}
  *  ・送信は入口で鎖をかける(Enter 連打で同じ文が 2 回入らない)
  */
 const UI = {
- ja:{ sound:"場面を選ぶと AI が先に話しかけます。声が出るので音量をオンに。", left:"今日の残り {n} 場", leftP:"Premium は 1 日 5 場", noLeftFree:"今日の無料 1 場は使い終わりました。Premium なら 1 日 5 場まで話せます。", noLeftPrem:"今日の 5 場は使い終わりました。また明日話しましょう！", loginHint:"アプリで Premium を購入済みなら、ログインすると 1 日 5 場になります。", seePrem:"Premium を見る", login:"ログイン", home:"ホームへ", h1:"AI と台湾華語で会話", sub:"場面とレベルを選ぶと、AI が相手役になって会話します。声でも文字でも OK。AI がやさしく直してくれます。", ph:"台湾華語で入力…", showTr:"訳", play:"再生", startOver:"別の場面", quota:"本日の無料体験を使い切りました。アプリでもっと話せます。", ctaP:"「使える」まで練習するなら。単語タップで意味・注音、間違えたら自動で復習。", ctaBtn:"StayTW を無料で試す →", err:"通信エラー。もう一度試してください。", micOn:"聞いています…話し終わったらもう一度タップ", micNo:"このブラウザは音声入力に非対応。入力欄に打ってください（スマホの Chrome / Safari は対応）", micDenied:"マイクがブロックされています。マイク許可をオンにして再試行。", micErr:"認識が中断しました。もう一度マイクをタップ。", hintToggle:"なんて返す？ヒントを見る", hintLabel:"こう言えます（タップで入力欄へ。直してから送信 OK）:", hearIt:"聞く", save:"保存", favTitle:"保存した文", favEmpty:"まだありません。会話中に「☆保存」で気に入った言い回しを貯めよう。", endBtn:"終了・採点", capMsg:"たくさん話せました！採点します", reviewing:"あなたの表現を整理中…", rvHead:"今回の会話の出来", rvGood:"良かった点", rvImprove:"改善点", rvTip:"アドバイス", again:"もう一度", logsTitle:"会話の記録", logsEmpty:"まだ記録がありません。会話を終えて採点を見ると、ここに保存されます。", turns:"往復", logConvo:"会話の内容", lv:"レベル", lvn:["入門","基礎","初級","中級","中上級","上級"], you:"あなた", customT:"自分で場面をつくる", customD:"場所と役を決めて、好きな場面で話す", cfPlace:"場所・状況", cfPlaceP:"例：台北の不動産屋で部屋を探す", cfMe:"あなたの役", cfMeP:"例：部屋を探している人", cfThem:"AI の役", cfThemP:"例：不動産屋のスタッフ", cfFocus:"練習したいこと（任意）", cfFocusP:"例：家賃の交渉、条件の確認", cfGo:"この場面で話す", toZh:"母語で書いて中国語に", toZhEmpty:"入力欄に言いたいことを母語で書いてから押してください", toZhBusy:"変換中…", explored:"{a} / {b} 場面を練習済み", doneN:"{n} 回" },
- en:{ sound:"Pick a scene and the AI speaks first — turn your sound on.", left:"{n} chats left today", leftP:"Premium: 5 chats a day", noLeftFree:"You've used today's free chat. Premium gives you 5 chats a day.", noLeftPrem:"You've used today's 5 chats. Let's talk again tomorrow!", loginHint:"Already Premium in the app? Sign in to get 5 chats a day.", seePrem:"See Premium", login:"Sign in", home:"Home", h1:"Chat in Taiwan Mandarin with AI", sub:"Pick a scene and a level — the AI plays the other person. Speak or type; it gently corrects you.", ph:"Type in Taiwan Mandarin…", showTr:"Translate", play:"Play", startOver:"New scene", quota:"You've used today's free practice. The app lets you chat more.", ctaP:"Practice until you can really use it. Tap any word for meaning & Zhuyin; mistakes go to review.", ctaBtn:"Try StayTW free →", err:"Network error. Please try again.", micOn:"Listening… tap again when you're done", micNo:"This browser doesn't support voice input — please type instead (mobile Chrome / Safari work).", micDenied:"Microphone blocked: allow mic access and try again.", micErr:"Recognition stopped — tap the mic to retry.", hintToggle:"Not sure how to reply? See hints", hintLabel:"You could say (tap to fill in, then edit before sending):", hearIt:"Hear it", save:"Save", favTitle:"Saved sentences", favEmpty:"Nothing yet. Tap ☆ Save during a chat to collect phrases you like.", endBtn:"Finish & score", capMsg:"Great chat! Let's see your score", reviewing:"Reviewing your performance…", rvHead:"How this chat went", rvGood:"Well done", rvImprove:"To improve", rvTip:"Tip", again:"Chat again", logsTitle:"Chat history", logsEmpty:"No records yet. Finish a chat and view the score — it will be saved here.", turns:"turns", logConvo:"The conversation", lv:"Level", lvn:["Starter","Basic","Elementary","Intermediate","Upper-int.","Advanced"], you:"You", customT:"Create your own scene", customD:"Set the place and roles, then chat", cfPlace:"Place / situation", cfPlaceP:"e.g. Looking for a room at a Taipei rental agency", cfMe:"Your role", cfMeP:"e.g. Someone looking for a room", cfThem:"AI's role", cfThemP:"e.g. Rental agent", cfFocus:"What to practise (optional)", cfFocusP:"e.g. Negotiating rent, checking conditions", cfGo:"Start this scene", toZh:"Write in my language → Chinese", toZhEmpty:"Type what you want to say in your language first", toZhBusy:"Converting…", explored:"{a} / {b} scenes practised", doneN:"{n}×" },
- ko:{ sound:"상황을 고르면 AI가 먼저 말을 걸어요. 소리가 나니 볼륨을 켜 주세요.", left:"오늘 남은 대화 {n}회", leftP:"Premium은 하루 5회", noLeftFree:"오늘의 무료 1회를 다 썼어요. Premium이면 하루 5회까지 대화할 수 있어요.", noLeftPrem:"오늘의 5회를 다 썼어요. 내일 또 이야기해요!", loginHint:"앱에서 이미 Premium이라면 로그인하면 하루 5회가 돼요.", seePrem:"Premium 보기", login:"로그인", home:"홈으로", h1:"AI와 대만 중국어로 대화", sub:"상황과 레벨을 고르면 AI가 상대역이 되어 대화해요. 말로도 글로도 OK. AI가 부드럽게 고쳐줘요.", ph:"대만 중국어로 입력…", showTr:"번역", play:"재생", startOver:"다른 상황", quota:"오늘의 무료 체험을 다 썼어요. 앱에서 더 대화할 수 있어요.", ctaP:"실제로 '쓸 수 있을' 때까지 연습하려면. 단어를 탭하면 뜻·주음, 틀리면 자동 복습.", ctaBtn:"StayTW 무료로 시작 →", err:"통신 오류. 다시 시도해 주세요.", micOn:"듣고 있어요… 다 말하면 다시 탭하세요", micNo:"이 브라우저는 음성 입력을 지원하지 않아요. 직접 입력하세요 (모바일 Chrome / Safari 지원).", micDenied:"마이크가 차단됐어요. 마이크 권한을 허용하고 다시 시도하세요.", micErr:"인식이 중단됐어요. 마이크를 다시 탭하세요.", hintToggle:"뭐라고 답하지? 힌트 보기", hintLabel:"이렇게 말할 수 있어요 (탭하면 입력창에, 고쳐서 보내도 OK):", hearIt:"듣기", save:"저장", favTitle:"저장한 문장", favEmpty:"아직 없어요. 대화 중 '☆저장'으로 마음에 드는 표현을 모아보세요.", endBtn:"종료・채점", capMsg:"충분히 대화했어요! 채점해 드릴게요", reviewing:"표현을 정리하는 중…", rvHead:"이번 대화의 결과", rvGood:"잘한 점", rvImprove:"개선할 점", rvTip:"팁", again:"다시 하기", logsTitle:"대화 기록", logsEmpty:"아직 기록이 없어요. 대화를 마치고 채점을 보면 여기에 저장돼요.", turns:"번", logConvo:"대화 내용", lv:"레벨", lvn:["입문","기초","초급","중급","중상급","고급"], you:"나", customT:"직접 상황 만들기", customD:"장소와 역할을 정하고 원하는 상황에서 대화", cfPlace:"장소・상황", cfPlaceP:"예: 타이베이 부동산에서 방 구하기", cfMe:"나의 역할", cfMeP:"예: 방을 구하는 사람", cfThem:"AI의 역할", cfThemP:"예: 부동산 직원", cfFocus:"연습하고 싶은 것 (선택)", cfFocusP:"예: 월세 흥정, 조건 확인", cfGo:"이 상황으로 대화하기", toZh:"모국어로 쓰고 중국어로", toZhEmpty:"하고 싶은 말을 먼저 모국어로 입력하세요", toZhBusy:"변환 중…", explored:"{a} / {b}개 상황 연습함", doneN:"{n}회" },
- vi:{ sound:"Chọn tình huống, AI sẽ nói trước — hãy bật âm thanh.", left:"Hôm nay còn {n} lượt", leftP:"Premium: 5 lượt mỗi ngày", noLeftFree:"Bạn đã dùng hết lượt miễn phí hôm nay. Premium được 5 lượt mỗi ngày.", noLeftPrem:"Bạn đã dùng hết 5 lượt hôm nay. Mai nói tiếp nhé!", loginHint:"Đã mua Premium trong ứng dụng? Đăng nhập để được 5 lượt mỗi ngày.", seePrem:"Xem Premium", login:"Đăng nhập", home:"Trang chủ", h1:"Trò chuyện tiếng Trung Đài Loan với AI", sub:"Chọn tình huống và cấp độ, AI sẽ đóng vai người kia. Nói hoặc gõ đều được; AI sẽ nhẹ nhàng sửa cho bạn.", ph:"Gõ bằng tiếng Trung Đài Loan…", showTr:"Dịch", play:"Phát", startOver:"Tình huống khác", quota:"Bạn đã dùng hết lượt miễn phí hôm nay. Trong ứng dụng có thể nói nhiều hơn.", ctaP:"Luyện đến khi dùng được thật. Chạm vào từ để xem nghĩa và chú âm; từ sai sẽ tự vào ôn tập.", ctaBtn:"Dùng thử StayTW miễn phí →", err:"Lỗi mạng. Vui lòng thử lại.", micOn:"Đang nghe… nói xong thì chạm lại", micNo:"Trình duyệt này không hỗ trợ nhập giọng nói — hãy gõ (Chrome / Safari trên điện thoại hỗ trợ).", micDenied:"Micro bị chặn: hãy cho phép micro rồi thử lại.", micErr:"Nhận dạng bị ngắt — chạm micro để thử lại.", hintToggle:"Không biết trả lời sao? Xem gợi ý", hintLabel:"Bạn có thể nói (chạm để điền, sửa rồi gửi):", hearIt:"Nghe", save:"Lưu", favTitle:"Câu đã lưu", favEmpty:"Chưa có. Chạm ☆ Lưu trong lúc trò chuyện để giữ câu bạn thích.", endBtn:"Kết thúc・Chấm điểm", capMsg:"Bạn đã nói rất nhiều! Chấm điểm nhé", reviewing:"Đang xem lại cách bạn nói…", rvHead:"Kết quả cuộc trò chuyện", rvGood:"Điểm tốt", rvImprove:"Cần cải thiện", rvTip:"Lời khuyên", again:"Làm lại", logsTitle:"Lịch sử trò chuyện", logsEmpty:"Chưa có. Kết thúc và xem điểm thì sẽ được lưu ở đây.", turns:"lượt", logConvo:"Nội dung", lv:"Cấp độ", lvn:["Nhập môn","Cơ bản","Sơ cấp","Trung cấp","Trung cao","Cao cấp"], you:"Bạn", customT:"Tự tạo tình huống", customD:"Đặt nơi chốn và vai, rồi trò chuyện", cfPlace:"Nơi chốn・Tình huống", cfPlaceP:"VD: Tìm phòng ở công ty môi giới tại Đài Bắc", cfMe:"Vai của bạn", cfMeP:"VD: Người đang tìm phòng", cfThem:"Vai của AI", cfThemP:"VD: Nhân viên môi giới", cfFocus:"Muốn luyện gì (không bắt buộc)", cfFocusP:"VD: Trả giá tiền thuê, hỏi điều kiện", cfGo:"Bắt đầu tình huống này", toZh:"Viết bằng tiếng mẹ đẻ → tiếng Trung", toZhEmpty:"Hãy gõ điều bạn muốn nói bằng tiếng mẹ đẻ trước", toZhBusy:"Đang chuyển…", explored:"Đã luyện {a} / {b} tình huống", doneN:"{n} lần" },
- id:{ sound:"Pilih situasi, AI akan bicara duluan — nyalakan suaranya.", left:"Sisa {n} obrolan hari ini", leftP:"Premium: 5 obrolan per hari", noLeftFree:"Jatah obrolan gratis hari ini sudah habis. Premium dapat 5 obrolan per hari.", noLeftPrem:"5 obrolan hari ini sudah habis. Ngobrol lagi besok ya!", loginHint:"Sudah Premium di aplikasi? Masuk untuk dapat 5 obrolan per hari.", seePrem:"Lihat Premium", login:"Masuk", home:"Beranda", h1:"Ngobrol Mandarin Taiwan dengan AI", sub:"Pilih situasi dan level, AI akan memerankan lawan bicaramu. Bicara atau ketik; AI akan mengoreksi dengan lembut.", ph:"Ketik dalam Mandarin Taiwan…", showTr:"Terjemah", play:"Putar", startOver:"Situasi lain", quota:"Jatah gratis hari ini sudah habis. Di aplikasi bisa ngobrol lebih banyak.", ctaP:"Latihan sampai benar-benar bisa dipakai. Ketuk kata untuk arti & Zhuyin; yang salah otomatis diulang.", ctaBtn:"Coba StayTW gratis →", err:"Kesalahan jaringan. Coba lagi.", micOn:"Mendengarkan… ketuk lagi kalau sudah selesai", micNo:"Browser ini tidak mendukung input suara — silakan ketik (Chrome / Safari di HP mendukung).", micDenied:"Mikrofon diblokir: izinkan mikrofon lalu coba lagi.", micErr:"Pengenalan terhenti — ketuk mikrofon untuk coba lagi.", hintToggle:"Bingung mau jawab apa? Lihat petunjuk", hintLabel:"Kamu bisa bilang (ketuk untuk mengisi, edit lalu kirim):", hearIt:"Dengar", save:"Simpan", favTitle:"Kalimat tersimpan", favEmpty:"Belum ada. Ketuk ☆ Simpan saat ngobrol untuk mengumpulkan kalimat favorit.", endBtn:"Selesai・Nilai", capMsg:"Ngobrolnya banyak! Ayo lihat nilainya", reviewing:"Meninjau ucapanmu…", rvHead:"Hasil percakapan ini", rvGood:"Yang bagus", rvImprove:"Perlu diperbaiki", rvTip:"Tips", again:"Ulangi", logsTitle:"Riwayat percakapan", logsEmpty:"Belum ada. Selesaikan percakapan dan lihat nilainya — akan tersimpan di sini.", turns:"giliran", logConvo:"Isi percakapan", lv:"Level", lvn:["Pemula","Dasar","Awal","Menengah","Menengah atas","Mahir"], you:"Kamu", customT:"Buat situasi sendiri", customD:"Tentukan tempat dan peran, lalu ngobrol", cfPlace:"Tempat・Situasi", cfPlaceP:"Mis.: Cari kamar di agen properti di Taipei", cfMe:"Peranmu", cfMeP:"Mis.: Orang yang cari kamar", cfThem:"Peran AI", cfThemP:"Mis.: Petugas agen properti", cfFocus:"Ingin latihan apa (opsional)", cfFocusP:"Mis.: Tawar harga sewa, cek syarat", cfGo:"Mulai situasi ini", toZh:"Tulis dalam bahasaku → Mandarin", toZhEmpty:"Ketik dulu yang ingin kamu katakan dalam bahasamu", toZhBusy:"Mengubah…", explored:"{a} / {b} situasi sudah dilatih", doneN:"{n}×" },
+ ja:{ sound:"場面を選ぶと AI が先に話しかけます。声が出るので音量をオンに。", left:"今日の残り {n} 場", leftP:"Premium は 1 日 5 場", leftTrial:"無料体験 残り {n} 場", noLeftFree:"無料体験の 3 場は使い終わりました。Premium なら 1 日 5 場まで話せます。", needLogin:"ログインすると無料で 3 場話せます。", noLeftPrem:"今日の 5 場は使い終わりました。また明日話しましょう！", loginHint:"アプリで Premium を購入済みなら、ログインすると 1 日 5 場になります。", seePrem:"Premium を見る", login:"ログイン", home:"ホームへ", h1:"AI と台湾華語で会話", sub:"場面とレベルを選ぶと、AI が相手役になって会話します。声でも文字でも OK。AI がやさしく直してくれます。", ph:"台湾華語で入力…", showTr:"訳", play:"再生", startOver:"別の場面", quota:"本日の無料体験を使い切りました。アプリでもっと話せます。", ctaP:"「使える」まで練習するなら。単語タップで意味・注音、間違えたら自動で復習。", ctaBtn:"StayTW を無料で試す →", err:"通信エラー。もう一度試してください。", micOn:"聞いています…話し終わったらもう一度タップ", micNo:"このブラウザは音声入力に非対応。入力欄に打ってください（スマホの Chrome / Safari は対応）", micDenied:"マイクがブロックされています。マイク許可をオンにして再試行。", micErr:"認識が中断しました。もう一度マイクをタップ。", hintToggle:"なんて返す？ヒントを見る", hintLabel:"こう言えます（タップで入力欄へ。直してから送信 OK）:", hearIt:"聞く", save:"保存", favTitle:"保存した文", favEmpty:"まだありません。会話中に「☆保存」で気に入った言い回しを貯めよう。", endBtn:"終了・採点", capMsg:"たくさん話せました！採点します", reviewing:"あなたの表現を整理中…", rvHead:"今回の会話の出来", rvGood:"良かった点", rvImprove:"改善点", rvTip:"アドバイス", again:"もう一度", logsTitle:"会話の記録", logsEmpty:"まだ記録がありません。会話を終えて採点を見ると、ここに保存されます。", turns:"往復", logConvo:"会話の内容", lv:"レベル", lvn:["入門","基礎","初級","中級","中上級","上級"], you:"あなた", customT:"自分で場面をつくる", customD:"場所と役を決めて、好きな場面で話す", cfPlace:"場所・状況", cfPlaceP:"例：台北の不動産屋で部屋を探す", cfMe:"あなたの役", cfMeP:"例：部屋を探している人", cfThem:"AI の役", cfThemP:"例：不動産屋のスタッフ", cfFocus:"練習したいこと（任意）", cfFocusP:"例：家賃の交渉、条件の確認", cfGo:"この場面で話す", toZh:"母語で書いて中国語に", toZhEmpty:"入力欄に言いたいことを母語で書いてから押してください", toZhBusy:"変換中…", explored:"{a} / {b} 場面を練習済み", doneN:"{n} 回" },
+ en:{ sound:"Pick a scene and the AI speaks first — turn your sound on.", left:"{n} chats left today", leftP:"Premium: 5 chats a day", leftTrial:"{n} free trial chats left", noLeftFree:"You've used your 3 free chats. Premium gives you 5 chats a day.", needLogin:"Sign in to get 3 free chats.", noLeftPrem:"You've used today's 5 chats. Let's talk again tomorrow!", loginHint:"Already Premium in the app? Sign in to get 5 chats a day.", seePrem:"See Premium", login:"Sign in", home:"Home", h1:"Chat in Taiwan Mandarin with AI", sub:"Pick a scene and a level — the AI plays the other person. Speak or type; it gently corrects you.", ph:"Type in Taiwan Mandarin…", showTr:"Translate", play:"Play", startOver:"New scene", quota:"You've used today's free practice. The app lets you chat more.", ctaP:"Practice until you can really use it. Tap any word for meaning & Zhuyin; mistakes go to review.", ctaBtn:"Try StayTW free →", err:"Network error. Please try again.", micOn:"Listening… tap again when you're done", micNo:"This browser doesn't support voice input — please type instead (mobile Chrome / Safari work).", micDenied:"Microphone blocked: allow mic access and try again.", micErr:"Recognition stopped — tap the mic to retry.", hintToggle:"Not sure how to reply? See hints", hintLabel:"You could say (tap to fill in, then edit before sending):", hearIt:"Hear it", save:"Save", favTitle:"Saved sentences", favEmpty:"Nothing yet. Tap ☆ Save during a chat to collect phrases you like.", endBtn:"Finish & score", capMsg:"Great chat! Let's see your score", reviewing:"Reviewing your performance…", rvHead:"How this chat went", rvGood:"Well done", rvImprove:"To improve", rvTip:"Tip", again:"Chat again", logsTitle:"Chat history", logsEmpty:"No records yet. Finish a chat and view the score — it will be saved here.", turns:"turns", logConvo:"The conversation", lv:"Level", lvn:["Starter","Basic","Elementary","Intermediate","Upper-int.","Advanced"], you:"You", customT:"Create your own scene", customD:"Set the place and roles, then chat", cfPlace:"Place / situation", cfPlaceP:"e.g. Looking for a room at a Taipei rental agency", cfMe:"Your role", cfMeP:"e.g. Someone looking for a room", cfThem:"AI's role", cfThemP:"e.g. Rental agent", cfFocus:"What to practise (optional)", cfFocusP:"e.g. Negotiating rent, checking conditions", cfGo:"Start this scene", toZh:"Write in my language → Chinese", toZhEmpty:"Type what you want to say in your language first", toZhBusy:"Converting…", explored:"{a} / {b} scenes practised", doneN:"{n}×" },
+ ko:{ sound:"상황을 고르면 AI가 먼저 말을 걸어요. 소리가 나니 볼륨을 켜 주세요.", left:"오늘 남은 대화 {n}회", leftP:"Premium은 하루 5회", leftTrial:"무료 체험 {n}회 남음", noLeftFree:"무료 체험 3회를 다 썼어요. Premium이면 하루 5회까지 대화할 수 있어요.", needLogin:"로그인하면 무료로 3회 대화할 수 있어요.", noLeftPrem:"오늘의 5회를 다 썼어요. 내일 또 이야기해요!", loginHint:"앱에서 이미 Premium이라면 로그인하면 하루 5회가 돼요.", seePrem:"Premium 보기", login:"로그인", home:"홈으로", h1:"AI와 대만 중국어로 대화", sub:"상황과 레벨을 고르면 AI가 상대역이 되어 대화해요. 말로도 글로도 OK. AI가 부드럽게 고쳐줘요.", ph:"대만 중국어로 입력…", showTr:"번역", play:"재생", startOver:"다른 상황", quota:"오늘의 무료 체험을 다 썼어요. 앱에서 더 대화할 수 있어요.", ctaP:"실제로 '쓸 수 있을' 때까지 연습하려면. 단어를 탭하면 뜻·주음, 틀리면 자동 복습.", ctaBtn:"StayTW 무료로 시작 →", err:"통신 오류. 다시 시도해 주세요.", micOn:"듣고 있어요… 다 말하면 다시 탭하세요", micNo:"이 브라우저는 음성 입력을 지원하지 않아요. 직접 입력하세요 (모바일 Chrome / Safari 지원).", micDenied:"마이크가 차단됐어요. 마이크 권한을 허용하고 다시 시도하세요.", micErr:"인식이 중단됐어요. 마이크를 다시 탭하세요.", hintToggle:"뭐라고 답하지? 힌트 보기", hintLabel:"이렇게 말할 수 있어요 (탭하면 입력창에, 고쳐서 보내도 OK):", hearIt:"듣기", save:"저장", favTitle:"저장한 문장", favEmpty:"아직 없어요. 대화 중 '☆저장'으로 마음에 드는 표현을 모아보세요.", endBtn:"종료・채점", capMsg:"충분히 대화했어요! 채점해 드릴게요", reviewing:"표현을 정리하는 중…", rvHead:"이번 대화의 결과", rvGood:"잘한 점", rvImprove:"개선할 점", rvTip:"팁", again:"다시 하기", logsTitle:"대화 기록", logsEmpty:"아직 기록이 없어요. 대화를 마치고 채점을 보면 여기에 저장돼요.", turns:"번", logConvo:"대화 내용", lv:"레벨", lvn:["입문","기초","초급","중급","중상급","고급"], you:"나", customT:"직접 상황 만들기", customD:"장소와 역할을 정하고 원하는 상황에서 대화", cfPlace:"장소・상황", cfPlaceP:"예: 타이베이 부동산에서 방 구하기", cfMe:"나의 역할", cfMeP:"예: 방을 구하는 사람", cfThem:"AI의 역할", cfThemP:"예: 부동산 직원", cfFocus:"연습하고 싶은 것 (선택)", cfFocusP:"예: 월세 흥정, 조건 확인", cfGo:"이 상황으로 대화하기", toZh:"모국어로 쓰고 중국어로", toZhEmpty:"하고 싶은 말을 먼저 모국어로 입력하세요", toZhBusy:"변환 중…", explored:"{a} / {b}개 상황 연습함", doneN:"{n}회" },
+ vi:{ sound:"Chọn tình huống, AI sẽ nói trước — hãy bật âm thanh.", left:"Hôm nay còn {n} lượt", leftP:"Premium: 5 lượt mỗi ngày", leftTrial:"Còn {n} lượt dùng thử miễn phí", noLeftFree:"Bạn đã dùng hết 3 lượt miễn phí. Premium được 5 lượt mỗi ngày.", needLogin:"Đăng nhập để được 3 lượt miễn phí.", noLeftPrem:"Bạn đã dùng hết 5 lượt hôm nay. Mai nói tiếp nhé!", loginHint:"Đã mua Premium trong ứng dụng? Đăng nhập để được 5 lượt mỗi ngày.", seePrem:"Xem Premium", login:"Đăng nhập", home:"Trang chủ", h1:"Trò chuyện tiếng Trung Đài Loan với AI", sub:"Chọn tình huống và cấp độ, AI sẽ đóng vai người kia. Nói hoặc gõ đều được; AI sẽ nhẹ nhàng sửa cho bạn.", ph:"Gõ bằng tiếng Trung Đài Loan…", showTr:"Dịch", play:"Phát", startOver:"Tình huống khác", quota:"Bạn đã dùng hết lượt miễn phí hôm nay. Trong ứng dụng có thể nói nhiều hơn.", ctaP:"Luyện đến khi dùng được thật. Chạm vào từ để xem nghĩa và chú âm; từ sai sẽ tự vào ôn tập.", ctaBtn:"Dùng thử StayTW miễn phí →", err:"Lỗi mạng. Vui lòng thử lại.", micOn:"Đang nghe… nói xong thì chạm lại", micNo:"Trình duyệt này không hỗ trợ nhập giọng nói — hãy gõ (Chrome / Safari trên điện thoại hỗ trợ).", micDenied:"Micro bị chặn: hãy cho phép micro rồi thử lại.", micErr:"Nhận dạng bị ngắt — chạm micro để thử lại.", hintToggle:"Không biết trả lời sao? Xem gợi ý", hintLabel:"Bạn có thể nói (chạm để điền, sửa rồi gửi):", hearIt:"Nghe", save:"Lưu", favTitle:"Câu đã lưu", favEmpty:"Chưa có. Chạm ☆ Lưu trong lúc trò chuyện để giữ câu bạn thích.", endBtn:"Kết thúc・Chấm điểm", capMsg:"Bạn đã nói rất nhiều! Chấm điểm nhé", reviewing:"Đang xem lại cách bạn nói…", rvHead:"Kết quả cuộc trò chuyện", rvGood:"Điểm tốt", rvImprove:"Cần cải thiện", rvTip:"Lời khuyên", again:"Làm lại", logsTitle:"Lịch sử trò chuyện", logsEmpty:"Chưa có. Kết thúc và xem điểm thì sẽ được lưu ở đây.", turns:"lượt", logConvo:"Nội dung", lv:"Cấp độ", lvn:["Nhập môn","Cơ bản","Sơ cấp","Trung cấp","Trung cao","Cao cấp"], you:"Bạn", customT:"Tự tạo tình huống", customD:"Đặt nơi chốn và vai, rồi trò chuyện", cfPlace:"Nơi chốn・Tình huống", cfPlaceP:"VD: Tìm phòng ở công ty môi giới tại Đài Bắc", cfMe:"Vai của bạn", cfMeP:"VD: Người đang tìm phòng", cfThem:"Vai của AI", cfThemP:"VD: Nhân viên môi giới", cfFocus:"Muốn luyện gì (không bắt buộc)", cfFocusP:"VD: Trả giá tiền thuê, hỏi điều kiện", cfGo:"Bắt đầu tình huống này", toZh:"Viết bằng tiếng mẹ đẻ → tiếng Trung", toZhEmpty:"Hãy gõ điều bạn muốn nói bằng tiếng mẹ đẻ trước", toZhBusy:"Đang chuyển…", explored:"Đã luyện {a} / {b} tình huống", doneN:"{n} lần" },
+ id:{ sound:"Pilih situasi, AI akan bicara duluan — nyalakan suaranya.", left:"Sisa {n} obrolan hari ini", leftP:"Premium: 5 obrolan per hari", leftTrial:"Sisa {n} obrolan uji coba gratis", noLeftFree:"3 obrolan gratismu sudah habis. Premium dapat 5 obrolan per hari.", needLogin:"Masuk untuk dapat 3 obrolan gratis.", noLeftPrem:"5 obrolan hari ini sudah habis. Ngobrol lagi besok ya!", loginHint:"Sudah Premium di aplikasi? Masuk untuk dapat 5 obrolan per hari.", seePrem:"Lihat Premium", login:"Masuk", home:"Beranda", h1:"Ngobrol Mandarin Taiwan dengan AI", sub:"Pilih situasi dan level, AI akan memerankan lawan bicaramu. Bicara atau ketik; AI akan mengoreksi dengan lembut.", ph:"Ketik dalam Mandarin Taiwan…", showTr:"Terjemah", play:"Putar", startOver:"Situasi lain", quota:"Jatah gratis hari ini sudah habis. Di aplikasi bisa ngobrol lebih banyak.", ctaP:"Latihan sampai benar-benar bisa dipakai. Ketuk kata untuk arti & Zhuyin; yang salah otomatis diulang.", ctaBtn:"Coba StayTW gratis →", err:"Kesalahan jaringan. Coba lagi.", micOn:"Mendengarkan… ketuk lagi kalau sudah selesai", micNo:"Browser ini tidak mendukung input suara — silakan ketik (Chrome / Safari di HP mendukung).", micDenied:"Mikrofon diblokir: izinkan mikrofon lalu coba lagi.", micErr:"Pengenalan terhenti — ketuk mikrofon untuk coba lagi.", hintToggle:"Bingung mau jawab apa? Lihat petunjuk", hintLabel:"Kamu bisa bilang (ketuk untuk mengisi, edit lalu kirim):", hearIt:"Dengar", save:"Simpan", favTitle:"Kalimat tersimpan", favEmpty:"Belum ada. Ketuk ☆ Simpan saat ngobrol untuk mengumpulkan kalimat favorit.", endBtn:"Selesai・Nilai", capMsg:"Ngobrolnya banyak! Ayo lihat nilainya", reviewing:"Meninjau ucapanmu…", rvHead:"Hasil percakapan ini", rvGood:"Yang bagus", rvImprove:"Perlu diperbaiki", rvTip:"Tips", again:"Ulangi", logsTitle:"Riwayat percakapan", logsEmpty:"Belum ada. Selesaikan percakapan dan lihat nilainya — akan tersimpan di sini.", turns:"giliran", logConvo:"Isi percakapan", lv:"Level", lvn:["Pemula","Dasar","Awal","Menengah","Menengah atas","Mahir"], you:"Kamu", customT:"Buat situasi sendiri", customD:"Tentukan tempat dan peran, lalu ngobrol", cfPlace:"Tempat・Situasi", cfPlaceP:"Mis.: Cari kamar di agen properti di Taipei", cfMe:"Peranmu", cfMeP:"Mis.: Orang yang cari kamar", cfThem:"Peran AI", cfThemP:"Mis.: Petugas agen properti", cfFocus:"Ingin latihan apa (opsional)", cfFocusP:"Mis.: Tawar harga sewa, cek syarat", cfGo:"Mulai situasi ini", toZh:"Tulis dalam bahasaku → Mandarin", toZhEmpty:"Ketik dulu yang ingin kamu katakan dalam bahasamu", toZhBusy:"Mengubah…", explored:"{a} / {b} situasi sudah dilatih", doneN:"{n}×" },
 };
 // 場面。nm/rl は表示用、scene は AI への設定(英語で固定。言語を変えても AI の演じ方は同じ)
 const SCENES = [
@@ -244,7 +336,8 @@ function ttsLoading(on){ var el=document.getElementById("ttsLoad"); if(!el) retu
   else el.classList.remove("on"); }
 async function speak(txt, voice, zya){
   if(!txt) return; if(recording) return;   // 録音中は鳴らさない(自分の声を拾う)
-  var say=ttsText(txt), seq=++_ttsSeq, key="v3|"+(voice||"f")+"|"+say;   // ElevenLabs 試聴(管理者だけ el フラグ)は 2026-11-26 終了。全員 Azure
+  var tone=(voice&&curScene&&curScene.char&&curScene.tone&&curScene.tone!=="std")?curScene.tone:"";   // 角色聊天:角色說的話帶語氣(提示句、換句用預設)
+  var say=ttsText(txt), seq=++_ttsSeq, key="v3|"+(voice||"f")+"|"+tone+"|"+say;   // ElevenLabs 試聴(管理者だけ el フラグ)は 2026-11-26 終了。全員 Azure
   var ph=(zya&&zya.length)?[...String(txt)].map((c,i)=>zya[i]?{c,ph:zya[i]}:null).filter(Boolean):phOf(say);
   // 読み指定は破音字だけ。全字に当てると Azure の抑揚・軽声・変調が崩れて聲調が不自然になる(ユーザー指摘 2026-10)
   var POLY_CH=new Set((window.POLYPHONE||[]).map(p=>p.c));
@@ -253,7 +346,7 @@ async function speak(txt, voice, zya){
     var b64=_ttsCache[key];
     if(b64===undefined){
       ttsLoading(true);
-      var r=await fetch("/api/tts",{method:"POST",headers:authH(),body:JSON.stringify({text:say,voice:voice||"f",ph:ph.map(x=>({c:x.c,ph:x.ph,py:(window.zy2py?window.zy2py(x.ph):"")}))})});
+      var r=await fetch("/api/tts",{method:"POST",headers:authH(),body:JSON.stringify({text:say,voice:voice||"f",tone:tone||undefined,ph:ph.map(x=>({c:x.c,ph:x.ph,py:(window.zy2py?window.zy2py(x.ph):"")}))})});
       b64 = r.ok ? ((await r.json()).audio||null) : null; _ttsCache[key]=b64;
     }
     if(seq!==_ttsSeq) return;
@@ -315,7 +408,7 @@ let curScene=null, history=[], busy=false, _reviewBusy=false, SID="", QUOTA=null
 // ログインしていれば StayTW の session を付ける(サーバーが Premium を判定して 1 日 5 場に)
 function authH(){ const h={"Content-Type":"application/json"}; try{ const t=localStorage.getItem("stw_session"); if(t) h.Authorization="Bearer "+t; }catch(e){} return h; }
 async function loadQuota(){ try{ const r=await fetch("/api/chat-quota",{headers:authH()}); QUOTA=await r.json(); }catch(e){ QUOTA=null; } const el=document.getElementById("qline"); if(el) el.innerHTML=quotaLine(); }
-function quotaLine(){ if(!QUOTA) return ""; return tt("left").replace("{n}",QUOTA.left)+(QUOTA.premium?"":" ・ "+tt("leftP")); }
+function quotaLine(){ if(!QUOTA) return ""; if(QUOTA.premium) return tt("left").replace("{n}",QUOTA.left); if(!QUOTA.loggedIn) return tt("needLogin")+" ・ "+tt("leftP"); return tt("leftTrial").replace("{n}",QUOTA.left)+" ・ "+tt("leftP"); }   // 免費=註冊送 3 場(一生)、未登入=0 場(2026-12-20)
 // アプリのホームへ(App 内は WebView のまま戻る)
 function goHome(){ if (window.stwReturn) { window.stwReturn(); return; } location.href="/?app=1"; }   // 回到離開前的畫面(底部 stwReturn)
 const MAX_TURNS=10;   // 1 場 10 往復で採点へ(費用の天井)
@@ -327,7 +420,92 @@ function showBar(on){ document.getElementById("inbar").style.display=on?"":"none
 function playCount(){ try{ return JSON.parse(localStorage.getItem("stw-chat-count")||"{}"); }catch(e){ return {}; } }
 function bumpCount(id){ try{ const c=playCount(); c[id]=(c[id]||0)+1; localStorage.setItem("stw-chat-count",JSON.stringify(c)); }catch(e){} }
 
+// ── 角色聊天(2026-12-19):跟情境對話共用同一套對話、講評、紀錄與每日場數,差別只有「跟誰聊」
+const BRAND0=(document.getElementById("brand")||{}).textContent||"";
+const CHX=k=>{ const c=(window.CH_CHARS||{})[k]; return c?(c.tx[LANG]||c.tx.ja):null; };
+const chUI=k=>{ const u=window.CH_UI||{}; return (u[LANG]||u.ja||{})[k]||""; };
+const chAv=(k,sz)=>{ const c=CH_CHARS[k]; return '<span class="chav" style="background:'+c.c+(sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.42)+'px':'')+'">'+esc(c.n.charAt(0))+'<img src="images/chars/'+k+'.jpg" alt="" onerror="this.remove()"></span>'; };
+function chCardsHTML(){
+  if(!window.CH_CHARS) return "";
+  return '<div class="chsec"><div class="chsec-h">'+esc(chUI("title"))+'<span class="chnew">NEW</span></div><p class="chsec-s">'+esc(chUI("sub"))+'</p><div class="chlist">'+
+    Object.keys(CH_CHARS).map(k=>{ const c=CH_CHARS[k], x=CHX(k); return '<button class="chcard" id="chCard_'+k+'" onclick="chToggle(\''+k+'\')">'+chAv(k)+'<span class="chbody"><span class="chname"><b>'+esc(c.n)+'</b><small>'+esc(c.zy)+'・'+esc(c.py)+'</small></span><span class="chd" style="display:block">'+esc(x.d)+'</span><span class="chone" style="display:block">'+esc(x.one)+'</span><span class="chtag">'+esc(x.tag)+'</span><span class="chprog">'+chDoneN(k)+' / '+chIds(k).length+'</span></span><span class="chgo">'+icon("arrowRight",{size:18})+'</span></button><div class="chscn" id="chScn_'+k+'" hidden></div>'; }).join("")+
+    '</div><p class="chfic">'+esc(chUI("fic"))+'</p></div>';
+}
+// 每場一個小任務(三個目標)。做完的記在這台裝置上,下一場換下一個;三個都做完就從頭輪
+function chMisDone(){ try{ return JSON.parse(localStorage.getItem("stw-ch-mis")||"{}"); }catch(e){ return {}; } }
+function chIds(k){ const c=(window.CH_CHARS||{})[k]; const ids=(c&&c.ids)||CH_MIS_IDS; return IN_APP ? ids.filter(id=>id.charAt(0)!=="r") : ids; }   // App 裡先不放戀愛情境(2026-12-19:分級查清楚再開)
+//   // 這位角色有哪些情境(戀愛情境是 r 開頭)
+function chPickMission(k){ const d=chMisDone()[k]||[], ids=chIds(k).filter(id=>id.charAt(0)!=="r"); return ids.find(id=>d.indexOf(id)<0)||ids[0]; }
+// 點角色卡 → 在卡片下面展開情境清單(2026-12-19 Mia:讓大家可以選情境);再點一次收起來,一次只開一位
+function chDoneN(k){ const d=chMisDone()[k]||[]; return chIds(k).filter(id=>d.indexOf(id)>=0).length; }
+// 戀愛情境照順序開:r2 要先完成 r1、r3 要先完成 r2(給一個想玩下去的理由)
+function chLocked(k,id){ if(id.charAt(0)!=="r") return false; const n=+id.slice(1); if(n<=1) return false; return (chMisDone()[k]||[]).indexOf("r"+(n-1))<0; }
+function chFace(mood){ const k=curScene&&curScene.char; if(!k) return ""; const m=/^(smile|shy|wow|think)$/.test(mood||"")?mood:"smile"; return '<img class="chface" alt="" src="images/chars/'+k+'-'+m+'.jpg" onerror="this.onerror=null;this.src=\'images/chars/'+k+'.jpg\'">'; }
+function chToggle(k){
+  Object.keys(CH_CHARS).forEach(function(o){
+    const box=document.getElementById("chScn_"+o), card=document.getElementById("chCard_"+o); if(!box) return;
+    const on=(o===k)&&box.hidden;
+    box.hidden=!on; if(card) card.classList.toggle("open",on);
+    if(!on) return;
+    const x=CHX(o), ids=chIds(o), done=chMisDone()[o]||[];
+    box.innerHTML='<div class="chscn-h">'+esc(chUI("pick"))+'</div>'+ids.map(function(id,i){
+      const rom=id.charAt(0)==="r", lock=chLocked(o,id);
+      return '<button'+(lock?' class="lk" disabled':' onclick="startChar(\''+o+'\',\''+id+'\')"')+'><img class="th" alt="" src="images/chars/'+o+(rom?'-'+id+'-th':'')+'.jpg" onerror="this.style.visibility=\'hidden\'"><span class="st">'+esc(x.mis[i].t)+(lock?'<span class="lkn">'+esc(chUI("lock"))+'</span>':'')+'</span>'+(rom?'<span class="rm">'+esc(chUI("rom"))+'</span>':'')+(done.indexOf(id)>=0?'<span class="dn">✓</span>':'')+'<span class="go">'+icon(lock?"lock":"arrowRight",{size:16})+'</span></button>';
+    }).join("")+(ids.some(id=>id.charAt(0)==="r")?'<div class="chscn-n">'+esc(chUI("romnote"))+'</div>':'');
+    setTimeout(function(){ try{ box.scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} },60);
+  });
+}
+function chMisNow(){ if(!curScene||!curScene.char) return null; const x=CHX(curScene.char), i=chIds(curScene.char).indexOf(curScene.mission); return (x&&i>=0)?x.mis[i]:null; }
+function chRenderMis(fresh){
+  const el=document.getElementById("chMis"), m=chMisNow(); if(!el||!m) return;
+  const got=curScene.goals||[], all=got.length>=3;
+  const goalsHTML='<ul class="chgoals">'+m.g.map((g,i)=>'<li class="'+(got.indexOf(i+1)>=0?'ok':'')+((fresh||[]).indexOf(i+1)>=0?' new':'')+'"><b class="ck">'+(got.indexOf(i+1)>=0?'✓':'')+'</b><span>'+esc(g)+'</span></li>').join("")+'</ul>';
+  const nm=document.getElementById("chNarM"); if(nm) nm.innerHTML='<div class="chnar-t">'+esc(chUI("mis"))+'：'+esc(m.t)+'</div>'+goalsHTML;
+  el.innerHTML='<div class="chmis-h"><span class="lb">'+esc(chUI("mis"))+'</span><span class="t">'+esc(all?chUI("done"):m.t)+'</span><span class="n">'+got.length+' / 3</span></div><div class="chbar"><b style="width:'+Math.round(got.length/3*100)+'%"></b></div>'+goalsHTML;
+}
+let _chFoldT=0;
+function chGoals(list){
+  if(!chMisNow()) return;
+  const had=curScene.goals||[], add=(list||[]).filter((n,i,a)=>n>=1&&n<=3&&had.indexOf(n)<0&&a.indexOf(n)===i);
+  if(!add.length) return;
+  curScene.goals=had.concat(add);
+  const el=document.getElementById("chMis"); if(el) el.classList.remove("fold");   // 有新進度就打開給他看,過幾秒再收起來(不擋角色的臉)
+  chRenderMis(add); clearTimeout(_chFoldT); _chFoldT=setTimeout(function(){ const e=document.getElementById("chMis"); if(e) e.classList.add("fold"); }, 3200);
+  if(curScene.goals.length>=3){ try{ const d=chMisDone(), arr=d[curScene.char]||[]; if(arr.indexOf(curScene.mission)<0) arr.push(curScene.mission); d[curScene.char]=arr; localStorage.setItem("stw-ch-mis",JSON.stringify(d)); }catch(e){} }
+}
+function chEnter(){
+  const k=curScene.char, c=CH_CHARS[k], x=CHX(k), bg=document.getElementById("chBg");
+  document.body.classList.add("chmode");
+  bg.style.backgroundImage="linear-gradient(180deg,"+c.c+" 0%,color-mix(in srgb,"+c.c+" 45%,#2a2420) 100%)";   // 圖還沒來(或載不到)時的底色
+  const base="images/chars/"+k+"-bg.webp", own="images/chars/"+k+"-"+curScene.mission+"-bg.webp", mid=curScene.mission;   // 情境有自己的背景(<代號>-<情境>-bg.webp)就用,沒有就用角色那張
+  const put=function(u){ if(curScene&&curScene.char===k&&curScene.mission===mid) bg.style.backgroundImage="url("+u+")"; };
+  const im=new Image(); im.onload=function(){ put(own); }; im.onerror=function(){ const i2=new Image(); i2.onload=function(){ put(base); }; i2.src=base; }; im.src=own;
+  document.getElementById("brand").textContent=c.n;
+  main().innerHTML='<div class="chmis fold" id="chMis" onclick="this.classList.toggle(\'fold\')"></div><div class="chnar">'+esc((chMisNow()||{}).sc||x.scene)+'<div class="chnar-m" id="chNarM"></div></div><div class="chat" id="chat"></div>';
+  if(_chFadeOb) _chFadeOb.disconnect(); _chFadeOb=new MutationObserver(chFade); _chFadeOb.observe(main(),{childList:true,subtree:true}); chFade();
+  chRenderMis();
+}
+let _chFadeQ=0, _chFadeOb=null;
+function chFade(){
+  if(_chFadeQ) return; _chFadeQ=requestAnimationFrame(function(){ _chFadeQ=0;
+    if(!document.body.classList.contains("chmode")) return;
+    const H=window.innerHeight, de=document.documentElement, live=(window.scrollY+H)>=(de.scrollHeight-60), z0=H*.42, z1=H*.5;
+    const kids=document.querySelectorAll(".chnar,#chat>*"), keep=kids.length-2;   // 最新的兩則一定看得清楚
+    kids.forEach(function(el,i){
+      const o=(live&&i<keep)?Math.max(0,Math.min(1,(el.getBoundingClientRect().top-z0)/(z1-z0))):1;
+      el.style.opacity=o>=1?"":String(o); el.style.pointerEvents=o<.3?"none":"";
+    });
+  });
+}
+window.addEventListener("scroll",chFade,{passive:true}); window.addEventListener("resize",chFade);
+function chExit(){ if(_chFadeOb){ _chFadeOb.disconnect(); _chFadeOb=null; } document.body.classList.remove("chmode"); const b=document.getElementById("brand"); if(b) b.textContent=BRAND0; }
+function startChar(k,mid){
+  const c=(window.CH_CHARS||{})[k]; if(!c) return;
+  if(!mid||chIds(k).indexOf(mid)<0||chLocked(k,mid)) mid=chPickMission(k);
+  startScene(null,{ id:"ch_"+k, char:k, mission:mid, goals:[], em:"user", voice:c.voice, tone:c.tone, scene:"", nm:{[LANG]:c.n+"（"+CHX(k).d+"）"}, rl:{[LANG]:tt("you")} });
+}
 function toIntro(){
+  chExit();
   curScene=null; history=[]; hardStopRec(); hideEnd(); showBar(false);
   document.getElementById("hints").innerHTML="";
   const cnt=playCount(), done=SCENES.filter(s=>cnt[s.id]).length;
@@ -336,7 +514,7 @@ function toIntro(){
   const bb=document.getElementById("backBtn"); bb.style.display=""; bb.onclick=goHome; bb.title=tt("home");
   main().innerHTML='<div class="intro"><img src="images/il/06_ai_chat.webp" alt="" width="110" height="110" style="display:block;width:110px;height:110px;margin:0 auto 4px"><h1>'+tt("h1")+'</h1><p>'+tt("sub")+'</p>'+'<p class="sndnote">'+icon("volume",{size:16})+'<span>'+tt("sound")+'</span></p>'+
     '<div id="qline" class="explored" style="margin:-10px 0 14px">'+quotaLine()+'</div>'+
-    '<div class="lvrow">'+lvs+'</div>'+
+    '<div class="lvrow">'+lvs+'</div>'+chCardsHTML()+
     '<button class="custom-hero" onclick="openCreate()">'+icon("edit",{size:26})+'<div><b>'+tt("customT")+'</b><span>'+tt("customD")+'</span></div></button>'+
     '<div class="scenes">'+SCENES.map(s=>'<div class="scene" onclick="startScene(\''+s.id+'\')"><span class="em">'+icon(s.em,{size:30})+'</span><span class="nm">'+esc(L(s.nm))+'</span><div class="rl">'+tt("you")+'＝'+esc(L(s.rl))+'</div>'+(cnt[s.id]?'<span class="done">✓ '+tt("doneN").replace("{n}",cnt[s.id])+'</span>':'')+'</div>').join("")+'</div>'+
     '<div class="explored">'+tt("explored").replace("{a}",done).replace("{b}",SCENES.length)+'</div>'+
@@ -347,7 +525,7 @@ function toIntro(){
 // 自訂情境
 function cfLast(){ try{ return JSON.parse(localStorage.getItem("stw-chat-custom")||"{}"); }catch(e){ return {}; } }
 function openCreate(){
-  resetBack();
+  resetBack(); chExit();
   curScene=null; history=[]; hardStopRec(); hideEnd(); showBar(false);
   document.getElementById("backBtn").style.display="";
   document.getElementById("hints").innerHTML="";
@@ -379,7 +557,7 @@ function startScene(id, custom){
   var eb=document.getElementById("endBtn"); eb.textContent=tt("endBtn"); eb.style.display="";
   document.getElementById("inp").placeholder=tt("ph");
   document.getElementById("toZhBtn").textContent=tt("toZh");
-  main().innerHTML='<div class="chat" id="chat"></div>';
+  if(curScene.char) chEnter(); else { chExit(); main().innerHTML='<div class="chat" id="chat"></div>'; }
   callAI();   // 開場のあいさつは数えないので残り 0 でも AI が話しかける(残り 0 の案内はあいさつの後に出す)
 }
 // ── 注音:1 字ずつ。正本は官方 TBCL 詞語表(教育部の読み)──
@@ -406,6 +584,7 @@ function knownReadings(ch){
   return set;
 }
 // 台灣と大陸で声調だけ違う字(scripts/tw-readings.py の TW_FIX と同じ+α)。語の中なら TBCL が先に効く
+const CHAR_ZY={"欸":"ㄝˋ","蛤":"ㄏㄚˊ"};   // 華測詞表にない語気詞(教育部重編國語辭典)
 const TW_TONE={"微":"ㄨㄟˊ","期":"ㄑㄧˊ","危":"ㄨㄟˊ","企":"ㄑㄧˋ","識":"ㄕˋ","息":"ㄒㄧˊ","惜":"ㄒㄧˊ","擊":"ㄐㄧˊ","寂":"ㄐㄧˊ","築":"ㄓㄨˊ","髮":"ㄈㄚˇ","突":"ㄊㄨˊ","夕":"ㄒㄧˋ","播":"ㄅㄛˋ","綜":"ㄗㄨㄥˋ","椰":"ㄧㄝˊ","烊":"ㄧㄤˊ","斂":"ㄌㄧㄢˋ","跌":"ㄉㄧㄝˊ","鞠":"ㄐㄩˊ","擲":"ㄓˊ","偽":"ㄨㄟˋ","績":"ㄐㄧ","跡":"ㄐㄧ","悄":"ㄑㄧㄠˇ","研":"ㄧㄢˊ","質":"ㄓˊ","暫":"ㄓㄢˋ","垃":"ㄌㄜˋ","圾":"ㄙㄜˋ","蝸":"ㄍㄨㄚ","骰":"ㄊㄡˊ","癌":"ㄧㄢˊ","携":"ㄒㄧ","攜":"ㄒㄧ"};
 function zyFromPy(zh, py){
   try{
@@ -423,8 +602,8 @@ function zyFromPy(zh, py){
       let w="";
       for(let n=Math.min(4,hz.length-k);n>=2;n--){ const t=hz.substr(k,n); if(T[t] && zyNorm(T[t][1]).length===n){ w=t; break; } }
       if(w){ zyNorm(T[w][1]).forEach((z,j)=>out[idx[k+j]]=z); k+=w.length; continue; }
-      const ch=hz[k]; let z="";
-      if(aligned && typeof window.py2zy==="function"){
+      const ch=hz[k]; let z=CHAR_ZY[ch]||"";   // 詞表にない語気詞は固定の読み(AI の拼音 e だと欸がㄜになる 2026-12-20)
+      if(!z && aligned && typeof window.py2zy==="function"){
         const cand=String(window.py2zy(ai[k])||"").replace(/^(.+)˙$/,"˙$1");
         const kn=knownReadings(ch);
         if(/[ㄅ-ㄩ]/.test(cand) && (!kn.size || kn.has(zyPlain(cand)))) z=cand;
@@ -452,7 +631,7 @@ function renderChat(){
   c.innerHTML=history.map((m,i)=>{
     if(m.role==="me") return '<div class="msg me" id="m'+i+'"><div class="bub"><div class="zh">'+esc(m.text)+'</div></div></div>';
     if(m.role==="corr") return '<div class="corr" id="m'+i+'">'+esc(m.text)+'</div>';
-    return '<div class="msg ai" id="m'+i+'"><div class="bub"><div class="zh">'+rubyHTML(m.reply,m.zya)+'</div>'+(m.translation?'<div class="tr" id="tr'+i+'">'+esc(m.translation)+'</div>':'')+'</div>'+
+    return '<div class="msg ai" id="m'+i+'">'+chFace(m.mood)+'<div class="bub"><div class="zh">'+rubyHTML(m.reply,m.zya)+'</div>'+(m.translation?'<div class="tr" id="tr'+i+'">'+esc(m.translation)+'</div>':'')+'</div>'+
       '<div class="mrow"><button onclick="sayMsg('+i+')">'+icon("volume",{size:13})+tt("play")+'</button>'+(m.translation?'<button onclick="document.getElementById(\'tr'+i+'\').classList.toggle(\'show\')">'+tt("showTr")+'</button>':'')+'<button class="favstar'+(isFav(m.reply)?' on':'')+'" onclick="toggleFav(this,'+i+')">'+(isFav(m.reply)?"★":"☆")+' '+tt("save")+'</button></div></div>';
   }).join("");
 }
@@ -488,7 +667,7 @@ async function toZh(){
   if(!v){ micNote(tt("toZhEmpty")); return; }
   hardStopRec(); _toZhBusy=true; const btn=document.getElementById("toZhBtn"); btn.textContent=tt("toZhBusy");
   try{
-    const r=await fetch("/api/speak-chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"toZh",text:v,lang:LANG,scene:curScene?curScene.scene:""})});
+    const r=await fetch("/api/speak-chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"toZh",text:v,lang:LANG,scene:curScene?curScene.scene:"",kind:(curScene&&curScene.char)?"char":undefined,persona:curScene?curScene.char:undefined})});
     const d=await r.json().catch(()=>({}));
     if(r.ok && d.zh){ inp.value=d.zh; inp.focus(); speak(d.zh); } else micNote(d.error==="quota"?tt("quota"):tt("err"));
   }catch(e){ micNote(tt("err")); }
@@ -519,14 +698,14 @@ async function endReview(){
   resetBack();
   if(busy||_reviewBusy) return;
   if(!curScene || !history.some(m=>m.role==="me")){ toIntro(); return; }
-  _reviewBusy=true; hardStopRec(); hideEnd(); showBar(false);
+  _reviewBusy=true; hardStopRec(); hideEnd(); showBar(false); chExit();
   const sc=curScene;
   document.getElementById("hints").innerHTML=""; document.getElementById("backBtn").style.display="";
   main().innerHTML='<div class="rvwrap"><div style="padding:30px 0;text-align:center;color:var(--tx2)">'+tt("reviewing")+'</div></div>';
   window.scrollTo(0,0);
   try{
     const r=await fetch("/api/speak-review",{method:"POST",headers:authH(),
-      body:JSON.stringify({scene:sc.scene,userRole:L(sc.rl),level:LV,lang:LANG,
+      body:JSON.stringify({scene:sc.scene,userRole:L(sc.rl),level:LV,lang:LANG,kind:sc.char?"char":undefined,persona:sc.char,mission:sc.mission,
         history:history.filter(m=>m.role==="ai"||m.role==="me").map(m=>({role:m.role==="me"?"me":"ai",text:m.role==="me"?m.text:m.reply}))})});
     if(!r.ok){ let d={};try{d=await r.json();}catch(e){} main().innerHTML='<div class="rvwrap"><div class="err">'+(d.error==="quota"?tt("quota"):tt("err"))+'</div><div class="rv-btns"><button class="ghost" onclick="toIntro()">'+tt("startOver")+'</button></div></div>'; return; }
     const rv=await r.json();
@@ -546,7 +725,7 @@ function renderReviewScreen(sc, rv){
   if(sc.id==="custom") _lastCustom=sc;
   const head=has?'<div class="rv-head"><div class="ring" style="background:'+scoreColor(s)+'">'+s+'</div><div class="rv-htext">'+tt("rvHead")+'<div style="font-size:12px;font-weight:400;color:var(--tx2)">'+esc(L(sc.nm))+' ・ '+LV+'</div></div></div>':'';
   main().innerHTML='<div class="rvwrap">'+head+reviewLinesHTML(rv)+
-    '<div class="rv-btns"><button class="primary" onclick="'+(sc.id==="custom"?'startScene(null,_lastCustom)':'startScene(\''+sc.id+'\')')+'">'+tt("again")+'</button>'+
+    '<div class="rv-btns"><button class="primary" onclick="'+(sc.char?'startChar(\''+sc.char+'\',\''+(sc.mission||'')+'\')':sc.id==="custom"?'startScene(null,_lastCustom)':'startScene(\''+sc.id+'\')')+'">'+tt("again")+'</button>'+
     '<button class="ghost" onclick="toIntro()">'+tt("startOver")+'</button>'+
     '<button class="ghost" onclick="openLogs()">'+tt("logsTitle")+'</button></div></div>';
 }
@@ -590,11 +769,12 @@ function viewLog(i){
 const NO_CORR=/^[\s(（「『\[]*(空|空白|空欄|無|无|なし|ナシ|特になし|ありません|none|no|n\/a|na|null|empty|nothing|ok|-+|—+|–+|ー+|없음|없어요|không có|không|tidak ada|tidak)[\s)）」』\]。.!！]*$/i;
 // 返答は 1 行 1 項目で流れてくる(REPLY / PINYIN / TR / HINT×2 / CORR)。REPLY が来た分から吹き出しに出す
 function parseLines(t){
-  const o={reply:"",pinyin:"",translation:"",hints:[],correction:""};
-  String(t).split("\n").forEach(l=>{ const m=l.match(/^\s*(REPLY|PINYIN|TR|HINT|CORR)\s*[:：]\s*(.*)$/); if(!m) return;
-    const v=m[2].trim(); if(m[1]==="REPLY")o.reply=v; else if(m[1]==="PINYIN")o.pinyin=v; else if(m[1]==="TR")o.translation=v; else if(m[1]==="HINT"){ if(v)o.hints.push(v); } else o.correction=NO_CORR.test(v)?"":v; });
+  const o={reply:"",pinyin:"",translation:"",hints:[],correction:"",goals:[],mood:""};
+  String(t).split("\n").forEach(l=>{ const m=l.match(/^\s*(REPLY|PINYIN|TR|HINT|CORR|GOAL|MOOD)\s*[:：]\s*(.*)$/); if(!m) return;
+    if(m[1]==="MOOD"){ o.mood=(m[2].toLowerCase().match(/smile|shy|wow|think/)||[""])[0]; return; }
+    const v=m[2].trim(); if(m[1]==="REPLY")o.reply=v; else if(m[1]==="PINYIN")o.pinyin=v; else if(m[1]==="TR")o.translation=v; else if(m[1]==="HINT"){ if(v)o.hints.push(v); } else if(m[1]==="GOAL"){ o.goals=(v.match(/[1-3]/g)||[]).map(Number); } else o.correction=NO_CORR.test(v)?"":v; });
   // 行の札が抜けた時(2026-10 実機で「通信エラー」になった):最初の札より前の文を返事として使う
-  if(!o.reply){ const head=String(t).split(/\n\s*(?:PINYIN|TR|HINT|CORR)\s*[:：]/)[0].replace(/^\s*REPLY\s*[:：]/,"").trim(); if(head && /[\u3400-\u9fff]/.test(head) && !/^(PINYIN|TR|HINT|CORR)/.test(head)) o.reply=head.split("\n")[0].trim(); }
+  if(!o.reply){ const head=String(t).split(/\n\s*(?:PINYIN|TR|HINT|CORR|GOAL|MOOD)\s*[:：]/)[0].replace(/^\s*REPLY\s*[:：]/,"").trim(); if(head && /[\u3400-\u9fff]/.test(head) && !/^(PINYIN|TR|HINT|CORR|GOAL|MOOD)/.test(head)) o.reply=head.split("\n")[0].trim(); }
   return o;
 }
 // 台灣華語以外(台語専用の字 / 大陸の言い方)が出たら言い直し。台語専用の字(呷=吃・嘸/毋/袂=不・佇=在・恁/汝=你們/你・攏=都・佮=和・囝=孩子)。華語アプリなので出たら 1 回だけ言い直させる
@@ -606,7 +786,7 @@ async function callAI(retry){
   try{ if(_audio) _audio.pause(); }catch(e){}
   try{
     const r=await fetch("/api/speak-chat",{method:"POST",headers:authH(),
-      body:JSON.stringify({sid:SID,strict:retry?1:0,scene:curScene.scene,userRole:L(curScene.rl),level:LV,lang:LANG,
+      body:JSON.stringify({sid:SID,strict:retry?1:0,scene:curScene.scene,userRole:L(curScene.rl),level:LV,lang:LANG,kind:curScene.char?"char":undefined,persona:curScene.char,mission:curScene.mission,
         history:history.filter(m=>m.role==="ai"||m.role==="me").map(m=>({role:m.role==="me"?"user":"ai",text:m.role==="me"?m.text:m.reply}))})});
     if(!r.ok){
       showTyping(false); let d={}; try{d=await r.json();}catch(e){}
@@ -620,7 +800,7 @@ async function callAI(retry){
       const part=parseLines(full);
       if(part.reply){
         showTyping(false);
-        if(!liveEl){ const c=document.getElementById("chat"); c.insertAdjacentHTML("beforeend",'<div class="msg ai" id="live"><div class="bub"><div class="zh"></div></div></div>'); liveEl=document.getElementById("live"); anchorLatest(true); }
+        if(!liveEl){ const c=document.getElementById("chat"); c.insertAdjacentHTML("beforeend",'<div class="msg ai" id="live">'+chFace("")+'<div class="bub"><div class="zh"></div></div></div>'); liveEl=document.getElementById("live"); anchorLatest(true); }
         liveEl.querySelector(".zh").textContent=part.reply;
       }
       // 聲音を早く:REPLY と PINYIN の行が出そろった時点で読み上げ開始(TR/HINT の生成を待たない。2026-10 Mia「聲音出現好慢」)
@@ -640,7 +820,7 @@ async function callAI(retry){
     ai.zya=zyFromPy(ai.reply, ai.pinyin);        // 1 字ずつの注音(官方詞表優先)
     if(ai.correction) history.push({role:"corr",text:ai.correction});
     history.push(ai);
-    renderChat(); renderHints(ai.hints); if(!spokeEarly || ai.reply!==earlyText) speak(ai.reply, curScene.voice, ai.zya);
+    renderChat(); renderHints(ai.hints); chGoals(ai.goals); if(!spokeEarly || ai.reply!==earlyText) speak(ai.reply, curScene.voice, ai.zya);
     if(!history.some(m=>m.role==="me") && QUOTA && QUOTA.left<=0){ showNoLeft(QUOTA); return; }
     if(ai.correction){ const c=document.getElementById("chat"); const el=c&&c.children[c.children.length-2]; if(el) el.scrollIntoView({block:"start",behavior:"smooth"}); } else anchorLatest(true);
     if(history.filter(m=>m.role==="me").length>=MAX_TURNS){
@@ -655,8 +835,8 @@ function showNoLeft(d){
   hardStopRec(); showBar(false); document.getElementById("hints").innerHTML=""; hideEnd();
   const prem=d&&d.premium, logged=d&&d.loggedIn;
   const inApp=!!window.ReactNativeWebView;
-  main().insertAdjacentHTML("beforeend",'<div class="cta"><p>'+(prem?tt("noLeftPrem"):tt("noLeftFree"))+'</p>'+
-    (prem?'':'<a href="/?app=1&pw=aichat">'+tt("seePrem")+'</a>'+(logged?'':'<p style="margin:12px 0 0;font-size:12.5px">'+tt("loginHint")+' <a style="background:none;color:var(--ac);padding:0;font-weight:700" href="/?app=1&login=1">'+tt("login")+'</a></p>'))+
+  main().insertAdjacentHTML("beforeend",'<div class="cta"><p>'+(prem?tt("noLeftPrem"):logged?tt("noLeftFree"):tt("needLogin"))+'</p>'+
+    (prem?'':logged?'<a href="/?app=1&pw=aichat">'+tt("seePrem")+'</a>':'<a href="/?app=1&login=1">'+tt("login")+'</a><p style="margin:12px 0 0;font-size:12.5px">'+tt("loginHint")+'</p>')+
     '</div>');
   const c=document.querySelector(".cta"); if(c) c.scrollIntoView({block:"center",behavior:"smooth"});
 }
@@ -664,7 +844,9 @@ function send(){
   if(busy) return;                        // 入口で鎖(Enter 連打で同じ文が 2 回入らない)
   hardStopRec();
   const inp=document.getElementById("inp"); const v=(inp.value||"").trim(); if(!v) return;
-  busy=true; inp.value=""; history.push({role:"me",text:v}); busy=false; callAI();
+  busy=true; inp.value=""; history.push({role:"me",text:v}); busy=false;
+  { const e=document.getElementById("chMis"); if(e) e.classList.add("fold"); }   // 開始對話後任務卡收成一行
+  callAI();
 }
 function showCta(){ showBar(false); document.getElementById("hints").innerHTML="";
   main().insertAdjacentHTML("beforeend",'<div class="cta"><p>'+tt("ctaP")+'</p><a href="/?utm_source=speakchat&lang='+LANG+'">'+tt("ctaBtn")+'</a></div>');}
@@ -674,6 +856,8 @@ document.getElementById("inp").addEventListener("input",e=>{ if(recording && e.i
 window.stwBack=function(){ if(curScene||document.querySelector(".favwrap,.rvwrap")){ onBack(); return "handled"; } goHome(); return "handled"; };
 if("speechSynthesis" in window)speechSynthesis.getVoices();
 toIntro();
+// 首頁角色卡點進來(?ch=代號):直接打開那位的情境清單
+try{ const q=new URLSearchParams(location.search).get("ch"); if(q&&window.CH_CHARS&&CH_CHARS[q]) setTimeout(function(){ chToggle(q); },350); }catch(e){}
 </script>
 <script>
 /* 回主程式時接回原本的畫面(index.html 讀 sessionStorage 的 stw_back)。Android 返回鍵 → stwReturn() */

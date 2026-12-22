@@ -242,8 +242,8 @@ const TocflPractice = (() => {
 .tp-band{padding:14px 0;border-top:1px solid var(--bd)}
 .tp-band-n{font-size:14px;font-weight:800;color:var(--tx);margin-bottom:10px}
 .tp-band-n span{font-size:12.5px;font-weight:600;color:var(--tx3);margin-left:8px}
-.tp-band-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tp-go{display:block;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:13px 14px;font:inherit;color:var(--tx);cursor:pointer;min-height:64px}
+.tp-band-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tp-go{display:block;min-width:0;overflow-wrap:anywhere;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:13px 14px;font:inherit;color:var(--tx);cursor:pointer;min-height:64px}
 .tp-go:disabled{opacity:.5;cursor:default}
 .tp-go b{display:block;font-size:14.5px}
 .tp-go span{display:block;font-size:12px;color:var(--tx3);margin-top:3px}

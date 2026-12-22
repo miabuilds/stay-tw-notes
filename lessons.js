@@ -122,14 +122,14 @@ const LS = (() => {
     if (!DATA[lv]) { ensure(lv); return `<div class="ls-skel">${esc(T("lsLoading", "…"))}</div>`; }
     const s = doneOf(lv), all = flat(lv), nx = next(lv);
     const doneN = all.filter((x) => s[x.key]).length;
-    // 単元の見出しが 20 本近く並ぶと長くて散らかる(ユーザー指摘)。今の単元から 4 本だけ見せて、残りは「すべて表示」で
+    // 単元の見出しが 20 本近く並ぶと長くて散らかる(ユーザー指摘)。今の単元から 2 本だけ見せて(12/22 首頁精簡:4→2)、残りは「すべて表示」で
     const curNo = nx ? nx.unit.no : 1;
     const showAll = pickMode || !!open[lv + ":all"];
     let hiddenN = 0;
     const units = DATA[lv].units.map((u) => {
       const mine = all.filter((x) => x.unit.no === u.no);
       if (!mine.length) return "";
-      if (!showAll && !(u.no >= curNo && u.no < curNo + 4) && open[lv + ":" + u.no] !== true) { hiddenN++; return ""; }
+      if (!showAll && !(u.no >= curNo && u.no < curNo + 2) && open[lv + ":" + u.no] !== true) { hiddenN++; return ""; }
       const dn = mine.filter((x) => s[x.key]).length;
       // 単元は畳んでおく。全部開くと L1 だけで 400 行になって、どこが今なのか分からない。
       // 開くのは「今やる課のある単元」だけ。あとは押した単元を覚えておく。
@@ -155,7 +155,7 @@ const LS = (() => {
         const st = done ? "done" : (now || run) ? "now" : lk ? "locked" : "todo";
         const face = lk ? icon("lock", { size: 22 }) : done ? "✓" : g ? "文" : String(x.li + 1);
         const ring = run ? `style="--p:${pct}"` : "";
-        const tip = (x.key === tipKey) ? `<span class="lm-tip">${esc(run ? T("lsResume", "続きから · {i}/{n} 問").replace("{i}", run.i).replace("{n}", run.n) : T("lsStartHere", "ここから"))}</span><img class="lm-bear" src="images/bear.svg" alt="">` : "";
+        const tip = (x.key === tipKey) ? `<span class="lm-tip">${esc(run ? T("lsResume", "続きから · {i}/{n} 問").replace("{i}", run.i).replace("{n}", run.n) : T("lsStartHere", "ここから"))}</span><img class="lm-bear" src="images/v2/e2-path-here.webp" alt="">` : "";
         return `<div class="lm-step${x.key === tipKey ? " cur" : ""}" style="--x:${ZIG[k % ZIG.length]}px">
           <button class="lm-node ${st}${g ? " g" : ""}${run ? " run" : ""}" ${ring} onclick="${click}" aria-label="${esc(x.title)}"><span>${face}</span></button>${tip}
           <div class="lm-lbl">${esc(x.title)}</div>

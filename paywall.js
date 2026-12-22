@@ -102,7 +102,20 @@ const Paywall = (() => {
     if (isPremium()) return "";
     if (PRO_ONLY.indexOf(feature) >= 0) return `<div class="pw-quota pro">${twT("pwProOnly")}</div>`;
     if (!LIMITS[feature]) return "";
-    return `<div class="pw-quota">${twT("pwQuotaLeft")}: <b>${left(feature)} / ${LIMITS[feature]}</b></div>`;
+    return `<div class="pw-quota">${twT("pwQuotaLeft")}: <b>${left(feature)} / ${LIMITS[feature]}</b></div>` + (feature === "srs" ? srsFreeNote() : "");
+  }
+  // 複習不是「付費才有」：免費每天 1 次、每次最多 SRS_FREE_CARDS 張。以前只寫「今日の無料枠 1 / 1」，
+  // 有人以為複習整個要付費（2026-12-05 Threads 留言「Why is SRS behind a paywall」）→ 在複習頁直接寫清楚。
+  const SRS_NOTE = {
+    ja: "無料プラン：復習は1日1回、1回につき最大{n}枚まで。Premiumなら制限なし。",
+    en: "Free plan: 1 review session a day, up to {n} cards each time. Premium removes the limit.",
+    ko: "무료 플랜: 복습은 하루 1회, 한 번에 최대 {n}장까지. Premium은 제한이 없어요.",
+    vi: "Gói miễn phí: mỗi ngày 1 lượt ôn tập, mỗi lượt tối đa {n} thẻ. Premium không giới hạn.",
+    id: "Paket gratis: 1 sesi ulasan per hari, maksimal {n} kartu per sesi. Premium tanpa batas.",
+  };
+  function srsFreeNote() {
+    let l = "ja"; try { l = twGetLang(); } catch (e) {}
+    return `<div class="pw-quota-note" style="font-size:12.5px;line-height:1.7;color:var(--tx3);margin-top:6px">${(SRS_NOTE[l] || SRS_NOTE.en).replace("{n}", String(SRS_FREE_CARDS))}</div>`;
   }
 
   const isNative = () => typeof window !== "undefined" && !!window.ReactNativeWebView;
@@ -177,6 +190,7 @@ const Paywall = (() => {
   // Premium だけのもの。枠が「0 回」なのではなく、そもそも枠という考え方ではない。
   const PRO_ONLY = ["writing", "aiscore", "ytsquiz", "article", "provocab", "lessons"];
 
+  function lsHitNow() { try { const qq = LS.quota(); return qq.used >= qq.free; } catch (e) { return true; } }
   function show(feature) {
     const bg = document.getElementById("pwBg");
     if (!bg) return;
@@ -187,12 +201,15 @@ const Paywall = (() => {
       : feature === "myvocab" ? twT("pwMyVocabHit").replace("{n}", String((typeof MyVocab !== "undefined" && MyVocab.FREE_MAX) || 10))
       : feature === "fav" ? twT("pwFavHit").replace("{n}", String(FAV_FREE_MAX))
       // Premium 限定のものに「今日の無料枠を使い切りました」と出すのは嘘。枠ではなく線。
+      : feature === "lessons" && !lsHitNow() ? twT("pwLessonsMore").replace(/\{n\}/g, String((typeof LS !== "undefined" && LS.quota) ? LS.quota().free : 2))
       : feature === "lessons" ? twT("pwLessonsHit").replace(/\{n\}/g, String((typeof LS !== "undefined" && LS.quota) ? LS.quota().free : 2))
       : PRO_ONLY.indexOf(feature) >= 0 ? twT("pwProHit").replace("{f}", featName)
       : twT("pwLimitHit").replace("{f}", featName);
     // 闖關の壁(曝光の 6 割)は機能一覧ではなく「今日やったこと → 次に待っている課 → 今すぐ続ける」で見せる。
     // 2 課やり終えた直後=いちばん乗っている時に出る壁なので、その勢いを切らない選択肢として Premium を置く
-    const lsCtx = feature === "lessons" ? lessonsContext() : "";
+    // 今日のぶんを使い切っていない人が自分で「Premium を見る」を押したときは、「今日の 2 課おつかれさま」は嘘になる(2026-12-06 実測)
+    let lsHit = false; try { const qq = LS.quota(); lsHit = qq.used >= qq.free; } catch (e) {}
+    const lsCtx = feature === "lessons" && lsHit ? lessonsContext() : "";
     document.getElementById("pwBox").innerHTML = `
       <button class="qclose" style="float:right" onclick="Paywall.close()">✕</button>
       <div style="text-align:center;padding:8px 0 4px">
@@ -256,7 +273,7 @@ const Paywall = (() => {
     box.innerHTML = `
       <button class="qclose" style="float:right" onclick="Paywall.close()">✕</button>
       <div style="text-align:center;padding:8px 0 4px">
-        <img src="images/bear.svg" alt="" style="width:66px;height:auto">
+        <img src="images/v2/e1-stand-smile.webp" alt="" style="width:66px;height:auto">
         <h3 style="font-family:var(--serif);font-size:20px;font-weight:700;margin:10px 0 4px">${twT("pwAndroidTitle")}</h3>
         <p style="font-size:13.5px;color:var(--tx2);margin-bottom:12px">${twT("pwAndroidDesc")}</p>
       </div>
@@ -295,5 +312,5 @@ if (typeof window !== "undefined") window.Paywall = Paywall;
 // ── 網頁直接購買(綠界網頁版,五站共用 staypay):只在一般瀏覽器載入;App 內(WebView)不載、不出現任何網頁價(Apple 3.1.1)
 if (typeof window !== "undefined" && !window.ReactNativeWebView && !(window.STAYTW_NATIVE && window.STAYTW_NATIVE.isNativeApp)) {
   window.STAYPAY_CFG = { product: "staytw", name: "StayTW", sessionKey: "stw_session", api: "/pay", app: "/?app=1", lang: () => twGetLang(), login: () => { if (window.STW_WEB) STW_WEB.login(); }, refundUrl: "/refund?lang=" + twGetLang() };
-  const _sp = document.createElement("script"); _sp.src = "webpay.js?v=4"; _sp.async = true; document.head.appendChild(_sp);
+  const _sp = document.createElement("script"); _sp.src = "webpay.js?v=5"; _sp.async = true; document.head.appendChild(_sp);
 }

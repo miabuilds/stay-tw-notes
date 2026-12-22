@@ -1,0 +1,29 @@
+# 台湾華語スタディ StayTW
+
+> 日本語・英語・韓国語話者のための台湾華語（繁体字・注音／ピンイン・台湾読み）学習アプリ。単語 約10,000・文法526・例文のネイティブ音声・タップ辞書、TOCFL L1〜6対応。登録不要、無料で始められます。iOS・Androidアプリも公開中。
+
+Learn Taiwanese Mandarin the way Taiwan actually reads: traditional characters, Zhuyin or Pinyin, native audio. Vocabulary, grammar, phrases and mock exams for TOCFL 1-6. Free to start in your browser, with iOS and Android apps.
+
+## 連結
+
+- [網頁版](https://staytw.pages.dev/home): 打開瀏覽器就能用
+- [iOS App](https://apps.apple.com/app/id6794272037)
+- [Android App](https://play.google.com/store/apps/details?id=com.staytw.app)
+- [料金プラン](https://staytw.pages.dev/pricing): 最新の料金はこのページをご覧ください
+- [TOCFL ガイド](https://staytw.pages.dev/tocfl)
+- [台湾華語の比較記事（日本語・한국어・English）](https://staytw.pages.dev/compare/): 注音、繁体字と簡体字、台湾と中国の言い方の違いなど
+- [聯絡與意見回饋](https://staytw.pages.dev/contact)
+- [隱私權政策](https://staytw.pages.dev/privacy)
+- [服務條款](https://staytw.pages.dev/terms)
+
+## 同系列的語言學習 App
+
+- [StayJP 日文（JLPT）](https://stayjp.study/)
+- [StayKR 韓文（TOPIK）](https://staykr.pages.dev/)
+- [StayTH 泰文](https://stayth.pages.dev/)
+- [BirdSpeak 鸚鵡英文](https://birdspeak.app/)
+- [Ajolito 西班牙文](https://ajolito.pages.dev/)
+- [Coquelet 法文](https://coquelet.pages.dev/)
+- [Igelchen 德文](https://igelchen.pages.dev/)
+- [StayVN 越南語](https://stayvn.pages.dev/)
+- [Polpetto 義大利文](https://polpetto.pages.dev/)
