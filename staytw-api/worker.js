@@ -214,6 +214,28 @@ async function serverPremium(env, uid) {
     return await rcPremium(env, uid);
   } catch (e) { return false; }
 }
+// 新年檔不給誰(2026-12-25 Mia):已經付費中的人不要看到特價;但「只有月費」的人想趁檔期改買年繳/買斷,照樣給折扣。
+// 回 true = 不給。付費中卻查不出是月費的(白名單、贈送、推薦天數、匿名購買後才登入…)一律不給。
+async function saleBlocked(env, uid) {
+  try {
+    if (!(await serverPremium(env, uid))) return false;
+    const ent = await env.DB.prepare("SELECT plan, status, expires_at FROM entitlements WHERE uid=?1").bind(uid).first();
+    const entOn = !!(ent && ent.status === "active" && (ent.expires_at || 0) > nowMs());
+    if (entOn && /year|life/i.test(String(ent.plan || ""))) return true;   // 官網買的年費/買斷
+    const rows = (await env.DB.prepare(
+      `SELECT event_type t, product_id pid, COALESCE(json_extract(raw,'$.event.expiration_at_ms'),json_extract(raw,'$.expiration_at_ms')) ems
+       FROM rc_events WHERE environment='PRODUCTION' AND (app_user_id=?1 OR instr(raw, ?2) > 0) ORDER BY id`)
+      .bind(uid, '"' + uid + '"').all()).results || [];
+    let pid = "", exp = 0;
+    for (const r of rows) {
+      if (r.t === "NON_RENEWING_PURCHASE") return true;   // 買斷
+      if (["INITIAL_PURCHASE", "RENEWAL", "UNCANCELLATION", "PRODUCT_CHANGE"].includes(r.t) && r.ems && Number(r.ems) >= exp) { exp = Number(r.ems); pid = String(r.pid || ""); }
+    }
+    const rcOn = exp > nowMs();
+    if (rcOn && !/month/i.test(pid)) return true;          // 年繳(含年繳試用中)
+    return !((rcOn && /month/i.test(pid)) || (entOn && String(ent.plan || "") === "monthly"));   // 只有月費 → 給;其他查不出來的 → 不給
+  } catch (e) { return true; }
+}
 // 先買後登入:匿名 ID 買的,App 之後 Purchases.logIn(uid) 會在 RevenueCat 併帳,但 webhook 不會通知 → rc_events 裡沒有這個 uid。
 //   2026-11-11 日本年費用戶回報 AI 會話只有免費額度才發現(10/21 匿名買、20 秒後 Apple 登入)。
 //   本機查不到時問 RevenueCat(公開 SDK key 的 GET subscribers,唯讀),結果按小時快取在 chat_quota。
@@ -1359,7 +1381,7 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
       // premium:伺服器整體判定(白名單 comp_emails / 推薦天數 / RevenueCat 正式交易)。網頁端 websync.js 登入後看這個解鎖、登出收回
       return json({ uid, refCode: code, referrals: (cnt && cnt.n) || 0,
                     premiumUntil: until, entitled: until > nowMs(), refDays: REF_DAYS, premium: await serverPremium(env, uid), family: (await familyOf(env, uid)).family,
-                    cancelAsk: await cancelAskOf(env, uid), winback: await winbackOf(env, uid), sale: saleNow(env) }, 200, h);
+                    cancelAsk: await cancelAskOf(env, uid), winback: await winbackOf(env, uid), sale: saleNow(env), noSale: saleNow(env) ? await saleBlocked(env, uid) : false }, 200, h);
     }
 
     // 取消問卷回覆。skip=true 也記一筆(之後不再問)。有回答的同時抄一份進 feedback,後台回饋/總部看得到。
@@ -1389,7 +1411,7 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
       const uid = await verifySession((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), env.SESSION_SECRET, env);
       if (!uid) return json({ family: false, products: [] }, 200, h);
       const fam0 = await familyOf(env, uid);
-      if (!fam0.family && saleNow(env) && !(await serverPremium(env, uid))) return json({ family: true, products: [], sale: true }, 200, h);   // 新年檔:登入的人都給家族價商品;已經付費中的人不給(12/25 Mia:已付費的不要看到特價)
+      if (!fam0.family && saleNow(env) && !(await saleBlocked(env, uid))) return json({ family: true, products: [], sale: true }, 200, h);   // 新年檔:登入的人都給家族價商品;已經付費中的人不給(12/25 Mia:已付費的不要看到特價)
       if (!fam0.family && (await winbackOf(env, uid))) return json({ family: true, products: [], winback: true }, 200, h);   // 取消後限時價
       return json(fam0, 200, h);
     }
