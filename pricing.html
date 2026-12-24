@@ -64,6 +64,7 @@ footer a{color:var(--tx2)}
   <h1 id="h1"></h1>
   <p class="lead" id="lead"></p>
   <div class="free"><h3 id="freeH"></h3><p id="freeP"></p></div>
+  <div id="nyB" style="display:none;margin:0 0 18px;padding:12px 14px;border-radius:14px;background:rgba(196,98,63,.1);text-align:center;font-size:14.5px;line-height:1.7"></div>
   <div class="grid" id="grid"></div>
   <div class="feat"><h3 id="featH"></h3><div id="featBody"></div></div>
   <div class="rules"><h3 id="rulesH"></h3><ul id="rulesBody"></ul>
@@ -158,6 +159,7 @@ function render(){
   document.getElementById('lead').textContent=t.lead;
   document.getElementById('freeH').textContent=t.freeH;
   document.getElementById('freeP').textContent=t.freeP;
+  nyBanner();
   var P=function(v){return '<span class="cur">'+c.sym+'</span>'+v;};
   document.getElementById('grid').innerHTML=
    plan('monthly',t.mN,P(c.m),'<span class="unit">/ '+({ja:'月',zh:'月',en:'mo',ko:'월'}[lang])+'</span>',t.mC,t.f1,t.cta1,'ghost','')+
@@ -173,6 +175,29 @@ function render(){
     '<a href="/terms'+q+'">'+t.lTerms+'</a><a href="/refund'+q+'">'+t.lRefund+'</a><a href="/privacy'+q+'">'+t.lPriv+'</a><a href="/contact'+q+'">'+t.lContact+'</a>';
   document.getElementById('foot').innerHTML=t.foot+'<br>'+({ja:'お問い合わせ',zh:'客服信箱',en:'Contact',ko:'문의'}[lang])+'：<a href="mailto:stayjpplan@gmail.com">stayjpplan@gmail.com</a>';
 }
+// 新年檔(到 2027/1/3 23:59 台灣時間):價目表上面加一行官網(網頁結帳)的台幣新年價;時間過了、或這個帳號沒有新年價就不顯示
+var NYP=null;
+function nyBanner(){
+  var el=document.getElementById('nyB'); if(!el)return;
+  if(!NYP){el.style.display='none';return;}
+  var L=({zh:['新年優惠','到 1/3 23:59 為止・網頁購買','年費','買斷'],ja:['新年セール','1/3 23:59まで・Web 購入','年額','買い切り'],en:['New Year sale','Until Jan 3, 23:59 (Taiwan time) · web checkout','Yearly','Lifetime'],ko:['새해 세일','1/3 23:59까지 · 웹 결제','연간','평생 이용권'],vi:['Ưu đãi năm mới','Đến 23:59 ngày 3/1 · thanh toán trên web','Gói năm','Mua đứt'],id:['Promo Tahun Baru','Sampai 3 Jan 23.59 · bayar di web','Tahunan','Sekali bayar']})[lang];
+  var one=function(n,v){return v?'<span style="display:inline-block;white-space:nowrap;margin:0 7px">'+n+' <s style="opacity:.6">NT$'+v[1]+'</s> <b>NT$'+v[0]+'</b></span>':'';};
+  el.innerHTML='<b style="color:#C4623F">'+L[0]+'</b> · '+L[1]+'<br>'+one(L[2],NYP.yearly)+one(L[3],NYP.lifetime);
+  el.style.display='';
+}
+(function(){
+  try{
+    if(Date.now()>Date.UTC(2027,0,3,15,59,59))return;
+    if((window.STAYTW_NATIVE&&window.STAYTW_NATIVE.isNativeApp)||window.ReactNativeWebView)return;
+    var tok=(function(){try{return localStorage.getItem('stw_session')||''}catch(e){return ''}})();
+    fetch('https://staypay.getclockin.workers.dev/api/plans?product=staytw',tok?{headers:{Authorization:'Bearer '+tok}}:{}).then(function(r){return r.ok?r.json():null}).then(function(d){
+      if(!d||!d.sale||!d.plans)return;
+      var f=function(k){var p=d.plans[k];return p&&p.twd<p.list_twd?[Number(p.twd).toLocaleString('en-US'),Number(p.list_twd).toLocaleString('en-US')]:null;};
+      var o={yearly:f('yearly'),lifetime:f('lifetime')}; if(!o.yearly&&!o.lifetime)return;
+      NYP=o; nyBanner();
+    }).catch(function(){});
+  }catch(e){}
+})();
 function plan(id,name,price,unit,cycle,feats,cta,cls,tag){
   return '<div class="plan'+(tag?' hot':'')+'" data-plan="'+id+'">'+(tag?'<div class="tag">'+tag+'</div>':'')+
     '<div class="pname">'+name+'</div><div class="price">'+price+unit+'</div><div class="cycle">'+cycle+'</div>'+
@@ -222,6 +247,6 @@ function showNotice(){
 window.STAYPAY_CFG={product:'staytw',name:'StayTW',sessionKey:'stw_session',api:'/pay',app:'/?app=1',lang:function(){return lang;},login:function(){var p='lifetime';try{p=sessionStorage.getItem('staypay_resume')||p;}catch(_){ } location.href='/?app=1&buy='+p;},refundUrl:'/refund?lang='+lang};
 </script>
 <script src="ref.js?v=1"></script>
-<script src="webpay.js?v=5"></script>
+<script src="webpay.js?v=6"></script>
 </body>
 </html>

@@ -201,15 +201,16 @@
   // ───── 網頁付費牆用的新年價(2026-12-25 Mia:「跳通知特價,點到付費牆是舊價」)─────
   // 付費牆(paywall.js)畫方案時問這裡:有官網新年價就畫新年價。只在瀏覽器用;App 內金額由商店決定。
   // 第一次問會去抓(staypay,沒登入也拿得到;登入的人照帳號算,年繳/買斷付費者拿到的是原價 → null),抓到後呼叫 cb 讓付費牆重畫。
-  let webP = null, webKey = null;
+  let webP = null, webKey = null, webCbs = [];
   function webPrice(cb) {
     try {
       if (isNative() || !on()) return null;
       const key = session() || "-";
       if (webKey !== key) {
-        webKey = key; webP = null;
-        prices().then((p) => { if (webKey !== key) return; webP = p; if (!p) { webKey = null; return; } if (typeof cb === "function") { try { cb(); } catch (e) {} } });
+        webKey = key; webP = null; webCbs = [];
+        prices().then((p) => { if (webKey !== key) return; webP = p; const cbs = webCbs; webCbs = []; if (!p) { webKey = null; return; } cbs.forEach((c) => { try { c(); } catch (e) {} }); });
       }
+      if (!webP && typeof cb === "function" && webCbs.length < 8) webCbs.push(cb);   // 還在抓:抓到後大家都重畫(首頁升級卡、付費牆)
       return webP;
     } catch (e) { return null; }
   }
