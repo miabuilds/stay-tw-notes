@@ -1389,7 +1389,7 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
       const uid = await verifySession((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), env.SESSION_SECRET, env);
       if (!uid) return json({ family: false, products: [] }, 200, h);
       const fam0 = await familyOf(env, uid);
-      if (!fam0.family && saleNow(env)) return json({ family: true, products: [], sale: true }, 200, h);   // 新年檔:登入的人都給家族價商品
+      if (!fam0.family && saleNow(env) && !(await serverPremium(env, uid))) return json({ family: true, products: [], sale: true }, 200, h);   // 新年檔:登入的人都給家族價商品;已經付費中的人不給(12/25 Mia:已付費的不要看到特價)
       if (!fam0.family && (await winbackOf(env, uid))) return json({ family: true, products: [], winback: true }, 200, h);   // 取消後限時價
       return json(fam0, 200, h);
     }
