@@ -1,6 +1,6 @@
 // 新年檔首頁卡(2026-12-11 Mia 定案):台灣時間 2026-12-24 00:00 ~ 2027-01-03 23:59:59,StayTW / StayKR / BirdSpeak 三個 App 共用這一支。
 // 檔期內後端對「登入的人」一律給家族價那組商品(約 8 折),這支只負責在首頁告訴他有這件事、帶他去看方案。
-// 不寫金額(各國商店價不同),按鈕開付費牆看實價。App 內沒登入的人付費牆不會換價 → 卡片改成請他先登入。
+// 首頁卡不寫金額(各國商店價不同),按鈕開付費牆看實價;開 App 跳的通知(檔尾 popup)有在地價才寫金額。App 內沒登入的人付費牆不會換價 → 卡片改成請他先登入。
 // 時間要跟後端 worker.js 的 NY_SALE 一致。不放 emoji、不用原生 alert。時間到自動消失,不用回來拆。
 (function () {
   const START = Date.UTC(2026, 11, 23, 16, 0, 0), END = Date.UTC(2027, 0, 3, 15, 59, 59);
@@ -79,5 +79,124 @@
       if (window.Paywall && Paywall.show) Paywall.show("newyear");
     } catch (e) {}
   }
-  window.NewYear = { card: card, open: open, on: on, END: END };
+
+  // ───── 開 App/網頁時跳一次的新年價通知(2026-12-25 Mia:「打開 app 通知就跳新年價,符合該國家價格,點了跳到付費牆」)─────
+  // 一天最多一次、整個檔期最多四次;畫面上有別的視窗就等。按「看方案」開付費牆。
+  // 金額來源:App 內 = 原生注入的商店在地價 window.__NY_PRICE({yearly:{now,was},lifetime:{now,was}},舊版 App 沒有就不寫金額);
+  //          網頁 = 官網結帳後端 /api/plans 的台幣價(官網本來就是台幣結帳)。
+  // 不給誰:付費中且不是「只有月費」的人(後端 /api/me 的 noSale;查不到就當不給)。
+  const PX = {
+    "zh-TW": { h: "新年優惠", y: "年繳", l: "買斷", s: "到 {d} 為止", no: "先不用", note: "實際金額以商店顯示為準" },
+    "zh-CN": { h: "新年优惠", y: "年付", l: "买断", s: "到 {d} 为止", no: "先不用", note: "实际金额以商店显示为准" },
+    ja: { h: "新年セール", y: "年額プラン", l: "買い切り", s: "{d}まで", no: "今はいい", note: "実際の金額はストアの表示が優先されます" },
+    ko: { h: "새해 세일", y: "연간 플랜", l: "평생 이용권", s: "{d}까지", no: "괜찮아요", note: "실제 금액은 스토어 표시가 우선입니다" },
+    en: { h: "New Year sale", y: "Yearly", l: "Lifetime", s: "Until {d}", no: "Not now", note: "The price shown in the store applies" },
+    vi: { h: "Ưu đãi năm mới", y: "Gói năm", l: "Mua đứt", s: "Đến {d}", no: "Để sau", note: "Giá thực tế theo hiển thị của cửa hàng" },
+    id: { h: "Promo Tahun Baru", y: "Tahunan", l: "Sekali bayar", s: "Sampai {d}", no: "Nanti saja", note: "Harga yang berlaku mengikuti toko aplikasi" },
+  };
+  const PAY = "https://staypay.getclockin.workers.dev";
+  const product = () => { const h = location.hostname; return /staykr/.test(h) ? "staykr" : (/birdspeak|pollytalk|stayen/.test(h) ? "pollytalk" : (/staytw/.test(h) ? "staytw" : "")); };
+  const session = () => { try { for (const k of SESS) { const v = localStorage.getItem(k); if (v) return v; } } catch (e) {} return ""; };
+  const nt = (n) => "NT$" + Number(n).toLocaleString("en-US");
+  function popCss() {
+    if (document.getElementById("nyp-css")) return;
+    const st = document.createElement("style"); st.id = "nyp-css";
+    st.textContent = `
+.nyp-bg{position:fixed;inset:0;z-index:9002;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:nypFade .22s ease-out}
+@media(min-width:560px){.nyp-bg{align-items:center}}
+.nyp-box{width:100%;max-width:440px;max-height:100%;overflow:auto;box-sizing:border-box;background-color:var(--bg,#fff);background-image:linear-gradient(var(--bg2,#fff),var(--bg2,#fff));color:var(--tx,#1c1c1e);border:1.5px solid #D9805F;border-radius:18px;padding:22px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:nypUp .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes nypFade{from{opacity:0}to{opacity:1}}
+@keyframes nypUp{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.nyp-bg,.nyp-box{animation:none}}
+.nyp-hd{display:flex;align-items:center;gap:8px;color:#C4623F;font-size:13px;font-weight:700;margin:0 0 8px}
+.nyp-box h3{margin:0 0 6px;font-size:19px;line-height:1.4;overflow-wrap:anywhere}
+.nyp-until{margin:0 0 14px;font-size:13px;color:var(--tx2,#6a6a6a);line-height:1.5}
+.nyp-rows{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.nyp-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:12px;background:rgba(217,128,95,.10)}
+.nyp-row span{font-size:14px;font-weight:600;flex:none}
+.nyp-row em{font-style:normal;text-align:right;min-width:0;overflow-wrap:anywhere}
+.nyp-row b{font-size:18px;font-weight:800;color:#C4623F}
+.nyp-row s{font-size:13px;color:var(--tx2,#6a6a6a);margin-right:8px}
+.nyp-note{margin:0 0 14px;font-size:12px;color:var(--tx2,#6a6a6a);line-height:1.5}
+.nyp-acts{display:flex;gap:10px}
+.nyp-acts .btn{flex:1;min-width:0;padding:12px;font-size:15px}
+.nyp-acts .nyp-no{color:var(--tx2,#6a6a6a)}`;
+    document.head.appendChild(st);
+  }
+  // 回 { yearly:{now,was}, lifetime:{now,was} } 或 null(沒有可信的金額)
+  function prices() {
+    if (isNative()) {
+      const p = window.__NY_PRICE;
+      return Promise.resolve(p && ((p.yearly && p.yearly.now) || (p.lifetime && p.lifetime.now)) ? p : null);
+    }
+    const pd = product(); if (!pd) return Promise.resolve(null);
+    const s = session();
+    return fetch(PAY + "/api/plans?product=" + pd, s ? { headers: { Authorization: "Bearer " + s } } : {}).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d || !d.sale || !d.plans) return null;
+      const one = (k) => (d.plans[k] && d.plans[k].twd < d.plans[k].list_twd ? { now: nt(d.plans[k].twd), was: nt(d.plans[k].list_twd) } : null);
+      const o = { yearly: one("yearly"), lifetime: one("lifetime") };
+      return o.yearly || o.lifetime ? o : null;
+    }).catch(() => null);
+  }
+  // 這個人可不可以看到:沒付費 → 可以;付費中 → 問後端 noSale(只有月費的人可以)
+  function allowed() {
+    if (!premium()) return Promise.resolve(true);
+    const s = session(); if (!s) return Promise.resolve(false);
+    return fetch("/api/me", { headers: { Authorization: "Bearer " + s } }).then((r) => (r.ok ? r.json() : null)).then((d) => !!(d && d.noSale === false)).catch(() => false);
+  }
+  function popBusy() {
+    try {
+      if (document.visibilityState !== "visible") return true;
+      if (document.querySelector(".nyp-bg, .cs-bg, .wbk-bg, .pw-bg.show, .modal.show, .sheet.show")) return true;
+      if (window.CancelSurvey && CancelSurvey._busy && CancelSurvey._busy()) return true;
+      let el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+      for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        if (getComputedStyle(el).position === "fixed") return true;
+      }
+    } catch (e) { return true; }
+    return false;
+  }
+  function popShow(pr) {
+    if (document.getElementById("nypBg")) return;
+    const lg = lang(), L = TX[lg], P = PX[lg]; popCss();
+    const needLogin = isNative() && !loggedIn();
+    const row = (label, v) => (v && v.now ? '<div class="nyp-row"><span>' + esc(label) + "</span><em>" + (v.was && v.was !== v.now ? "<s>" + esc(v.was) + "</s>" : "") + "<b>" + esc(v.now) + "</b></em></div>" : "");
+    const rows = pr && !needLogin ? row(P.y, pr.yearly) + row(P.l, pr.lifetime) : "";
+    const bg = document.createElement("div"); bg.className = "nyp-bg"; bg.id = "nypBg";
+    bg.innerHTML = '<div class="nyp-box" role="dialog" aria-modal="true"><div class="nyp-hd">' + ICON + "<span>" + esc(P.h) + "</span></div>" +
+      "<h3>" + esc(L.t.replace(/^[^:：]*[:：]\s*/, "")) + "</h3>" +
+      '<p class="nyp-until">' + esc(needLogin ? L.login : P.s.replace("{d}", when(END))) + "</p>" +
+      (rows ? '<div class="nyp-rows">' + rows + "</div>" + (isNative() ? '<p class="nyp-note">' + esc(P.note) + "</p>" : "") : "") +
+      '<div class="nyp-acts"><button type="button" class="btn nyp-no" id="nypNo">' + esc(P.no) + '</button><button type="button" class="btn primary" id="nypGo">' + esc(needLogin ? L.goLogin : L.go) + "</button></div></div>";
+    document.body.appendChild(bg);
+    try { const s = JSON.parse(localStorage.getItem("ny_pop") || "{}"); localStorage.setItem("ny_pop", JSON.stringify({ n: (s.n || 0) + 1, day: new Date().toDateString() })); } catch (e) {}
+    hit(needLogin ? "pop-login" : (rows ? "pop-price" : "pop"));
+    bg.querySelector("#nypNo").addEventListener("click", () => { bg.remove(); hit("pop-no"); });
+    bg.querySelector("#nypGo").addEventListener("click", () => { bg.remove(); hit("pop-tap");
+      // App 內已登入:直接開原生付費牆(那裡才是商店實價),不再多經過一層網頁說明
+      if (isNative() && loggedIn() && window.Paywall && Paywall.openNative) { try { Paywall.openNative(); return; } catch (e) {} }
+      open();
+    });
+  }
+  let popQueued = false;
+  function popup(force) {
+    try {
+      if (popQueued || !on()) return;
+      if (!force) { const s = JSON.parse(localStorage.getItem("ny_pop") || "{}"); if ((s.n || 0) >= 4 || s.day === new Date().toDateString()) return; }
+      popQueued = true;
+      allowed().then((ok) => {
+        if (!ok) return;
+        let tries = 0, waited = 0;
+        const tick = () => {
+          // 新版 App 會先設 __NY_PRICE_WAIT=1、查到商店在地價再補進來:最多等它 12 秒,等不到就照舊不寫金額
+          if (isNative() && window.__NY_PRICE_WAIT === 1 && waited < 6) { waited++; return void setTimeout(tick, 2000); }
+          if (!popBusy()) return prices().then(popShow);
+          if (++tries < 60) setTimeout(tick, 5000);
+        };
+        tick();
+      });
+    } catch (e) {}
+  }
+  try { setTimeout(() => popup(false), 4500); } catch (e) {}
+  window.NewYear = { card: card, open: open, on: on, END: END, popup: popup };
 })();
