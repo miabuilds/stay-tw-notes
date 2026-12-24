@@ -115,7 +115,7 @@ const LS = (() => {
   const dispT = (t) => String(t == null ? "" : t).replace(/\d$/, "");
   const gcat = (c) => { try { return typeof twGCat === "function" ? twGCat(c) : c; } catch (e) { return c; } };
   const emOf = (z) => { const m = /<em>([\s\S]*?)<\/em>/.exec(String(z || "")); return m ? m[1] : ""; };
-  const gTxt = (o) => (o && (o[MK()] || o.e || o.j)) || "";
+  const gTxt = (o) => { const t = (o && (o[MK()] || o.e || o.j)) || ""; return window.twGPlain ? window.twGPlain(t) : t; };   // 説明文の拼音を表示設定に合わせる(#67)
 
   /** ハブに差し込む一覧。読み込み前は骨だけ返し、来たら描き直す。 */
   function section(lv) {

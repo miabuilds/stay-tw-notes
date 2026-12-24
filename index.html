@@ -2300,11 +2300,12 @@ document.addEventListener("click", function (e) {
 <script src="vocab-l4-d.js?v=7"></script>
 <script src="vocab-l5-d.js?v=6"></script>
 <script src="vocab-l6-d.js?v=6"></script>
-<script src="grammar-l1.js?v=56"></script>
-<script src="grammar-l2.js?v=55"></script>
-<script src="grammar-l3.js?v=56"></script>
-<script src="grammar-l4.js?v=57"></script>
-<script src="grammar-l5.js?v=55"></script>
+<script src="py2zy.js?v=5"></script>
+<script src="grammar-l1.js?v=57"></script>
+<script src="grammar-l2.js?v=56"></script>
+<script src="grammar-l3.js?v=57"></script>
+<script src="grammar-l4.js?v=58"></script>
+<script src="grammar-l5.js?v=56"></script>
 <script src="grammar-l6.js?v=3"></script>
 <script src="phrases-l1.js?v=53"></script>
 <script src="zhuyin.js?v=5"></script>
@@ -2352,7 +2353,7 @@ document.addEventListener("click", function (e) {
 <script src="newyear.js?v=1"></script>
 <script src="skit-art.js?v=5"></script>
 <script src="skit.js?v=10"></script>
-<script src="lessons.js?v=45"></script>
+<script src="lessons.js?v=46"></script>
 <script src="placement.js?v=1"></script>
 <script src="tour.js?v=3"></script>
 <script src="onboard-plan.js?v=6"></script>
@@ -2366,7 +2367,7 @@ document.addEventListener("click", function (e) {
 <script src="trial-card.js?v=1"></script>
 <script src="websync.js?v=73"></script>
 <script src="ref.js?v=1"></script>
-<script src="srs.js?v=63"></script>
+<script src="srs.js?v=64"></script>
 <script src="mock-exam.js?v=61"></script>
 <script src="tocfl-practice.js?v=2"></script>
 <script src="polyphone.js?v=6"></script>
@@ -2506,6 +2507,22 @@ function twSetShowPy(on){ twSetPhMode(on ? "both" : "zy"); }   // 旧 API 互換
 function twPh(zy, py){ return twPyOnly() ? esc(py || zy || "") : twZy(zy); }
 // 注音と拼音を並べている所:拼音モードなら拼音だけ
 function twPhPair(zy, py, sep){ return twPyOnly() ? esc(py || zy || "") : twZy(zy) + (py ? sep + esc(py) : ""); }
+// 文法の説明文に残っている拼音(「不」が bú に変調する、「了」は liǎo と読む…という読み方の注記)を表示設定に合わせる(回饋 #67)。
+//   注音のみ → 注音に置き換える / 併記・拼音のみ → そのまま。声調符号の無い音節(le, zhe)は資料側で <span class="rd">le</span> と印を付けてある
+function twPyWordZy(w){
+  if (typeof py2zy !== "function") return null;
+  const ok = t => { const z = py2zy(t); return (z && !/[A-Za-z\u00c0-\u024f]/.test(z)) ? z : null; };
+  const go = t => { if (!t) return ""; for (let i = Math.min(t.length, 6); i >= 1; i--) { const z = ok(t.slice(0, i)); if (!z) continue; const r = go(t.slice(i)); if (r !== null) return z + r; } return null; };
+  return go(String(w).toLowerCase());
+}
+function twGTxt(s){
+  if (!s || twPhMode() !== "zy") return s || "";
+  return String(s)
+    .replace(/<span class="rd">([^<]+)<\/span>/g, (m, w) => twPyWordZy(w) || m)
+    .replace(/[A-Za-z\u00fc]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][A-Za-z\u00fcāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]*/g, w => twPyWordZy(w) || w);
+}
+function twGPlain(s){ return twGTxt(s).replace(/<span class="rd">([^<]*)<\/span>/g, "$1"); }   // esc() して出す所(課程・複習)用
+window.twGTxt = twGTxt; window.twGPlain = twGPlain;
 window.twShowPy = twShowPy; window.twSetShowPy = twSetShowPy; window.twPhMode = twPhMode; window.twPyOnly = twPyOnly; window.twSetPhMode = twSetPhMode; window.twPh = twPh; window.twPhPair = twPhPair;
 try { if (twPyOnly()) document.documentElement.classList.add("ph-py"); } catch (e) {}
 function twMarkRate(){ const r = (typeof TTS !== "undefined" && TTS.getRate) ? TTS.getRate() : 1; document.querySelectorAll("[data-set-rate]").forEach(b=>b.classList.toggle("on", +b.dataset.setRate===r)); }
@@ -2893,7 +2910,7 @@ function loadExZy(cb){
   EX_ZY_LOADING = true;
   // 注音＋(台灣読音に修正した)拼音オーバーレイを並行ロード。EX_PY にあれば ex.py より優先。
   Promise.all([
-    fetch("data/ex-zhuyin.json?v=18").then(r => r.ok ? r.json() : null),
+    fetch("data/ex-zhuyin.json?v=19").then(r => r.ok ? r.json() : null),
     fetch("data/ex-pinyin.json?v=3").then(r => r.ok ? r.json() : null).catch(() => null),
     fetch("data/ex-locale.json?v=3").then(r => r.ok ? r.json() : null).catch(() => null)
   ]).then(([zy, py, loc]) => { EX_ZY = zy || {}; EX_PY = py || {}; EX_LOC = loc || null;
@@ -2904,6 +2921,7 @@ function loadExZy(cb){
     try { renderList(); } catch (e) {}
     try { renderCard(); } catch (e) {}
     try { renderPhrases(); } catch (e) {}
+    try { renderGrammar(); } catch (e) {}   // 文法は init で描き終わっている。描き直さないと例文が拼音のまま残る(#67)
     try { if (typeof refreshActivePanel === "function") refreshActivePanel(); } catch (e) {} })
     .catch(() => { EX_ZY_LOADING = false; });
 }
@@ -3225,10 +3243,10 @@ function renderGrammar(){
   const mk = twMKey();
   document.getElementById("gList").innerHTML = getGrammarData(currentLevel).map(g=>`
     <details class="gcard">
-      <summary><span class="g-cat">${twGCat(g.cat)}</span><span class="g-title">${g.t}${g.g ? `<span style="font-weight:400;color:var(--tx2);font-size:.85em">（${g.g[mk] || g.g.e || g.g.j}）</span>` : ""}</span></summary>
+      <summary><span class="g-cat">${twGCat(g.cat)}</span><span class="g-title">${g.t}${g.g ? `<span style="font-weight:400;color:var(--tx2);font-size:.85em">（${twGTxt(g.g[mk] || g.g.e || g.g.j)}）</span>` : ""}</span></summary>
       <div class="g-body">
-        <div class="g-pattern">${typeof g.p === "object" ? (g.p[mk] || g.p.e || g.p.j) : g.p}</div>
-        <div class="g-ex">${g.ex[mk] || g.ex.e || g.ex.j}</div>
+        <div class="g-pattern">${twGTxt(typeof g.p === "object" ? (g.p[mk] || g.p.e || g.p.j) : g.p)}</div>
+        <div class="g-ex">${twGTxt(g.ex[mk] || g.ex.e || g.ex.j)}</div>
         <div class="g-eg">${g.eg.map(e=>`
           <span class="zh" onclick="speakZh(this.dataset.z)" data-z="${e.z.replace(/<[^>]+>/g,"")}">${e.z} <svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.3 8.7a4.5 4.5 0 0 1 0 6.6"/></svg></span>
           <span class="py">${exRuby(e.z.replace(/<[^>]+>/g,""), e.py)}</span><span class="tr">${e[mk] || e.e || e.j}</span>`).join("")}

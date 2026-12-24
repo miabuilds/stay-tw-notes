@@ -200,7 +200,7 @@ const SRS = (() => {
     if (cur !== 0 || !remain || capped) return "";
     return `<div class="srs-pace">${gEsc(twT("srsPaceNote").replace("{all}", String(backlog)).replace("{n}", String(queue.length)))}</div>`;
   }
-  const gTx = (o, mk) => (o && (o[mk] || o.e || o.j)) || "";
+  const gTx = (o, mk) => { const t = (o && (o[mk] || o.e || o.j)) || ""; return window.twGPlain ? window.twGPlain(t) : t; };   // 説明文の拼音を表示設定に合わせる(#67)
   const gEsc = (x) => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   // 文法点の復習カード。表=文型だけ、裏=意味・解説・例文。語のカードと同じ三段評価で閉じる
