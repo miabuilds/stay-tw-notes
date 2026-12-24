@@ -1,6 +1,138 @@
 {
-  "_note": "商店『目前真的可下載』的最新版號。App 內 native-ui.js 用它跟執行中的版本(STAYTW_NATIVE.appVersion)比,舊了才在底部提醒更新。force = 低於此版一律擋畫面強制更新(重大修正才設)。每次正式版確認上架後才改;切勿填未過審的版號。Android 尚未上架,先填同值。",
-  "latest": { "ios": "1.0.5", "android": "1.0.5" },
+  "_note": "商店『目前真的可下載』的最新版號。App 內 native-ui.js 用它跟執行中的版本(STAYTW_NATIVE.appVersion)比,舊了就整頁滑上來提醒更新(晚點再說→3 天後再提醒,同一版最多 4 次)。notes[版號][語言] 寫這版有什麼:chips 最多三個短字、lines 條列;Android 沒有的功能用 chips_android / lines_android 另寫;語言 ja/en/ko/vi/id,沒寫的顯示英文。force = 低於此版一律擋畫面強制更新(重大修正才設)。每次正式版確認上架後才改;切勿填未過審的版號。",
+  "latest": {
+    "ios": "1.0.12",
+    "android": "1.0.12"
+  },
   "min": "1.0.0",
-  "force": ""
+  "force": "",
+  "notes": {
+    "1.0.12": {
+      "ja": {
+        "chips": [
+          "新アイコン",
+          "ウィジェット",
+          "リマインダー"
+        ],
+        "chips_android": [
+          "新アイコン",
+          "スワイプ評価",
+          "リマインダー"
+        ],
+        "lines": [
+          "クマのイラストとアプリアイコンを一新",
+          "単語カードを左右スワイプで評価",
+          "ホーム画面ウィジェット",
+          "学習リマインダー",
+          "細かな改善と修正"
+        ],
+        "lines_android": [
+          "クマのイラストとアプリアイコンを一新",
+          "単語カードを左右スワイプで評価",
+          "学習リマインダー",
+          "細かな改善と修正"
+        ]
+      },
+      "en": {
+        "chips": [
+          "New icon",
+          "Widgets",
+          "Reminders"
+        ],
+        "chips_android": [
+          "New icon",
+          "Swipe cards",
+          "Reminders"
+        ],
+        "lines": [
+          "A fresh new look for our bear and the app icon",
+          "Swipe flashcards left or right to rate them",
+          "Home Screen widgets",
+          "Study reminders",
+          "Small improvements and fixes"
+        ],
+        "lines_android": [
+          "A fresh new look for our bear and the app icon",
+          "Swipe flashcards left or right to rate them",
+          "Study reminders",
+          "Small improvements and fixes"
+        ]
+      },
+      "ko": {
+        "chips": [
+          "새 아이콘",
+          "위젯",
+          "학습 알림"
+        ],
+        "chips_android": [
+          "새 아이콘",
+          "카드 밀기",
+          "학습 알림"
+        ],
+        "lines": [
+          "곰 일러스트와 앱 아이콘이 새로워졌어요",
+          "단어 카드를 좌우로 밀어서 평가할 수 있어요",
+          "홈 화면 위젯",
+          "학습 알림",
+          "자잘한 개선과 수정"
+        ],
+        "lines_android": [
+          "곰 일러스트와 앱 아이콘이 새로워졌어요",
+          "단어 카드를 좌우로 밀어서 평가할 수 있어요",
+          "학습 알림",
+          "자잘한 개선과 수정"
+        ]
+      },
+      "vi": {
+        "chips": [
+          "Biểu tượng mới",
+          "Tiện ích",
+          "Nhắc học"
+        ],
+        "chips_android": [
+          "Biểu tượng mới",
+          "Vuốt thẻ từ",
+          "Nhắc học"
+        ],
+        "lines": [
+          "Chú gấu và biểu tượng ứng dụng có diện mạo mới",
+          "Vuốt thẻ từ sang trái/phải để đánh giá",
+          "Tiện ích màn hình chính",
+          "Nhắc nhở học tập",
+          "Cải thiện nhỏ và sửa lỗi"
+        ],
+        "lines_android": [
+          "Chú gấu và biểu tượng ứng dụng có diện mạo mới",
+          "Vuốt thẻ từ sang trái/phải để đánh giá",
+          "Nhắc nhở học tập",
+          "Cải thiện nhỏ và sửa lỗi"
+        ]
+      },
+      "id": {
+        "chips": [
+          "Ikon baru",
+          "Widget",
+          "Pengingat"
+        ],
+        "chips_android": [
+          "Ikon baru",
+          "Geser kartu",
+          "Pengingat"
+        ],
+        "lines": [
+          "Ilustrasi beruang dan ikon aplikasi tampil baru",
+          "Geser kartu kosakata ke kiri/kanan untuk menilai",
+          "Widget layar utama",
+          "Pengingat belajar",
+          "Perbaikan kecil dan peningkatan"
+        ],
+        "lines_android": [
+          "Ilustrasi beruang dan ikon aplikasi tampil baru",
+          "Geser kartu kosakata ke kiri/kanan untuk menilai",
+          "Pengingat belajar",
+          "Perbaikan kecil dan peningkatan"
+        ]
+      }
+    }
+  }
 }

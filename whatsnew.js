@@ -287,6 +287,34 @@ const WhatsNew = (() => {
 @keyframes wn2Wave{0%,10%{opacity:.18}28%,60%{opacity:1}86%,100%{opacity:.18}}
 @keyframes wn2Pop{0%,34%{transform:scale(0)}48%,90%{transform:scale(1)}100%{transform:scale(0)}}
 
+.wn2-b{white-space:pre-line}
+/* 有新版本(native-ui.js 叫 WhatsNew.open):圖示彈進來、版本徽章跳出、熊浮動、星星閃、標籤依序冒出 */
+.wn2-demo{container-type:size}
+.wn2-up{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 14px}
+.wn2-up .rw{display:flex;align-items:flex-end;justify-content:center;gap:24px}
+.wn2-up .bx{flex:none;position:relative;height:min(36cqw,42cqh);aspect-ratio:1}
+.wn2-up .bx img{width:100%;height:100%;border-radius:23%;box-shadow:0 10px 24px rgba(60,40,20,.22);display:block}
+.wn2-up .bx b{position:absolute;right:-16px;top:-10px;padding:3px 10px;border-radius:99px;background:#E5484D;color:#fff;font-size:13px;font-weight:800;box-shadow:0 0 0 3px var(--bg2);transform:scale(0)}
+.wn2-up .br{flex:none;height:min(48cqw,56cqh);width:auto;opacity:0}
+.wn2-up .sp{position:absolute;width:16px;height:16px;color:#F2B36B;opacity:0}.wn2-up .sp svg{width:100%;height:100%;display:block}
+.wn2-up .s1{left:10%;top:14%}.wn2-up .s2{right:9%;top:40%;width:12px;height:12px}.wn2-up .s3{left:16%;top:52%;width:11px;height:11px}
+.wn2-up .cp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.wn2-up .cp span{padding:5px 11px;border-radius:999px;background:var(--bg3,var(--line));color:var(--tx2);font-size:12.5px;font-weight:700;opacity:0}
+.wn2-page.on .wn2-up .bx{animation:wn2UIn .6s cubic-bezier(.3,1.5,.6,1) .1s both}
+.wn2-page.on .wn2-up .bx b{animation:wn2UIn .5s cubic-bezier(.3,1.8,.6,1) .55s both,wn2UPulse 2.4s ease-in-out 1.6s infinite}
+.wn2-page.on .wn2-up .br{animation:wn2UHop .7s cubic-bezier(.3,1.4,.6,1) .35s both,wn2UBob 3.2s ease-in-out 1.3s infinite}
+.wn2-page.on .wn2-up .sp{animation:wn2USpk 3.2s ease-in-out .8s infinite}.wn2-page.on .wn2-up .s2{animation-delay:1.3s}.wn2-page.on .wn2-up .s3{animation-delay:1.8s}
+.wn2-page.on .wn2-up .cp span{animation:wn2UChip .5s cubic-bezier(.3,1.4,.6,1) .75s both}.wn2-page.on .wn2-up .cp span:nth-child(2){animation-delay:.9s}.wn2-page.on .wn2-up .cp span:nth-child(3){animation-delay:1.05s}
+@keyframes wn2UIn{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes wn2UPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes wn2UHop{0%{opacity:0;transform:translate3d(0,24px,0)}60%{opacity:1;transform:translate3d(0,-8px,0)}100%{opacity:1;transform:none}}
+@keyframes wn2UBob{0%,100%{transform:none}50%{transform:translate3d(0,-6px,0)}}
+@keyframes wn2USpk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}30%{opacity:1;transform:scale(1.15) rotate(20deg)}60%{opacity:.9;transform:scale(1) rotate(0)}85%{opacity:0;transform:scale(.6)}}
+@keyframes wn2UChip{0%{opacity:0;transform:translate3d(0,10px,0) scale(.9)}100%{opacity:1;transform:none}}
+@container (max-height:250px){.wn2-up .cp{display:none}.wn2-up .bx{height:min(36cqw,60cqh)}.wn2-up .br{height:min(48cqw,80cqh)}}
+@media(prefers-reduced-motion:reduce){.wn2-up .bx b{transform:none}.wn2-up .br,.wn2-up .cp span{opacity:1}}
+.wn2-later{display:block;width:100%;margin:8px auto 0;padding:10px 12px;border:0;background:none;font:inherit;font-size:14px;color:var(--tx2);text-align:center;cursor:pointer}
+.wn2-later:active{opacity:.5}
 .wn2-log{display:block;margin:10px auto 0;padding:6px 12px;font-size:13px;color:var(--tx2);text-align:center;text-decoration:none}
 .wn2-log:active{opacity:.5}
 @media(prefers-reduced-motion:reduce){
@@ -312,6 +340,7 @@ const WhatsNew = (() => {
     ja: ["連続日数", "My単語帳"], en: ["Streak", "My words"], ko: ["연속 일수", "내 단어장"], vi: ["Chuỗi ngày", "Sổ từ"], id: ["Streak", "Kata saya"],
   };
   const DEMO = {
+    update: (p) => `<div class="wn2-demo wn2-card"><div class="wn2-up"><i class="sp s1">${IC.spark}</i><i class="sp s2">${IC.spark}</i><i class="sp s3">${IC.spark}</i><div class="rw"><div class="bx"><img src="images/v2/icon-180.png" alt="">${p && p.ver ? `<b>${esc(p.ver)}</b>` : ""}</div><img class="br" src="images/v2/e3-update.webp" alt=""></div><div class="cp">${((p && p.chips) || []).slice(0, 3).map((c) => `<span>${esc(c)}</span>`).join("")}</div></div></div>`,
     chars: () => `<div class="wn2-demo wn2-card"><div class="wn2-skit wn2-chars">
         <div class="fc"><img src="images/chars/yijun.jpg" alt=""><img class="m" src="images/chars/yutong-shy.jpg" alt=""><img src="images/chars/azhe.jpg" alt=""></div>
         <div class="bb"><small>ㄓㄡ ㄇㄛˋ ㄧㄡˇ ㄎㄨㄥˋ ˙ㄇㄚ</small>週末有空嗎？</div>
@@ -348,27 +377,32 @@ const WhatsNew = (() => {
   };
 
   // ───────── 開／關 ─────────
-  let el = null, idx = 0, total = 0;
-  function show(force) {
-    const n = force ? latest() : pending();
+  let el = null, idx = 0, total = 0, cur = null;
+  function show(force) { return openNews(force ? latest() : pending()); }
+  // 自訂的一則(有新版本提醒用):不算「看過公告」;title＝上方標題、done＝按鈕字、later＝下面改成「晚點再說」、onDone/onClose(how) how＝done/later/close
+  function open(n) { return openNews(Object.assign({}, n, { custom: true })); }
+  function isOpen() { return !!el; }
+  function openNews(n) {
     if (!n || el) return false;
+    cur = n;
     css();
     const lang = L(), ui = UI[lang] || UI.en;
     total = n.pages.length; idx = 0;
     el = document.createElement("div");
     el.className = "wn2"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", ui.title);
     el.innerHTML = `<div class="wn2-sheet">
-      <div class="wn2-top">${esc(n.kind === "fix" ? (ui.upd || ui.title) : ui.title)}${IC.spark}<button class="wn2-x" type="button" aria-label="${esc(ui.close)}">${IC.x}</button></div>
+      <div class="wn2-top">${esc(n.title || (n.kind === "fix" ? (ui.upd || ui.title) : ui.title))}${IC.spark}<button class="wn2-x" type="button" aria-label="${esc(ui.close)}">${IC.x}</button></div>
       <div class="wn2-view"><div class="wn2-track">${n.pages.map((p, i) => { const c = p[lang] || p.en || p.ja; return `<section class="wn2-page${i === 0 ? "" : ""}" data-i="${i}">
-          <div class="wn2-stage">${(DEMO[p.demo] || (() => ""))()}</div>
+          <div class="wn2-stage">${(DEMO[p.demo] || (() => ""))(p)}</div>
           <div class="wn2-txt"><div class="wn2-h">${esc(c[0])}</div><div class="wn2-b">${esc(c[1] + ((p.web && !window.ReactNativeWebView) ? (p.web[lang] || p.web.en || "") : ""))}</div></div>
         </section>`; }).join("")}</div></div>
       <div class="wn2-dots">${n.pages.map(() => "<i></i>").join("")}</div>
-      <div class="wn2-foot"><button class="wn2-btn" type="button"><span></span></button><a class="wn2-log" href="changelog.html">${esc(({"ja":"更新履歴","en":"Changelog","ko":"업데이트 내역","vi":"Nhật ký cập nhật","id":"Riwayat pembaruan"})[lang] || "更新履歴")} ›</a></div>
+      <div class="wn2-foot"><button class="wn2-btn" type="button"><span></span></button>${n.later ? `<button class="wn2-later" type="button">${esc(n.later)}</button>` : `<a class="wn2-log" href="changelog.html">${esc(({"ja":"更新履歴","en":"Changelog","ko":"업데이트 내역","vi":"Nhật ký cập nhật","id":"Riwayat pembaruan"})[lang] || "更新履歴")} ›</a>`}</div>
     </div>`;
     document.body.appendChild(el);
-    el.querySelector(".wn2-x").addEventListener("click", close);
-    el.querySelector(".wn2-btn").addEventListener("click", () => { if (idx < total - 1) go(idx + 1); else close(); });
+    el.querySelector(".wn2-x").addEventListener("click", () => close());
+    el.querySelector(".wn2-btn").addEventListener("click", () => { if (idx < total - 1) { go(idx + 1); return; } const c = cur; close("done"); if (c && c.custom && c.onDone) { try { c.onDone(); } catch (e) {} } });
+    const lt = el.querySelector(".wn2-later"); if (lt) lt.addEventListener("click", () => close("later"));
     el.addEventListener("click", (e) => { if (e.target === el) close(); });
     swipe(el.querySelector(".wn2-view"), el.querySelector(".wn2-track"));
     document.addEventListener("keydown", onKey);
@@ -386,15 +420,16 @@ const WhatsNew = (() => {
     el.querySelector(".wn2-track").style.transform = `translate3d(${-idx * 100}%,0,0)`;
     el.querySelectorAll(".wn2-page").forEach((p, i) => p.classList.toggle("on", i === idx));
     el.querySelectorAll(".wn2-dots i").forEach((d, i) => d.classList.toggle("on", i === idx));
-    const btn = el.querySelector(".wn2-btn"), sp = btn.firstElementChild, label = idx < total - 1 ? ui.next : ui.done;
+    const btn = el.querySelector(".wn2-btn"), sp = btn.firstElementChild, label = idx < total - 1 ? ui.next : (cur && cur.done) || ui.done;
     if (first || sp.textContent === label) { sp.textContent = label; return; }
     btn.classList.add("sw");
     setTimeout(() => { if (!el) return; sp.textContent = label; btn.classList.remove("sw"); }, 150);
   }
   function go(i) { if (!el) return; i = Math.max(0, Math.min(total - 1, i)); if (i === idx) { paint(); return; } idx = i; paint(); }
-  function close() {
+  function close(how) {
     if (!el) return;
-    markSeen();
+    const c = cur;
+    if (c && c.custom) { try { if (c.onClose) c.onClose(typeof how === "string" ? how : "close"); } catch (e) {} } else markSeen();
     const dead = el; el = null;
     document.removeEventListener("keydown", onKey);
     dead.classList.remove("in"); dead.classList.add("out");
@@ -438,8 +473,8 @@ const WhatsNew = (() => {
 
   /** 首頁原本插小卡的位置：現在不畫卡片，只負責觸發整頁介紹。 */
   function card() { try { maybeShow(); } catch (e) {} return ""; }
-  function dismiss() { close(); markSeen(); }
+  function dismiss() { const c = cur && cur.custom; close(); if (!c) markSeen(); }
 
-  return { card, dismiss, pending, show, close };
+  return { card, dismiss, pending, show, close, open, isOpen, busy };
 })();
 if (typeof window !== "undefined") window.WhatsNew = WhatsNew;   // const 不會自己掛到 window

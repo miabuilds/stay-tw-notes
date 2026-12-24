@@ -48,8 +48,7 @@
           if (force && cmpVer(cur, force) < 0) { showForce(STORE[platform]); return; }
           var latest = cfg && cfg.latest && cfg.latest[platform];
           if (!latest || cmpVer(cur, latest) >= 0) return;
-          if (localStorage.getItem('stw_update_dismissed') === latest) return;
-          showBar(STORE[platform], latest);
+          askUpdate(STORE[platform], latest, platform, (cfg.notes || {})[latest]);
         })
         .catch(function () {});
     } catch (e) {}
@@ -70,6 +69,54 @@
     card.appendChild(img); card.appendChild(h); card.appendChild(p); card.appendChild(b); m.appendChild(card);
     (document.body || document.documentElement).appendChild(m);
   }
+  // 2026-12-24 Mia：更新提醒改成整頁滑上來(跟新功能公告同一套)，寫出這版有什麼，一顆按鈕直接開商店。
+  //   ・按「晚點再說」或關掉 → 3 天後再提醒；同一版最多 4 次。記錄 stw_app_update：{ v, n, until }
+  //   ・首頁被別的視窗蓋著就等一下再試；公告元件沒載到才退回舊的底部橫條
+  //   ・之後出新版只改 app-version.json：latest 改版號、notes 加一筆(chips 最多三個短字、lines 條列；Android 沒有的用 chips_android / lines_android)
+  var UPD_KEY = 'stw_app_update', UPD_UI = {
+    ja: { tag: '新しいバージョン', h: 'StayTW {v} にアップデートできます', lead: 'このバージョンの内容：', cta: 'アップデートする', later: 'あとで' },
+    en: { tag: 'Update available', h: 'StayTW {v} is ready', lead: 'In this version:', cta: 'Update now', later: 'Later' },
+    ko: { tag: '새 버전', h: 'StayTW {v} 업데이트가 나왔어요', lead: '이번 버전:', cta: '업데이트하기', later: '나중에' },
+    vi: { tag: 'Có bản mới', h: 'Đã có StayTW {v}', lead: 'Trong bản này:', cta: 'Cập nhật', later: 'Để sau' },
+    id: { tag: 'Versi baru', h: 'StayTW {v} sudah tersedia', lead: 'Di versi ini:', cta: 'Perbarui', later: 'Nanti saja' }
+  };
+  function updLang() { try { var l = twGetLang(); return UPD_UI[l] ? l : 'en'; } catch (e) { return 'en'; } }
+  function updLoad() { var v = null; try { v = JSON.parse(localStorage.getItem(UPD_KEY) || 'null'); } catch (e) {} return (v && typeof v === 'object') ? v : {}; }
+  function updDay(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function updGa(ev, p) { try { if (typeof gtag === 'function') gtag('event', ev, p || {}); } catch (e) {} }
+  function showSheet(storeUrl, latest, platform, notes, isDemo) {
+    var W = window.WhatsNew; if (!W || !W.open || W.isOpen()) return false;
+    var l = updLang(), ui = UPD_UI[l], note = (notes && (notes[l] || notes.en)) || {}, and = platform === 'android';
+    var chips = (and && note.chips_android) || note.chips || [], lines = (and && note.lines_android) || note.lines || [];
+    var body = lines.length ? ui.lead + '\n' + lines.map(function (x) { return '・' + x; }).join('\n') : '';
+    var page = { demo: 'update', ver: latest, chips: chips }; page[l] = [ui.h.replace('{v}', latest), body]; page.en = page[l];
+    var ok = W.open({ title: ui.tag, later: ui.later, done: ui.cta, pages: [page],
+      onDone: function () { if (!isDemo) openStore(storeUrl); },
+      onClose: function (how) {
+        if (isDemo) return;
+        var s = updLoad(), same = s.v === latest;
+        try { localStorage.setItem(UPD_KEY, JSON.stringify({ v: latest, n: (same ? (s.n || 0) : 0) + 1, until: updDay(how === 'done' ? 1 : 3) })); } catch (e) {}
+        updGa(how === 'done' ? 'app_update_go' : 'app_update_later', { v: latest, platform: platform });
+      } });
+    if (ok) { if (!isDemo) updGa('app_update_show', { v: latest, platform: platform }); }
+    return ok;
+  }
+  function askUpdate(storeUrl, latest, platform, notes) {
+    var s = updLoad();
+    if (s.v === latest) { if ((s.n || 0) >= 4) return; if (s.until && updDay(0) < s.until) return; }
+    var tries = 0;
+    (function attempt() {
+      var W = window.WhatsNew;
+      if (!W || !W.open) { if (++tries < 4) setTimeout(attempt, 3000); else showBar(storeUrl, latest); return; }
+      var clear = false; try { clear = !document.hidden && !W.isOpen() && !W.busy(); } catch (e) {}
+      if (clear && showSheet(storeUrl, latest, platform, notes, false)) return;
+      if (++tries < 8) setTimeout(attempt, 15000);
+    })();
+  }
+  // 預覽(寫說明、檢查版面用):STAYTW_updatePreview('1.0.12','ios')
+  window.STAYTW_updatePreview = function (v, platform) {
+    return fetch('/app-version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (cfg) { return showSheet('', v, platform || 'ios', (cfg.notes || {})[v], true); });
+  };
   function showBar(storeUrl, latest) {
     if (document.getElementById('stwUpdBar')) return;
     var bar = document.createElement('div'); bar.id = 'stwUpdBar'; bar.setAttribute('role', 'dialog');
