@@ -198,5 +198,32 @@
     } catch (e) {}
   }
   try { setTimeout(() => popup(false), 4500); } catch (e) {}
-  window.NewYear = { card: card, open: open, on: on, END: END, popup: popup };
+  // ───── 網頁付費牆用的新年價(2026-12-25 Mia:「跳通知特價,點到付費牆是舊價」)─────
+  // 付費牆(paywall.js)畫方案時問這裡:有官網新年價就畫新年價。只在瀏覽器用;App 內金額由商店決定。
+  // 第一次問會去抓(staypay,沒登入也拿得到;登入的人照帳號算,年繳/買斷付費者拿到的是原價 → null),抓到後呼叫 cb 讓付費牆重畫。
+  let webP = null, webKey = null;
+  function webPrice(cb) {
+    try {
+      if (isNative() || !on()) return null;
+      const key = session() || "-";
+      if (webKey !== key) {
+        webKey = key; webP = null;
+        prices().then((p) => { if (webKey !== key) return; webP = p; if (!p) { webKey = null; return; } if (typeof cb === "function") { try { cb(); } catch (e) {} } });
+      }
+      return webP;
+    } catch (e) { return null; }
+  }
+  const until = () => { const d = new Date(END); return (d.getMonth() + 1) + "/" + d.getDate(); };
+  // 一行字的版本:StayTW 付費牆的方案卡是外幣參考價,不改卡片,在卡片下面加這一行(官網結帳的台幣新年價)
+  function payLine(cb) {
+    try {
+      const p = webPrice(cb); if (!p) return "";
+      const P = PX[lang()];
+      const one = (label, v) => (v && v.now ? esc(label) + " <s style=\"opacity:.6\">" + esc(v.was) + "</s> <b>" + esc(v.now) + "</b>" : "");
+      const parts = [one(P.y, p.yearly), one(P.l, p.lifetime)].filter(Boolean).join("　");
+      return '<p class="nyp-line" style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(196,98,63,.1);color:var(--tx,#222);font-size:13.5px;line-height:1.6;text-align:center">' +
+        '<b style="color:#C4623F">' + esc(P.h) + "</b> · " + esc(P.s.replace("{d}", when(END))) + "<br>" + parts + "</p>";
+    } catch (e) { return ""; }
+  }
+  window.NewYear = { card: card, open: open, on: on, END: END, popup: popup, webPrice: webPrice, payLine: payLine, until: until };
 })();

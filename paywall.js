@@ -230,6 +230,7 @@ const Paywall = (() => {
           <em class="pw-per">${twT("pwPerMonth").replace("{p}", YEARLY_PER_MONTH)}</em></div>
         <div class="pw-plan"><b>${PRICES.lifetime}</b><span>${twT("pwLifetime")}</span></div>
       </div>
+      ${!isNative() && window.NewYear && NewYear.payLine ? NewYear.payLine(() => { if (bg.classList.contains("show")) show(feature); }) : ""}
       <p class="pw-trial">${icon("gift",{size:15})} ${twT("pwTrial").replace("{n}", String(TRIAL_DAYS))}</p>
       ${isNative() && nativeOffer() ? `<p class="pw-trial tw-offer-line">${icon("clock",{size:15})} ${twT("offerTitle")}・${twT("offerSub").replace("{t}", fmtRough(nativeOffer().left))}</p>` : ""}
       ${isNative() ? `<button class="btn primary" style="width:100%;padding:13px" onclick="Paywall.openNative()">${twT("pwCtaNative")}</button>` : webCta()}
