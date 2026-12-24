@@ -219,8 +219,8 @@
     try {
       const p = webPrice(cb); if (!p) return "";
       const P = PX[lang()];
-      const one = (label, v) => (v && v.now ? esc(label) + " <s style=\"opacity:.6\">" + esc(v.was) + "</s> <b>" + esc(v.now) + "</b>" : "");
-      const parts = [one(P.y, p.yearly), one(P.l, p.lifetime)].filter(Boolean).join("　");
+      const one = (label, v) => (v && v.now ? '<span class="nyp-it" style="display:inline-block;white-space:nowrap;margin:0 7px">' + esc(label) + " <s style=\"opacity:.6\">" + esc(v.was) + "</s> <b>" + esc(v.now) + "</b></span>" : "");
+      const parts = [one(P.y, p.yearly), one(P.l, p.lifetime)].filter(Boolean).join("");
       return '<p class="nyp-line" style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(196,98,63,.1);color:var(--tx,#222);font-size:13.5px;line-height:1.6;text-align:center">' +
         '<b style="color:#C4623F">' + esc(P.h) + "</b> · " + esc(P.s.replace("{d}", when(END))) + "<br>" + parts + "</p>";
     } catch (e) { return ""; }
