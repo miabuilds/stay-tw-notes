@@ -225,17 +225,28 @@ const Paywall = (() => {
         <li>✓ ${twT("pwB4")}</li>
       </ul>
       <div class="pw-plans">
-        <div class="pw-plan"><b>${PRICES.monthly}</b><span>${twT("pwMonthly")}</span></div>
-        <div class="pw-plan hot"><span class="pw-tag">${twT("pwBest")}</span><b>${PRICES.yearly}</b><span>${twT("pwYearly")}</span>
+        <div class="pw-plan" data-plan="monthly"><b>${PRICES.monthly}</b><span>${twT("pwMonthly")}</span></div>
+        <div class="pw-plan hot" data-plan="yearly"><span class="pw-tag">${twT("pwBest")}</span><b>${PRICES.yearly}</b><span>${twT("pwYearly")}</span>
           <em class="pw-per">${twT("pwPerMonth").replace("{p}", YEARLY_PER_MONTH)}</em></div>
-        <div class="pw-plan"><b>${PRICES.lifetime}</b><span>${twT("pwLifetime")}</span></div>
+        <div class="pw-plan" data-plan="lifetime"><b>${PRICES.lifetime}</b><span>${twT("pwLifetime")}</span></div>
       </div>
       ${!isNative() && window.NewYear && NewYear.payLine ? NewYear.payLine(() => { if (bg.classList.contains("show")) show(feature); }) : ""}
       <p class="pw-trial">${icon("gift",{size:15})} ${twT("pwTrial").replace("{n}", String(TRIAL_DAYS))}</p>
       ${isNative() && nativeOffer() ? `<p class="pw-trial tw-offer-line">${icon("clock",{size:15})} ${twT("offerTitle")}・${twT("offerSub").replace("{t}", fmtRough(nativeOffer().left))}</p>` : ""}
       ${isNative() ? `<button class="btn primary" style="width:100%;padding:13px" onclick="Paywall.openNative()">${twT("pwCtaNative")}</button>` : webCta()}
       ${feature === "fav" || feature === "article" || feature === "myvocab" || feature === "onboard" || lsCtx ? "" : `<p style="text-align:center;font-size:12px;color:var(--tx3);margin-top:10px">${twT("pwTomorrow")}</p>`}`;
+    wirePlans(bg);
     bg.classList.add("show");
+  }
+  // 2026-12-25 Mia:「這頁不能選,點過買下頁才能選」→ 方案卡直接可以點。網頁:開結帳並選好那個方案;App 內:開商店付費牆(Apple 3.1.1,App 內不走網頁金流)
+  function wirePlans(bg) {
+    try {
+      bg.querySelectorAll(".pw-plans .pw-plan[data-plan]").forEach((el) => {
+        el.style.cursor = "pointer"; el.setAttribute("role", "button"); el.tabIndex = 0;
+        const go = () => { if (isNative()) openNative(); else if (window.StayPay) StayPay.open(el.dataset.plan); };
+        el.onclick = go; el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+      });
+    } catch (e) {}
   }
 
   function close() { document.getElementById("pwBg")?.classList.remove("show"); }
