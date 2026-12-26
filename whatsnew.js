@@ -25,7 +25,17 @@ const WhatsNew = (() => {
 
   // 最前面是最新的。pages 每頁：demo=上半示意、各語言 [標題, 說明]
   const OLD_NID = "2026-12-21b";
-  const NEWS = [
+  // 2026-12-26 追蹤 IG(ig-follow.js;日文→@staytw.study、韓文→@staytw.kr;其他語言沒有在更新的帳號、認不得 OPEN_SOCIAL 的舊 App 殼都不出)
+  const IGF = (() => { try { return window.IGFollow && IGFollow.usable() ? IGFollow.acc() : null; } catch (e) { return null; } })();
+  const NEWS = (IGF ? [{
+      nid: "2026-12-26", last: true, title: ({ ja: "お知らせ", ko: "소식" })[L()],
+      go: { ja: "フォローする", ko: "팔로우하기", run: () => { try { IGFollow.go("whatsnew"); } catch (e) {} } },
+      pages: [
+        { demo: "ig", h: IGF.h,
+          ja: ["StayTW の Instagram もあります", "ショート動画で、台湾華語のフレーズをひとことずつ紹介しています。@" + IGF.h + " をフォローしてチェックしてみてください。"],
+          ko: ["StayTW 인스타그램도 있어요", "짧은 영상으로 대만 중국어 표현을 하나씩 소개해요. @" + IGF.h + " 를 팔로우하고 확인해 보세요."] },
+      ],
+    }] : []).concat([
     {
       // 2026-12-22 熊改版（ChatGPT 風格新圖、小劇場加背景）＋單字卡左右滑（照 StayJP）
       nid: "2026-12-22",
@@ -120,11 +130,11 @@ const WhatsNew = (() => {
           id: ["Mulai dari awal kapan saja", "Di bagian bawah profil kini ada “Reset progres belajar”. Streak dan Kata saya tetap tersimpan."] },
       ],
     },
-  ];
+  ]);
 
   // langs 指定のある告知は、その言語の画面でだけ出す（使えない機能は告知しない）
   try { const lg = L(); for (let i = NEWS.length - 1; i >= 0; i--) if (NEWS[i].langs && NEWS[i].langs.indexOf(lg) < 0) NEWS.splice(i, 1); } catch (e) {}
-  try { if (NEWS[1] && localStorage.getItem(K) !== NEWS[1].nid) { NEWS[0].pages = NEWS[0].pages.concat(NEWS[1].pages); NEWS[0].kind = ""; } } catch (e) {}
+  try { if (NEWS[1] && localStorage.getItem(K) !== NEWS[1].nid) { NEWS[0].pages = NEWS[0].last ? NEWS[1].pages.concat(NEWS[0].pages) : NEWS[0].pages.concat(NEWS[1].pages); NEWS[0].kind = ""; } } catch (e) {}
   function seen() { try { return localStorage.getItem(K) || ""; } catch (e) { return ""; } }
   function brandNew() {
     const any = (k) => { try { const v = localStorage.getItem(k); return !!v && v !== "[]" && v !== "{}"; } catch (e) { return false; } };
@@ -289,6 +299,13 @@ const WhatsNew = (() => {
 
 .wn2-b{white-space:pre-line}
 /* 有新版本(native-ui.js 叫 WhatsNew.open):圖示彈進來、版本徽章跳出、熊浮動、星星閃、標籤依序冒出 */
+.wn2-ig{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--ac)}
+.wn2-ig .g{width:42%;max-width:120px;aspect-ratio:1;border-radius:30%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 26px -10px var(--ac)}
+.wn2-ig .g svg{width:58%;height:58%}
+.wn2-ig b{font-size:17px;font-weight:800;color:var(--tx);letter-spacing:.01em}
+.wn2-ig .sp{position:absolute;width:18px;height:18px;color:var(--ac);opacity:.55}
+.wn2-ig .sp svg{width:100%;height:100%}
+.wn2-ig .s1{left:16%;top:18%}.wn2-ig .s2{right:15%;bottom:20%;width:13px;height:13px}
 .wn2-demo{container-type:size}
 .wn2-up{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 14px}
 .wn2-up .rw{display:flex;align-items:flex-end;justify-content:center;gap:24px}
@@ -340,6 +357,7 @@ const WhatsNew = (() => {
     ja: ["連続日数", "My単語帳"], en: ["Streak", "My words"], ko: ["연속 일수", "내 단어장"], vi: ["Chuỗi ngày", "Sổ từ"], id: ["Streak", "Kata saya"],
   };
   const DEMO = {
+    ig: (p) => `<div class="wn2-demo wn2-card"><div class="wn2-ig"><span class="g">${(window.IGFollow && IGFollow.icon) || ""}</span><b>@${esc((p && p.h) || "")}</b><i class="sp s1">${IC.spark}</i><i class="sp s2">${IC.spark}</i></div></div>`,
     update: (p) => `<div class="wn2-demo wn2-card"><div class="wn2-up"><i class="sp s1">${IC.spark}</i><i class="sp s2">${IC.spark}</i><i class="sp s3">${IC.spark}</i><div class="rw"><div class="bx"><img src="images/v2/icon-180.png" alt="">${p && p.ver ? `<b>${esc(p.ver)}</b>` : ""}</div><img class="br" src="images/v2/e3-update.webp" alt=""></div><div class="cp">${((p && p.chips) || []).slice(0, 3).map((c) => `<span>${esc(c)}</span>`).join("")}</div></div></div>`,
     chars: () => `<div class="wn2-demo wn2-card"><div class="wn2-skit wn2-chars">
         <div class="fc"><img src="images/chars/yijun.jpg" alt=""><img class="m" src="images/chars/yutong-shy.jpg" alt=""><img src="images/chars/azhe.jpg" alt=""></div>
@@ -401,7 +419,7 @@ const WhatsNew = (() => {
     </div>`;
     document.body.appendChild(el);
     el.querySelector(".wn2-x").addEventListener("click", () => close());
-    el.querySelector(".wn2-btn").addEventListener("click", () => { if (idx < total - 1) { go(idx + 1); return; } const c = cur; close("done"); if (c && c.custom && c.onDone) { try { c.onDone(); } catch (e) {} } });
+    el.querySelector(".wn2-btn").addEventListener("click", () => { if (idx < total - 1) { go(idx + 1); return; } const c = cur; close("done"); if (c && c.custom && c.onDone) { try { c.onDone(); } catch (e) {} } else if (c && c.go && c.go.run) setTimeout(c.go.run, 380); });
     const lt = el.querySelector(".wn2-later"); if (lt) lt.addEventListener("click", () => close("later"));
     el.addEventListener("click", (e) => { if (e.target === el) close(); });
     swipe(el.querySelector(".wn2-view"), el.querySelector(".wn2-track"));
@@ -420,7 +438,7 @@ const WhatsNew = (() => {
     el.querySelector(".wn2-track").style.transform = `translate3d(${-idx * 100}%,0,0)`;
     el.querySelectorAll(".wn2-page").forEach((p, i) => p.classList.toggle("on", i === idx));
     el.querySelectorAll(".wn2-dots i").forEach((d, i) => d.classList.toggle("on", i === idx));
-    const btn = el.querySelector(".wn2-btn"), sp = btn.firstElementChild, label = idx < total - 1 ? ui.next : (cur && cur.done) || ui.done;
+    const btn = el.querySelector(".wn2-btn"), sp = btn.firstElementChild, label = idx < total - 1 ? ui.next : (cur && (cur.done || (cur.go && (cur.go[L()] || cur.go.en)))) || ui.done;
     if (first || sp.textContent === label) { sp.textContent = label; return; }
     btn.classList.add("sw");
     setTimeout(() => { if (!el) return; sp.textContent = label; btn.classList.remove("sw"); }, 150);
