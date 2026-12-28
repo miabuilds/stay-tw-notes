@@ -34,6 +34,8 @@
   }
   function on(t) { t = t || Date.now(); return forced() || (t >= START && t <= END); }
   const isNative = () => !!window.ReactNativeWebView;
+  // App 內沒登入要不要先叫他登入:新版殼(STAYTW_NATIVE.nyGuest,2026-12-28)沒登入也給新年價 → 不用;舊殼付費牆不會換價 → 照舊請他先登入
+  function needsLogin() { try { if (window.STAYTW_NATIVE && window.STAYTW_NATIVE.nyGuest) return false; } catch (e) {} return isNative() && !loggedIn(); }
   function loggedIn() { try { return SESS.some((k) => !!localStorage.getItem(k)); } catch (e) { return false; } }
   function premium() { try { return !!(window.Paywall && Paywall.isPremium && Paywall.isPremium()); } catch (e) { return false; } }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -58,7 +60,7 @@
     try {
       if (!on() || premium()) return "";
       const L = TX[lang()]; css();
-      const needLogin = isNative() && !loggedIn();
+      const needLogin = needsLogin();
       const days = Math.ceil((END - Date.now()) / 86400e3);
       const line = needLogin ? L.login : (days <= 1 ? L.last : L.s.replace("{n}", String(days))).replace("{d}", when(END));
       try { const k = "ny_seen_day", d = new Date().toDateString(); if (localStorage.getItem(k) !== d) { localStorage.setItem(k, d); hit(needLogin ? "card-login" : "card"); } } catch (e) {}
@@ -70,7 +72,7 @@
   }
   function open() {
     try {
-      if (isNative() && !loggedIn()) {
+      if (needsLogin()) {
         hit("tap-login");
         const S = window.SkrSync || window.SenSync || window.STW_WEB;
         if (S && S.login) { S.login(); return; }
@@ -159,7 +161,7 @@
   function popShow(pr) {
     if (document.getElementById("nypBg")) return;
     const lg = lang(), L = TX[lg], P = PX[lg]; popCss();
-    const needLogin = isNative() && !loggedIn();
+    const needLogin = needsLogin();
     const row = (label, v) => (v && v.now ? '<div class="nyp-row"><span>' + esc(label) + "</span><em>" + (v.was && v.was !== v.now ? "<s>" + esc(v.was) + "</s>" : "") + "<b>" + esc(v.now) + "</b></em></div>" : "");
     const rows = pr && !needLogin ? row(P.y, pr.yearly) + row(P.l, pr.lifetime) : "";
     const bg = document.createElement("div"); bg.className = "nyp-bg"; bg.id = "nypBg";
@@ -174,7 +176,7 @@
     bg.querySelector("#nypNo").addEventListener("click", () => { bg.remove(); hit("pop-no"); });
     bg.querySelector("#nypGo").addEventListener("click", () => { bg.remove(); hit("pop-tap");
       // App 內已登入:直接開原生付費牆(那裡才是商店實價),不再多經過一層網頁說明
-      if (isNative() && loggedIn() && window.Paywall && Paywall.openNative) { try { Paywall.openNative(); return; } catch (e) {} }
+      if (isNative() && !needsLogin() && window.Paywall && Paywall.openNative) { try { Paywall.openNative(); return; } catch (e) {} }
       open();
     });
   }
