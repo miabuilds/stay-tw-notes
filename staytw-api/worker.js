@@ -87,6 +87,37 @@ async function globalQuota(env, tag, limit) {
   const r = await env.DB.prepare("INSERT INTO chat_quota (key,count,day) VALUES (?1,1,?2) ON CONFLICT(key) DO UPDATE SET count=count+1, day=?2 RETURNING count").bind(k, day).first();
   return !r || Number(r.count) <= limit;
 }
+// ElevenLabs 點數保險(2026-12-29):12/21 升級的 37,706 點 8 天用完 → 改成照「字元」算每日預算,不再照句數。
+// - 每天全站最多送 EL_DAILY_CHARS 個字元(含指示詞),超過就退回備用聲音;失敗的那次把字元退回去
+// - ElevenLabs 回「額度用完」後 30 分鐘內不再去問(省一趟來回,使用者不用多等)
+async function elBudget(env, chars, limit) {
+  const day = new Date().toISOString().slice(0, 10), k = "global:tts_el_chars:" + day;
+  const r = await env.DB.prepare("INSERT INTO chat_quota (key,count,day) VALUES (?1,?3,?2) ON CONFLICT(key) DO UPDATE SET count=count+?3, day=?2 RETURNING count").bind(k, day, chars).first();
+  if (!r || Number(r.count) <= limit) return true;
+  await elRefund(env, chars);   // 這句塞不下 → 把剛加的退回去,後面比較短的句子還有機會
+  return false;
+}
+async function elRefund(env, chars) {
+  const day = new Date().toISOString().slice(0, 10);
+  try { await env.DB.prepare("UPDATE chat_quota SET count=MAX(0,count-?2) WHERE key=?1").bind("global:tts_el_chars:" + day, chars).run(); } catch (e) {}
+}
+// 好聲音(ElevenLabs)只給付費用戶;免費帳號一共可以試聽 EL_FREE_TRIAL 句(預設 5,一生一次、不分日期),沒登入一律備用聲音(2026-12-29 Mia)。
+function elTrialMax(env) { const n = Number(env && env.EL_FREE_TRIAL); return env && env.EL_FREE_TRIAL !== undefined && env.EL_FREE_TRIAL !== "" && n >= 0 ? n : 5; }
+async function elTrialLeft(env, uid) {
+  try { const r = await env.DB.prepare("SELECT count FROM chat_quota WHERE key=?1").bind("eltrial:u:" + uid).first(); return ((r && r.count) || 0) < elTrialMax(env); } catch (e) { return false; }
+}
+async function elTrialUse(env, uid) {
+  try { await env.DB.prepare("INSERT INTO chat_quota (key,count,day) VALUES (?1,1,'trial') ON CONFLICT(key) DO UPDATE SET count=count+1").bind("eltrial:u:" + uid).run(); } catch (e) {}
+}
+// 回傳 "paid" / "trial" / ""(不能用好聲音)
+async function elAccess(env, uid) {
+  if (!uid) return "";
+  try { if (await isAdminUid(env, uid) || await serverPremium(env, uid)) return "paid"; } catch (e) {}
+  return (await elTrialLeft(env, uid)) ? "trial" : "";
+}
+const EL_DOWN_KEY = "https://staytw-tts.cache/el-down";
+async function elIsDown() { try { return !!(await caches.default.match(new Request(EL_DOWN_KEY))); } catch (e) { return false; } }
+async function elMarkDown() { try { await caches.default.put(new Request(EL_DOWN_KEY), new Response("1", { headers: { "Cache-Control": "public, max-age=1800" } })); } catch (e) {} }
 // 每 IP 每日計數(原子版)
 async function ipQuota(env, req, tag, limit) {
   const ip = req.headers.get("CF-Connecting-IP") || "unknown", day = new Date().toISOString().slice(0, 10);
@@ -821,20 +852,40 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
       const EL_CHAR = { yijun: ["2Ez8rB0zMaOCQPxh6sZj", "f"], yutong: ["Yfvre0O8ijFIjPj4lyRk", "f2"] };
       if (Object.prototype.hasOwnProperty.call(EL_CHAR, b.voice)) {
         const [elId, elBack] = EL_CHAR[b.voice];
-        if (env.ELEVENLABS_API_KEY && await globalQuota(env, "tts_el", 2000)) {
+        // 同一句同聲音(開場白、固定台詞)存 30 天,重播不再扣點
+        const elTag = "[clear standard Taiwan Mandarin, like a TOCFL listening test recording, precise tones, clear retroflex zh ch sh r] ";
+        const elCache = caches.default, elKey = new Request("https://staytw-tts.cache/el/" + encodeURIComponent(elId + "|" + text));
+        // 付費(或管理員)才用好聲音;免費帳號試聽幾句;沒登入用備用聲音
+        const elUidT = env.ELEVENLABS_API_KEY ? await verifySession((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), env.SESSION_SECRET, env) : null;
+        const elWho = await elAccess(env, elUidT);
+        if (env.ELEVENLABS_API_KEY && elWho) {
+          try { const hit = await elCache.match(elKey); if (hit) return new Response(hit.body, { status: 200, headers: { ...h, "Content-Type": "application/json", "X-Cache": "hit" } }); } catch (e) {}
+        }
+        const elChars = elTag.length + text.length;
+        const elLimit = Number(env.EL_DAILY_CHARS) >= 0 && env.EL_DAILY_CHARS !== undefined && env.EL_DAILY_CHARS !== "" ? Number(env.EL_DAILY_CHARS) : 1200;
+        if (env.ELEVENLABS_API_KEY && elWho && !(await elIsDown()) && await elBudget(env, elChars, elLimit)) {
+          let elOk = false;
           try {
             const er = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + elId + "?output_format=mp3_44100_64", {
               method: "POST",
               headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
               // 2026-12-21 Mia:「華測聽力錄音」版に変更(旧「台湾腔・不捲舌」は口語すぎて華測の発音ではない)。v2 だと大陸寄りの字音が出るので v3
-              body: JSON.stringify({ text: "[clear standard Taiwan Mandarin, like a TOCFL listening test recording, precise tones, clear retroflex zh ch sh r] " + text, model_id: "eleven_v3", language_code: "zh" }),
+              body: JSON.stringify({ text: elTag + text, model_id: "eleven_v3", language_code: "zh" }),
             });
             if (er.ok) {
               const buf = new Uint8Array(await er.arrayBuffer());
               let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-              return json({ audio: btoa(bin), engine: "elevenlabs" }, 200, h);
+              const body = JSON.stringify({ audio: btoa(bin), engine: "elevenlabs" });
+              elOk = true;
+              if (elWho === "trial") await elTrialUse(env, elUidT);
+              try { await elCache.put(elKey, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=2592000" } })); } catch (e) {}
+              return new Response(body, { status: 200, headers: { ...h, "Content-Type": "application/json", "X-Cache": "miss" } });
             }
+            const et = await er.text().catch(() => "");
+            console.error("[tts-el]", er.status, et.slice(0, 160));
+            if (/quota_exceeded/.test(et)) await elMarkDown();
           } catch (e) {}
+          if (!elOk) await elRefund(env, elChars);
         }
         b.voice = elBack;
       }
