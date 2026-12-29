@@ -267,6 +267,16 @@ html[data-fs=xlarge] .gcard summary::after,html[data-fs=xxlarge] .gcard summary:
 .qz-opt.ng{background:var(--ac);border-color:var(--ac);color:#fff;opacity:.85}
 .qz-opt:disabled{cursor:default}
 .qz-score{font-size:14px;color:var(--tx2);margin:16px 0}
+.qzw-grid{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px auto 0}
+.qzw-cell{position:relative;border:2px solid var(--bd);border-radius:12px;background:var(--bg2);touch-action:none}
+.qzw-cell canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:10px}
+.qzw-cell .qzw-guide{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(var(--bd),var(--bd)) center/100% 1px no-repeat,linear-gradient(var(--bd),var(--bd)) center/1px 100% no-repeat;opacity:.55}
+.qzw-ans{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.qzw-ans span{display:flex;align-items:center;justify-content:center;border:2px solid var(--ok);border-radius:12px;background:var(--bg);
+  font-family:"BiauKai","TW-Kai","Kaiti TC","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;color:var(--tx)}
+.qzw-tools{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.qzw-self{display:flex;justify-content:center;gap:10px;margin-top:14px}
 .qz-fb{margin-top:18px;padding:14px 16px;border-radius:12px;border:1px solid var(--bd);background:var(--bg2);text-align:center}
 .qz-fb.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg2))}
 .qz-fb.ng{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--bg2))}
@@ -3302,7 +3312,7 @@ let quizStarted = false, qzOrder = [], qzIdx = 0, qzScore = 0, qzMode = localSto
 function setQzMode(m){ qzMode = m; localStorage.setItem("stw-qzmode", m); qzReset(); }
 function renderQzModeRow(){
   document.getElementById("qzModeRow").innerHTML = [
-    ["choice", twT("qzModeChoice")], ["type", twT("qzModeType")], ["tone", twT("qzModeTone")]
+    ["choice", twT("qzModeChoice")], ["type", twT("qzModeType")], ["tone", twT("qzModeTone")], ["write", qzWT("mode")]
   ].map(([m,label])=>`<button class="pos-btn ${qzMode===m?"on":""}" onclick="setQzMode('${m}')">${label}</button>`).join("");
 }
 function qzReset(){
@@ -3310,7 +3320,7 @@ function qzReset(){
   { const x = document.getElementById("qzQuit"); if (x) x.hidden = true; }
   renderQzModeRow();
   document.getElementById("qzBox").innerHTML =
-    `<img class="il" src="images/il/10_quiz.webp" alt="" width="120" height="120" style="width:120px;height:120px;display:block;margin:22px auto 0"><p style="color:var(--tx2);margin:10px 0 14px">${qzMode==="type" ? twT("qzTypeHint") : qzMode==="tone" ? twT("qzToneHint") : twT("quizQ")}</p>
+    `<img class="il" src="images/il/10_quiz.webp" alt="" width="120" height="120" style="width:120px;height:120px;display:block;margin:22px auto 0"><p style="color:var(--tx2);margin:10px 0 14px">${qzMode==="write" ? qzWT("hint") : qzMode==="type" ? twT("qzTypeHint") : qzMode==="tone" ? twT("qzToneHint") : twT("quizQ")}</p>
      <div class="scope-row">${twScopeRowHtml()}</div>
      <p class="scope-note">${esc(twT(twScoped(false) ? "scopeNoteLearned" : "scopeNoteAll"))}</p>
      ${Paywall.quotaBadge("quiz")}
@@ -3320,7 +3330,7 @@ function qzReset(){
 function qzStart(){
   quizStarted = true; qzScore = 0; qzIdx = 0;
   { const x = document.getElementById("qzQuit"); if (x) x.hidden = false; }
-  qzOrder = qzMode === "tone" ? qzPickTone(10) : qzPickWords(10);
+  qzOrder = qzMode === "tone" ? qzPickTone(10) : qzMode === "write" ? qzPickWords(10, v => /^[\u3400-\u9fff]{1,4}$/.test(v.w)) : qzPickWords(10);
   if (!qzOrder.length) { qzReset(); showToast(twT("scopeNone")); return; }
   qzNext();
 }
@@ -3426,6 +3436,7 @@ function qzNext(){
   if (qzIdx >= qzOrder.length) return qzDone();
   const w = qzOrder[qzIdx], mk = twMKey();
   if (qzMode === "tone") { qzToneRender(w); return; }
+  if (qzMode === "write") { qzWriteRender(w); return; }
   if (qzMode === "type") {
     document.getElementById("qzBox").innerHTML = `
       <div style="font-size:13px;color:var(--tx3)">${qzIdx+1} / ${qzOrder.length}　${twT("quizScore")}: ${qzScore}</div>
@@ -3526,6 +3537,100 @@ function qzDone(){
     <div class="qz-big">${qzScore} / ${qzOrder.length}</div>
     <div style="margin-top:22px"><button class="btn primary" onclick="qzStart()">${twT("quizRetry")}</button></div>
     ${nWrong?`<div><button class="wb-link" onclick="openWrongBook()">${twT("wbReview")} (${nWrong})</button></div>`:""}`;
+}
+
+/* ===== 手寫測驗(2026-12-29 用戶回饋 #69:認得字、知道意思,但寫不出來)=====
+   看意思＋聽發音,在格子裡手寫 → 對答案 → 自己判斷寫對沒。
+   不做筆順判定:免費筆順資料是大陸標準,跟台灣教育部筆順有出入。 */
+const QZW_T = {
+  ja:{mode:"手書き", hint:"意味と音声をヒントに、漢字を手で書いてみよう", ask:"漢字で書いてみよう", clear:"消す", check:"答え合わせ",
+      self:"自分の字と比べてみて、書けた？", yes:"書けた", no:"書けなかった", empty:"まず枠の中に書いてみよう"},
+  en:{mode:"Handwriting", hint:"Write the characters by hand, from the meaning and audio", ask:"Write it in characters", clear:"Clear", check:"Check",
+      self:"Compare with your writing. Did you get it?", yes:"Got it", no:"Not quite", empty:"Write in the boxes first"},
+  ko:{mode:"손글씨", hint:"뜻과 소리를 힌트로 한자를 직접 써 봐요", ask:"한자로 써 보세요", clear:"지우기", check:"정답 확인",
+      self:"내 글씨와 비교해 보세요. 맞게 썼나요?", yes:"맞게 썼어요", no:"못 썼어요", empty:"먼저 칸 안에 써 보세요"},
+  vi:{mode:"Viết tay", hint:"Nhìn nghĩa, nghe âm và tự tay viết chữ Hán", ask:"Hãy viết bằng chữ Hán", clear:"Xóa", check:"Xem đáp án",
+      self:"So với chữ bạn viết. Bạn viết đúng chưa?", yes:"Viết đúng", no:"Chưa đúng", empty:"Hãy viết vào ô trước"},
+  id:{mode:"Tulis tangan", hint:"Tulis hanzi dengan tangan dari arti dan suaranya", ask:"Tulis dalam hanzi", clear:"Hapus", check:"Cek jawaban",
+      self:"Bandingkan dengan tulisanmu. Sudah benar?", yes:"Benar", no:"Belum benar", empty:"Tulis di kotak dulu"},
+};
+function qzWT(k){ const L = QZW_T[twGetLang()] || QZW_T.en; return L[k] ?? QZW_T.en[k]; }
+let qzwInk = false;
+function qzWriteRender(w){
+  const mk = twMKey(), chars = [...w.w], n = chars.length;
+  const box = document.getElementById("qzBox");
+  const avail = Math.min(box.clientWidth || 340, 520) - 16;
+  const sz = Math.max(70, Math.min(n === 1 ? 200 : 150, Math.floor((avail - (n - 1) * 8) / n)));
+  qzwInk = false;
+  box.innerHTML = `
+    <div style="font-size:13px;color:var(--tx3)">${qzIdx+1} / ${qzOrder.length}　${twT("quizScore")}: ${qzScore}</div>
+    <div style="font-size:24px;font-weight:700;margin:18px 0 4px">${w.m[mk] || w.m.e || w.m.j}</div>
+    <div class="qz-py" style="margin-bottom:6px">${twPhPair(w.zy, w.py, "　")}　<button class="tts-btn" style="width:30px;height:30px;font-size:13px" onclick="speakZh('${w.w}')"><svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.3 8.7a4.5 4.5 0 0 1 0 6.6"/></svg></button></div>
+    <div style="font-size:13px;color:var(--tx2);margin-bottom:8px">${qzWT("ask")}</div>
+    <div class="qzw-grid">${chars.map((_, i) => `<div class="qzw-cell" style="width:${sz}px;height:${sz}px"><div class="qzw-guide"></div><canvas data-i="${i}"></canvas></div>`).join("")}</div>
+    <div class="qzw-tools" id="qzwTools">
+      <button class="btn" onclick="qzWriteClear()">${qzWT("clear")}</button>
+      <button class="btn primary" onclick="qzWriteCheck()">${qzWT("check")}</button>
+    </div>
+    <div id="qzwRes"></div>`;
+  box.querySelectorAll(".qzw-cell canvas").forEach(cv => qzWriteInit(cv, sz));
+  speakZh(w.w);
+}
+function qzWriteInit(cv, sz){
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = sz * dpr; cv.height = sz * dpr;
+  const g = cv.getContext("2d");
+  g.scale(dpr, dpr); g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = getComputedStyle(document.body).getPropertyValue("--tx").trim() || "#222";
+  g.lineWidth = Math.max(4, sz / 26);
+  let down = false, lx = 0, ly = 0;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * sz / r.width, (e.clientY - r.top) * sz / r.height]; };
+  cv.addEventListener("pointerdown", e => {
+    if (cv.dataset.lock) return;
+    e.preventDefault(); down = true; qzwInk = true; [lx, ly] = pos(e);
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    g.beginPath(); g.arc(lx, ly, g.lineWidth / 2, 0, Math.PI * 2); g.fillStyle = g.strokeStyle; g.fill();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!down) return; e.preventDefault();
+    const [x, y] = pos(e);
+    g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y;
+  });
+  const up = () => { down = false; };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("pointerleave", up);
+}
+function qzWriteClear(){
+  document.querySelectorAll("#qzBox .qzw-cell canvas").forEach(cv => { if (!cv.dataset.lock) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); });
+  qzwInk = false;
+}
+function qzWriteCheck(){
+  if (!quizStarted) return;
+  if (!qzwInk) { showToast(qzWT("empty")); return; }
+  const w = qzOrder[qzIdx], chars = [...w.w];
+  const cell = document.querySelector("#qzBox .qzw-cell"), sz = cell ? cell.offsetWidth : 120;
+  document.querySelectorAll("#qzBox .qzw-cell canvas").forEach(cv => cv.dataset.lock = "1");
+  document.getElementById("qzwTools").remove();
+  document.getElementById("qzwRes").innerHTML = `
+    <div style="font-size:12px;color:var(--tx3);margin:12px 0 6px">${twT("qzCorrectIs").replace(/[:：]\s*$/, "")}</div>
+    <div class="qzw-ans" lang="zh-Hant-TW">${chars.map(c => `<span style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .72)}px">${c}</span>`).join("")}</div>
+    <div style="font-size:14px;color:var(--tx2);margin-top:12px">${qzWT("self")}</div>
+    <div class="qzw-self" id="qzwSelf">
+      <button class="btn" onclick="qzWriteGrade(false)">${icon("x",{size:16})} ${qzWT("no")}</button>
+      <button class="btn primary" onclick="qzWriteGrade(true)">${icon("check",{size:16})} ${qzWT("yes")}</button>
+    </div>`;
+  speakZh(w.w);
+  const r = document.getElementById("qzwRes"); if (r) r.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+function qzWriteGrade(ok){
+  const w = qzOrder[qzIdx], mk = twMKey();
+  const self = document.getElementById("qzwSelf"); if (!self) return;
+  self.remove();
+  SRS.record(currentLevel, w.w, ok);
+  recordStudy();
+  updateSrsBadges();
+  if (ok) qzScore++;
+  else WrongBook.add({type:"write", word:w.w, q:(w.m[mk] || w.m.e || w.m.j), correct:w.w, detail:w.zy+"｜"+w.py});
+  qzShowFeedback(w, ok);
 }
 
 /* ===== スピーキング（跟読・音声認識で判定）===== */
