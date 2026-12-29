@@ -148,6 +148,63 @@
     id: { lock: "Selesaikan situasi sebelumnya untuk membuka", pick: "Pilih situasi", rom: "Romantis", romnote: "Situasi romantis adalah latihan percakapan fiktif" },
   };
   Object.keys(UI2).forEach(function (l) { for (var x in UI2[l]) CH_UI[l][x] = UI2[l][x]; });
+  // ── 2026-12-29 固定開場白(預錄):角色的第一句不再每次請 AI 現寫、也不再每次現場合成聲音。
+  //    好處:一進去就有聲音(不用等)、每個人聽到的都是檢查過的句子、第一句不花語音額度。
+  //    音檔:audio/chars/op/<角色>-<情境>.mp3(怡君、語彤用自然語音預錄,阿哲用原本的聲音)。
+  //    改了 zh 一定要重錄同名音檔;py 是給注音對照用的(一字一音節)。
+  var OPEN = {
+    yijun: {
+      m1: { zh: "歡迎光臨！你好，請問要喝什麼？", py: "huān yíng guāng lín nǐ hǎo qǐng wèn yào hē shén me", mood: "smile",
+        h: ["你好，我要一杯珍珠奶茶。", "你好，請給我一杯紅茶。"],
+        tr: { ja: "いらっしゃいませ！こんにちは、何になさいますか？", en: "Welcome! Hi, what would you like to drink?", ko: "어서 오세요! 안녕하세요, 뭐 드시겠어요?", vi: "Xin chào quý khách! Bạn muốn uống gì ạ?", id: "Selamat datang! Halo, mau minum apa?" } },
+      m2: { zh: "歡迎光臨！你好，今天想喝什麼呢？", py: "huān yíng guāng lín nǐ hǎo jīn tiān xiǎng hē shén me ne", mood: "smile",
+        h: ["請問你推薦什麼？", "我喜歡喝甜的。"],
+        tr: { ja: "いらっしゃいませ！こんにちは、今日は何を飲みたいですか？", en: "Welcome! Hi, what do you feel like drinking today?", ko: "어서 오세요! 안녕하세요, 오늘은 뭐 드시고 싶으세요?", vi: "Xin chào quý khách! Hôm nay bạn muốn uống gì?", id: "Selamat datang! Halo, hari ini mau minum apa?" } },
+      m3: { zh: "歡迎光臨！你好，你是第一次來嗎？", py: "huān yíng guāng lín nǐ hǎo nǐ shì dì yī cì lái ma", mood: "smile",
+        h: ["對，我是第一次來。", "對，我剛來台灣。"],
+        tr: { ja: "いらっしゃいませ！こんにちは、初めて来ましたか？", en: "Welcome! Hi, is this your first time here?", ko: "어서 오세요! 안녕하세요, 처음 오셨어요?", vi: "Xin chào quý khách! Bạn đến đây lần đầu phải không?", id: "Selamat datang! Halo, baru pertama kali ke sini?" } },
+    },
+    yutong: {
+      m1: { zh: "嗨！你也上這堂課吧？我叫語彤，你呢？", py: "hāi nǐ yě shàng zhè táng kè ba wǒ jiào yǔ tóng nǐ ne", mood: "smile",
+        h: ["你好！很高興認識你。", "嗨，我是新來的學生。"],
+        tr: { ja: "やあ！あなたもこの授業を取ってるよね？私は語彤。あなたは？", en: "Hi! You're in this class too, right? I'm Yutong. And you?", ko: "안녕! 너도 이 수업 듣지? 나는 위퉁이야. 너는?", vi: "Chào! Bạn cũng học lớp này đúng không? Mình tên là Yutong, còn bạn?", id: "Hai! Kamu juga ikut kelas ini, kan? Aku Yutong. Kamu?" } },
+      m2: { zh: "嗨！終於下課了，明天就是週末了耶！", py: "hāi zhōng yú xià kè le míng tiān jiù shì zhōu mò le yē", mood: "smile",
+        h: ["你週末都做什麼？", "對啊！週末你有空嗎？"],
+        tr: { ja: "やあ！やっと授業が終わったね。明日はもう週末だよ！", en: "Hi! Class is finally over. Tomorrow's the weekend!", ko: "안녕! 드디어 수업 끝났다. 내일이면 주말이야!", vi: "Chào! Cuối cùng cũng tan học rồi, mai là cuối tuần rồi đó!", id: "Hai! Akhirnya kelas selesai juga. Besok sudah akhir pekan!" } },
+      m3: { zh: "嗨！下課了喔。你最近都在做什麼啊？", py: "hāi xià kè le ō nǐ zuì jìn dōu zài zuò shén me a", mood: "smile",
+        h: ["我最近在看一部台灣的劇。", "我最近常常聽中文歌。"],
+        tr: { ja: "やあ！授業終わったね。最近は何してるの？", en: "Hi! Class is over. What have you been up to lately?", ko: "안녕! 수업 끝났네. 요즘 뭐 하고 지내?", vi: "Chào! Tan học rồi nè. Dạo này bạn hay làm gì vậy?", id: "Hai! Kelas sudah selesai, ya. Akhir-akhir ini kamu lagi ngapain?" } },
+      r1: { zh: "欸，等我一下！我們一起走吧。", py: "èi děng wǒ yí xià wǒ men yì qǐ zǒu ba", mood: "smile",
+        h: ["好啊。你今天晚上有空嗎？", "好啊，我們一起走。"],
+        tr: { ja: "ねえ、ちょっと待って！一緒に行こうよ。", en: "Hey, wait for me! Let's walk together.", ko: "저기, 잠깐만 기다려! 우리 같이 가자.", vi: "Ê, đợi mình chút! Tụi mình đi chung nha.", id: "Eh, tunggu sebentar! Kita jalan bareng, yuk." } },
+      r2: { zh: "這家咖啡廳好漂亮喔。我有一點緊張耶。", py: "zhè jiā kā fēi tīng hǎo piào liàng ō wǒ yǒu yì diǎn jǐn zhāng yē", mood: "shy",
+        h: ["我也有一點緊張。你想喝什麼？", "今天見到你很開心。"],
+        tr: { ja: "このカフェ、すごくきれいだね。ちょっと緊張するな。", en: "This café is so pretty. I'm a little nervous.", ko: "이 카페 진짜 예쁘다. 나 조금 긴장돼.", vi: "Quán cà phê này đẹp quá. Mình hơi hồi hộp đó.", id: "Kafe ini cantik banget, ya. Aku agak gugup, nih." } },
+      r3: { zh: "今天跟你出來好開心喔。晚上河邊的風好舒服。", py: "jīn tiān gēn nǐ chū lái hǎo kāi xīn ō wǎn shàng hé biān de fēng hǎo shū fú", mood: "shy",
+        h: ["我也很開心。", "跟你在一起，我很快樂。"],
+        tr: { ja: "今日は一緒に出かけられて、すごく楽しかった。夜の川辺の風、気持ちいいね。", en: "I had so much fun with you today. The night breeze by the river feels so nice.", ko: "오늘 너랑 나와서 정말 즐거웠어. 밤 강바람이 참 좋다.", vi: "Hôm nay đi chơi với bạn vui ghê. Gió bên sông buổi tối dễ chịu quá.", id: "Hari ini senang banget bisa jalan sama kamu. Angin malam di tepi sungai enak, ya." } },
+    },
+    azhe: {
+      m1: { zh: "早安！你是今天新來的同事吧？我是阿哲，請多指教。", py: "zǎo ān nǐ shì jīn tiān xīn lái de tóng shì ba wǒ shì ā zhé qǐng duō zhǐ jiào", mood: "smile",
+        h: ["早安，我是新來的，請多指教。", "你好，今天是我第一天上班。"],
+        tr: { ja: "おはようございます！今日から来た新しい同僚の方ですよね？阿哲です。よろしくお願いします。", en: "Good morning! You're the new colleague starting today, right? I'm A-Zhe. Nice to meet you.", ko: "안녕하세요! 오늘 새로 오신 분이죠? 저는 아저예요. 잘 부탁드립니다.", vi: "Chào buổi sáng! Bạn là đồng nghiệp mới đến hôm nay phải không? Mình là A-Zhe, mong được giúp đỡ.", id: "Selamat pagi! Kamu rekan baru yang masuk hari ini, kan? Saya A-Zhe. Mohon kerja samanya." } },
+      m2: { zh: "早安！來公司幾天了，還習慣嗎？", py: "zǎo ān lái gōng sī jǐ tiān le hái xí guàn ma", mood: "smile",
+        h: ["還不錯，謝謝。請問你中午都吃什麼？", "還習慣。中午要不要一起吃飯？"],
+        tr: { ja: "おはようございます！入社して何日か経ちましたね。もう慣れましたか？", en: "Good morning! You've been here a few days now. Settling in okay?", ko: "안녕하세요! 회사 온 지 며칠 됐는데, 좀 익숙해졌어요?", vi: "Chào buổi sáng! Bạn vào công ty được mấy ngày rồi, đã quen chưa?", id: "Selamat pagi! Sudah beberapa hari di kantor, sudah terbiasa?" } },
+      m3: { zh: "早安！工作上有問題的話，都可以問我喔。", py: "zǎo ān gōng zuò shàng yǒu wèn tí de huà dōu kě yǐ wèn wǒ ō", mood: "smile",
+        h: ["不好意思，可以請你幫我一下嗎？", "謝謝你。我有一個問題想請教你。"],
+        tr: { ja: "おはようございます！仕事でわからないことがあったら、何でも聞いてくださいね。", en: "Good morning! If you have any questions about work, just ask me.", ko: "안녕하세요! 일하다가 모르는 게 있으면 언제든 물어보세요.", vi: "Chào buổi sáng! Nếu công việc có gì thắc mắc thì cứ hỏi mình nhé.", id: "Selamat pagi! Kalau ada pertanyaan soal pekerjaan, tanya saja ke saya, ya." } },
+      r1: { zh: "嗨，下班啦？你也要走了嗎？", py: "hāi xià bān la nǐ yě yào zǒu le ma", mood: "smile",
+        h: ["對啊。你下班以後有空嗎？", "對啊，今天好累喔。"],
+        tr: { ja: "やあ、仕事終わった？君ももう帰るところ？", en: "Hey, done for the day? Are you heading out too?", ko: "어, 퇴근해요? 지금 가는 길이에요?", vi: "Chào, tan làm rồi hả? Bạn cũng sắp về à?", id: "Hai, sudah selesai kerja? Kamu juga mau pulang?" } },
+      r2: { zh: "嗨！你等很久了嗎？我今天有一點緊張。", py: "hāi nǐ děng hěn jiǔ le ma wǒ jīn tiān yǒu yì diǎn jǐn zhāng", mood: "shy",
+        h: ["沒有，我也剛到。", "今天見到你很開心。"],
+        tr: { ja: "やあ！だいぶ待った？今日はちょっと緊張してるんだ。", en: "Hi! Have you been waiting long? I'm a little nervous today.", ko: "안녕! 오래 기다렸어요? 오늘 조금 긴장되네요.", vi: "Chào! Bạn đợi lâu chưa? Hôm nay mình hơi hồi hộp.", id: "Hai! Sudah lama menunggu? Hari ini aku agak gugup." } },
+      r3: { zh: "今天真的很開心，謝謝你陪我看電影。", py: "jīn tiān zhēn de hěn kāi xīn xiè xie nǐ péi wǒ kàn diàn yǐng", mood: "shy",
+        h: ["我也很開心。", "跟你在一起，我很快樂。"],
+        tr: { ja: "今日は本当に楽しかった。一緒に映画を見てくれてありがとう。", en: "I had a really great time today. Thanks for coming to the movie with me.", ko: "오늘 정말 즐거웠어요. 같이 영화 봐 줘서 고마워요.", vi: "Hôm nay mình vui lắm. Cảm ơn bạn đã đi xem phim với mình.", id: "Hari ini aku senang banget. Terima kasih sudah menemaniku nonton film." } },
+    },
+  };
   var MIS_IDS = ["m1", "m2", "m3"];   // 順序對應 tx.mis 的三筆,也是送給後端的代號
-  window.CH_CHARS = CH_CHARS; window.CH_UI = CH_UI; window.CH_MIS_IDS = MIS_IDS;
+  window.CH_CHARS = CH_CHARS; window.CH_UI = CH_UI; window.CH_MIS_IDS = MIS_IDS; window.CH_OPEN = OPEN;
 })();

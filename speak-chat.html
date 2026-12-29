@@ -232,7 +232,7 @@ body.chmode .inbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backd
 <script src="tbcl.js?v=4"></script>
 <script src="polyphone.js?v=6"></script>
 <script src="ai-consent.js?v=2"></script>
-<script src="chat-chars.js?v=3"></script>
+<script src="chat-chars.js?v=4"></script>
 </head>
 <body>
 <div id="chBg" aria-hidden="true"><i></i></div>
@@ -558,7 +558,25 @@ function startScene(id, custom){
   document.getElementById("inp").placeholder=tt("ph");
   document.getElementById("toZhBtn").textContent=tt("toZh");
   if(curScene.char) chEnter(); else { chExit(); main().innerHTML='<div class="chat" id="chat"></div>'; }
+  if(curScene.char && chOpenFixed()) return;   // 角色的第一句是固定的＋預錄(2026-12-29):不等 AI、不現場合成
   callAI();   // 開場のあいさつは数えないので残り 0 でも AI が話しかける(残り 0 の案内はあいさつの後に出す)
+}
+// 角色聊天的固定開場白(chat-chars.js 的 CH_OPEN)。有就直接顯示並播預錄檔(audio/chars/op/<角色>-<情境>.mp3),回 true。
+// 預錄檔放進 speak() 的快取,所以「再聽一次」也不會去現場合成;檔案載不到時 speak() 會照舊走 /api/tts。
+function chOpenFixed(){
+  const k=curScene.char, mid=curScene.mission, o=((window.CH_OPEN||{})[k]||{})[mid]; if(!o||!o.zh) return false;
+  const sc=curScene, ai={role:"ai",reply:o.zh,pinyin:o.py||"",translation:L(o.tr),hints:(o.h||[]).slice(),goals:[],mood:o.mood||"smile",correction:""};
+  ai.zya=zyFromPy(ai.reply, ai.pinyin);
+  history.push(ai); renderChat(); renderHints(ai.hints); anchorLatest(true);
+  const tone=(sc.tone&&sc.tone!=="std")?sc.tone:"", key="v3|"+(sc.voice||"f")+"|"+tone+"|"+ttsText(o.zh);
+  const play=function(){ if(curScene===sc && history.length===1 && history[0]===ai) speak(ai.reply, sc.voice, ai.zya); };
+  if(_ttsCache[key]) play();
+  else fetch("audio/chars/op/"+k+"-"+mid+".mp3?v=1").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(buf){
+    const u=new Uint8Array(buf); let bin=""; for(let i=0;i<u.length;i+=8192) bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+    _ttsCache[key]=btoa(bin); play();
+  }).catch(play);
+  if(QUOTA && QUOTA.left<=0) showNoLeft(QUOTA);   // 跟原本一樣:場數用完時,打完招呼就出提示
+  return true;
 }
 // ── 注音:1 字ずつ。正本は官方 TBCL 詞語表(教育部の読み)──
 //   ① 文を TBCL の語(2〜4 字)で最長一致に切り、語の中の字は官方の読みをそのまま使う(什麼・便當・還是)
