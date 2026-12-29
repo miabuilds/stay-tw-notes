@@ -27,7 +27,20 @@ const WhatsNew = (() => {
   const OLD_NID = "2026-12-21b";
   // 2026-12-26 追蹤 IG(ig-follow.js;日文→@staytw.study、韓文→@staytw.kr;其他語言沒有在更新的帳號、認不得 OPEN_SOCIAL 的舊 App 殼都不出)
   const IGF = (() => { try { return window.IGFollow && IGFollow.usable() ? IGFollow.acc() : null; } catch (e) { return null; } })();
-  const NEWS = (IGF ? [{
+  // 2026-12-29 測驗「手寫」模式(回饋 #69)。放最前面:IG 那則 12/26 看過的人才會看到這則
+  const WRITE_NEWS = {
+    nid: "2026-12-29",
+    go: { ja: "書いてみる", en: "Try it", ko: "써 보기", vi: "Thử ngay", id: "Coba", run: () => { try { setQzMode("write"); switchPanel("quiz"); } catch (e) {} } },
+    pages: [
+      { demo: "write",
+        ja: ["クイズに「手書き」モード", "意味と音声をヒントに、漢字を指で書いてみよう。答え合わせで正しい字と並べて比べられます。「読めるけど書けない」という声から作りました。"],
+        en: ["Handwriting mode in the Quiz", "See the meaning, hear the word, and write the characters with your finger. Then compare with the correct characters side by side. Built from a user's suggestion."],
+        ko: ["퀴즈에 ‘손글씨’ 모드", "뜻과 소리를 힌트로 손가락으로 한자를 써 보세요. 정답 확인에서 정답과 나란히 비교할 수 있어요. ‘읽을 수는 있는데 못 쓰겠다’는 의견을 듣고 만들었어요."],
+        vi: ["Chế độ “Viết tay” trong Kiểm tra", "Nhìn nghĩa, nghe âm rồi dùng ngón tay viết chữ Hán. Sau đó so với chữ đúng đặt ngay bên cạnh. Tính năng này làm theo góp ý của người dùng."],
+        id: ["Mode “Tulis tangan” di Kuis", "Lihat artinya, dengar suaranya, lalu tulis hanzinya dengan jari. Setelah itu bandingkan dengan huruf yang benar di sebelahnya. Dibuat dari saran pengguna."] },
+    ],
+  };
+  const NEWS = [WRITE_NEWS].concat(IGF ? [{
       nid: "2026-12-26", last: true, title: ({ ja: "お知らせ", ko: "소식" })[L()],
       go: { ja: "フォローする", ko: "팔로우하기", run: () => { try { IGFollow.go("whatsnew"); } catch (e) {} } },
       pages: [
@@ -330,6 +343,21 @@ const WhatsNew = (() => {
 @keyframes wn2UChip{0%{opacity:0;transform:translate3d(0,10px,0) scale(.9)}100%{opacity:1;transform:none}}
 @container (max-height:250px){.wn2-up .cp{display:none}.wn2-up .bx{height:min(36cqw,60cqh)}.wn2-up .br{height:min(48cqw,80cqh)}}
 @media(prefers-reduced-motion:reduce){.wn2-up .bx b{transform:none}.wn2-up .br,.wn2-up .cp span{opacity:1}}
+.wn2-wr{display:flex;gap:14px;justify-content:center;align-items:center;height:100%}
+.wn2-wr .g{position:relative;width:min(34cqw,120px);aspect-ratio:1;border:2px solid var(--bd,#ddd);border-radius:14px;background:var(--bg,#fff);
+  background-image:linear-gradient(var(--bd,#ddd),var(--bd,#ddd)),linear-gradient(var(--bd,#ddd),var(--bd,#ddd));background-size:100% 1px,1px 100%;background-position:center;background-repeat:no-repeat;color:var(--tx,#222)}
+.wn2-wr .g svg{position:absolute;inset:10%;width:80%;height:80%}
+.wn2-wr .s{stroke-dasharray:1;stroke-dashoffset:1;animation:wn2WrS 3.6s infinite}
+.wn2-wr .s2{animation-name:wn2WrS2}.wn2-wr .s3{animation-name:wn2WrS3}
+@keyframes wn2WrS{0%{stroke-dashoffset:1}12%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes wn2WrS2{0%,14%{stroke-dashoffset:1}30%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes wn2WrS3{0%,32%{stroke-dashoffset:1}46%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.wn2-wr .ok{border-color:var(--ok,#2e7d5b);display:flex;align-items:center;justify-content:center;animation:wn2WrOk 3.6s infinite}
+.wn2-wr .ok span{font-family:"BiauKai","TW-Kai","Kaiti TC","PingFang TC","Noto Sans TC",sans-serif;font-size:min(24cqw,84px);line-height:1}
+.wn2-wr .ok i{position:absolute;right:-8px;top:-8px;width:28px;height:28px;border-radius:50%;background:var(--ok,#2e7d5b);color:#fff;display:flex;align-items:center;justify-content:center}
+.wn2-wr .ok i svg{width:17px;height:17px}
+@keyframes wn2WrOk{0%,48%{opacity:0;transform:scale(.9)}56%,92%{opacity:1;transform:none}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.wn2-wr .s{stroke-dashoffset:0}.wn2-wr .ok{opacity:1}}
 .wn2-later{display:block;width:100%;margin:8px auto 0;padding:10px 12px;border:0;background:none;font:inherit;font-size:14px;color:var(--tx2);text-align:center;cursor:pointer}
 .wn2-later:active{opacity:.5}
 .wn2-log{display:block;margin:10px auto 0;padding:6px 12px;font-size:13px;color:var(--tx2);text-align:center;text-decoration:none}
@@ -382,6 +410,10 @@ const WhatsNew = (() => {
         <img class="bg" src="images/v2/bg-park.webp" alt="">
         <img class="ic" src="images/v2/icon-180.png" alt="">
         <img class="b" src="images/v2/e1-stand-smile.webp" alt="">
+      </div></div>`,
+    write: () => `<div class="wn2-demo wn2-card"><div class="wn2-wr">
+        <div class="g"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="s s1" pathLength="1" d="M18 40h64"/><path class="s s2" pathLength="1" d="M50 14c0 30-8 56-34 74"/><path class="s s3" pathLength="1" d="M52 46c8 18 18 30 32 40"/></svg></div>
+        <div class="g ok"><span>大</span><i>${IC.check}</i></div>
       </div></div>`,
     deck: () => `<div class="wn2-demo"><div class="wn2-deck">
         <div class="wn2-card ok"><span class="zy">ㄒㄧㄝˋ ˙ㄒㄧㄝ</span><span class="hz">謝謝</span><span class="mk">${IC.check}</span></div>
