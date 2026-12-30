@@ -36,12 +36,22 @@
   function meanOn() { return !!opts.meanVoice && meanSupported(); }
   function loadMean() {
     const k = MK(); if (!meanSupported()) return Promise.resolve(null);
+    loadExMean();
     if (meanMap[k]) return Promise.resolve(meanMap[k]);
     if (!meanP[k]) meanP[k] = fetch("audio/mean-" + k + ".json?v=" + MEAN_V).then(r => r.ok ? r.json() : null)
       .then(m => { if (m) meanMap[k] = m; else delete meanP[k]; return m; }).catch(() => { delete meanP[k]; return null; });
     return meanP[k];
   }
   function meanFile(v) { const k = MK(), m = meanMap[k]; return (m && v.m && v.m[k] && m[v.m[k]]) || ""; }
+  // 例文の訳も読み上げる（2026-12-30、回饋 #71）。別ファイル audio/exmean-<j|e|k>.json（訳の原文→檔名）。同じ「意味も読み上げる」スイッチで動く。
+  // 読み込めなくても単語の意味だけで続行する（待たない）。
+  const EXMEAN_V = 1, exMap = {}, exP = {};
+  function loadExMean() {
+    const k = MK(); if (!meanSupported() || exMap[k] || exP[k]) return;
+    exP[k] = fetch("audio/exmean-" + k + ".json?v=" + EXMEAN_V).then(r => r.ok ? r.json() : null)
+      .then(m => { if (m) exMap[k] = m; else delete exP[k]; }).catch(() => { delete exP[k]; });
+  }
+  function exMeanFile(v) { const k = MK(), m = exMap[k]; return (m && v.ex && v.ex[k] && m[v.ex[k]]) || ""; }
   function exMean(v) { const k = MK(); return (v.ex && (v.ex[k] || v.ex.e || v.ex.j)) || ""; }
 
   // 再生リストを組む：範囲＋絞り込み。mp3 が無い語は除外（無音の空白になるのを防ぐ）
@@ -233,12 +243,12 @@
     try { TTS.stop(); TTS.speak(text, null, done); msState("playing"); }   // 速度は全体設定にまかせる
     catch (e) { clearGuard(); schedule(0.4, advancePhase); }
   }
-  function playMean(v) {
-    const f = meanFile(v); if (!f || !root.TTS || !TTS.playFile) { advancePhase(); return; }
+  function playMean(v, isEx) {
+    const f = isEx ? exMeanFile(v) : meanFile(v); if (!f || !root.TTS || !TTS.playFile) { advancePhase(); return; }
     const my = ++tok;
     const done = () => { if (playing && my === tok) { clearGuard(); advancePhase(); } };
     clearGuard();
-    guard = setTimeout(done, Math.min(30, 3 + String(mean(v)).length * 0.25) * 1000);
+    guard = setTimeout(done, Math.min(30, 3 + String(isEx ? exMean(v) : mean(v)).length * 0.25) * 1000);
     try { TTS.stop(); if (!TTS.playFile(f, done)) { clearGuard(); advancePhase(); } }
     catch (e) { clearGuard(); schedule(0.4, advancePhase); }
   }
@@ -257,6 +267,7 @@
       phase = "ex"; const el = document.getElementById("lsEx"); if (el) el.classList.add("on");
       schedule(opts.gap, () => playText(v.ex.z)); return;
     }
+    if (phase === "ex" && meanOn() && exMeanFile(v)) { phase = "exmean"; schedule(0.5, () => playMean(v, true)); return; }
     phase = "end"; schedule(opts.gap, next);
   }
   function next() {

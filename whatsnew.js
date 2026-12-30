@@ -40,7 +40,17 @@ const WhatsNew = (() => {
         id: ["Mode “Tulis tangan” di Kuis", "Lihat artinya, dengar suaranya, lalu tulis hanzinya dengan jari. Setelah itu bandingkan dengan huruf yang benar di sebelahnya. Dibuat dari saran pengguna."] },
     ],
   };
-  const NEWS = [WRITE_NEWS].concat(IGF ? [{
+  // 2026-12-30 回饋 #71:「聞いて覚える単語」例文の訳も読み上げ（日英韓だけ録音 → langs）
+  const EXMEAN_NEWS = {
+    nid: "2026-12-30", langs: ["ja", "en", "ko"],
+    pages: [
+      { demo: "sound",
+        ja: ["例文の訳も読み上げるようになりました", "「聞いて覚える単語」で「意味も読み上げる」をオンにすると、中国語 → 日本語の意味 → 例文 → 例文の訳、の順に流れます。画面を見なくても例文の意味までわかります。"],
+        en: ["Example sentences now get read in English too", "In Listen & learn, turn on “Read the meaning aloud too” and you'll hear the Chinese word, its English meaning, the example sentence, and then the sentence's translation. No need to look at the screen."],
+        ko: ["예문 뜻도 읽어 줘요", "‘듣기로 단어 외우기’에서 ‘뜻도 읽어 주기’를 켜면 중국어 → 한국어 뜻 → 예문 → 예문 뜻 순서로 들려줘요. 화면을 보지 않아도 예문 뜻까지 알 수 있어요."] },
+    ],
+  };
+  const NEWS = [EXMEAN_NEWS, WRITE_NEWS].concat(IGF ? [{
       nid: "2026-12-26", last: true, title: ({ ja: "お知らせ", ko: "소식" })[L()],
       go: { ja: "フォローする", ko: "팔로우하기", run: () => { try { IGFollow.go("whatsnew"); } catch (e) {} } },
       pages: [
