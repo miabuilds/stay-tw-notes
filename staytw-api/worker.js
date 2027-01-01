@@ -862,7 +862,7 @@ Respond with a SINGLE valid JSON object only (no markdown), keys:
           try { const hit = await elCache.match(elKey); if (hit) return new Response(hit.body, { status: 200, headers: { ...h, "Content-Type": "application/json", "X-Cache": "hit" } }); } catch (e) {}
         }
         const elChars = elTag.length + text.length;
-        const elLimit = Number(env.EL_DAILY_CHARS) >= 0 && env.EL_DAILY_CHARS !== undefined && env.EL_DAILY_CHARS !== "" ? Number(env.EL_DAILY_CHARS) : 1200;
+        const elLimit = Number(env.EL_DAILY_CHARS) >= 0 && env.EL_DAILY_CHARS !== undefined && env.EL_DAILY_CHARS !== "" ? Number(env.EL_DAILY_CHARS) : 4000;
         if (env.ELEVENLABS_API_KEY && elWho && !(await elIsDown()) && await elBudget(env, elChars, elLimit)) {
           let elOk = false;
           try {
