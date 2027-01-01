@@ -196,7 +196,7 @@ button{font-family:inherit}
 .fc-prog{display:block;margin:12px auto 0;font-size:13px;color:var(--tx2);background:none;border:1px dashed var(--bd,#d6d0c8);border-radius:999px;padding:4px 14px;cursor:pointer;font-family:inherit}
 .fc-prog.open{border-style:solid;cursor:default;display:flex;align-items:center;gap:8px;width:max-content}
 .fc-prog input{width:72px;font-size:16px;padding:4px 8px;border:1px solid var(--bd,#d6d0c8);border-radius:8px;text-align:center;background:var(--bg,#fff);color:var(--tx,#222)}
-.qz-quit{display:block;margin:0 0 4px auto;width:34px;height:34px;border-radius:999px;border:1px solid var(--bd,#d6d0c8);background:none;color:var(--tx2);font-size:15px;cursor:pointer}
+.qz-quit{display:block;margin:0 0 4px auto;width:40px;height:40px;border-radius:999px;border:1px solid var(--bd,#d6d0c8);background:none;color:var(--tx2);font-size:15px;cursor:pointer}
 .qz-quit[hidden]{display:none}
 .fc-prog-go{margin-left:8px;padding-left:8px;border-left:1px solid var(--bd,#d6d0c8);color:var(--ac,#c0392b);font-weight:600}
 .tts-btn{background:var(--ac-soft);border:none;color:var(--ac);border-radius:999px;width:38px;height:38px;font-size:17px;cursor:pointer;flex-shrink:0}
@@ -267,6 +267,27 @@ html[data-fs=xlarge] .gcard summary::after,html[data-fs=xxlarge] .gcard summary:
 .qz-opt.ng{background:var(--ac);border-color:var(--ac);color:#fff;opacity:.85}
 .qz-opt:disabled{cursor:default}
 .qz-score{font-size:14px;color:var(--tx2);margin:16px 0}
+.qz-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 6px}
+@media(max-width:560px){html[data-fs=xlarge] .qz-modes,html[data-fs=xxlarge] .qz-modes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:400px){html[data-fs=large] .qz-modes{grid-template-columns:minmax(0,1fr)}}
+.qz-modes[hidden]{display:none}
+.qz-mode{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--bd);border-radius:14px;background:var(--bg2);color:var(--tx);font:inherit;font-size:14.5px;font-weight:600;text-align:left;line-height:1.3;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .25s,background-color .25s,box-shadow .25s,transform .15s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}
+.qz-mode i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--bg3,color-mix(in srgb,var(--tx) 7%,var(--bg2)));color:var(--tx2);transition:background-color .25s,color .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.qz-mode i svg{width:17px;height:17px;display:block}
+.qz-mode span{min-width:0;overflow-wrap:break-word}
+.qz-mode.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,var(--bg2));box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 18%,transparent)}
+.qz-mode.on i{background:var(--ac);color:#fff;transform:scale(1.06)}
+.qz-mode.pop i{animation:qzPop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes qzPop{0%{transform:scale(.8)}55%{transform:scale(1.18)}100%{transform:scale(1.06)}}
+.qz-mode:active{transform:scale(.96)}
+.qseg{position:relative;display:flex;flex-wrap:nowrap;max-width:420px;margin:0 auto 10px;padding:4px;border-radius:14px;background:var(--bg3,color-mix(in srgb,var(--tx) 7%,var(--bg2)));isolation:isolate}
+.qseg .qseg-ind{position:absolute;left:0;top:0;z-index:0;border-radius:10px;background:var(--bg2);opacity:0;box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.08);transition:transform .38s cubic-bezier(.2,.8,.2,1),width .38s cubic-bezier(.2,.8,.2,1),opacity .2s;pointer-events:none}
+.qseg .pos-btn{position:relative;z-index:1;flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;border:0;border-radius:10px;background:transparent;color:var(--tx2);font-size:14.5px;font-weight:600;line-height:1.2;overflow-wrap:anywhere;transition:color .25s,transform .15s cubic-bezier(.2,.8,.2,1)}
+.qseg .pos-btn.on{background:transparent;color:var(--ac);font-weight:800}
+.qseg .pos-btn:active{transform:scale(.95)}
+.qz-go{min-width:220px;min-height:52px;border-radius:16px;font-size:16.5px;font-weight:800;letter-spacing:.04em;box-shadow:0 8px 20px rgba(0,0,0,.16);transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.qz-go:active{transform:scale(.97);box-shadow:0 3px 8px rgba(0,0,0,.14)}
+@media(prefers-reduced-motion:reduce){.qz-mode,.qz-mode i,.qseg .qseg-ind{transition:none}.qz-mode.pop i{animation:none}}
 .qzw-grid{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px auto 0}
 .qzw-cell{position:relative;border:2px solid var(--bd);border-radius:12px;background:var(--bg2);touch-action:none}
 .qzw-cell canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:10px}
@@ -275,8 +296,11 @@ html[data-fs=xlarge] .gcard summary::after,html[data-fs=xxlarge] .gcard summary:
 .qzw-ans{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .qzw-ans span{display:flex;align-items:center;justify-content:center;border:2px solid var(--ok);border-radius:12px;background:var(--bg);
   font-family:"BiauKai","TW-Kai","Kaiti TC","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;color:var(--tx)}
-.qzw-tools{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.qzw-tools{display:flex;justify-content:center;gap:10px;margin-top:14px}
 .qzw-self{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.qzw-tools .btn,.qzw-self .btn{flex:1;max-width:190px;min-height:48px;border-radius:14px;font-size:15.5px;font-weight:700;transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.qzw-tools .btn.primary,.qzw-self .btn.primary{box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.qzw-tools .btn:active,.qzw-self .btn:active{transform:scale(.96)}
 .qz-fb{margin-top:18px;padding:14px 16px;border-radius:12px;border:1px solid var(--bd);background:var(--bg2);text-align:center}
 .qz-fb.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg2))}
 .qz-fb.ng{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--bg2))}
@@ -3309,11 +3333,32 @@ function renderPhrases(){
 
 /* ===== クイズ（4択 / 入力の2モード・結果は SRS に記録）===== */
 let quizStarted = false, qzOrder = [], qzIdx = 0, qzScore = 0, qzMode = localStorage.getItem("stw-qzmode") || "choice";
-function setQzMode(m){ qzMode = m; localStorage.setItem("stw-qzmode", m); qzReset(); }
+let qzModePrev = "";
+function setQzMode(m){ if (m === qzMode && !quizStarted) return; qzModePrev = qzMode; qzMode = m; localStorage.setItem("stw-qzmode", m); qzReset(); }
+/* 2027-01-01 Mia:「StayTW 測驗按鈕也照這樣改」(跟 StayJP 12/30 同一套):
+   模式 = 兩欄圖示卡片(選中主色框＋淡底＋圖示變實心、剛選的會彈一下);範圍 = 分段切換,白色滑塊從舊位置滑到新位置。
+   作答中把模式卡片收起來(不佔答題空間),回到開始畫面才出現。 */
 function renderQzModeRow(){
-  document.getElementById("qzModeRow").innerHTML = [
-    ["choice", twT("qzModeChoice")], ["type", twT("qzModeType")], ["tone", twT("qzModeTone")], ["write", qzWT("mode")]
-  ].map(([m,label])=>`<button class="pos-btn ${qzMode===m?"on":""}" onclick="setQzMode('${m}')">${label}</button>`).join("");
+  const row = document.getElementById("qzModeRow");
+  row.className = "qz-modes";
+  row.style.justifyContent = "";
+  row.hidden = !!quizStarted;
+  const ic = (n) => (typeof window.icon === "function" ? window.icon(n, { size: 17 }) : "");
+  row.innerHTML = [
+    ["choice", twT("qzModeChoice"), "clipboard"], ["type", twT("qzModeType"), "grid"], ["tone", twT("qzModeTone"), "volume"], ["write", qzWT("mode"), "edit"]
+  ].map(([m,label,ico])=>`<button type="button" class="qz-mode${qzMode===m?" on":""}${qzMode===m&&qzModePrev&&qzModePrev!==m?" pop":""}" onclick="setQzMode('${m}')"><i>${ic(ico)}</i><span>${label}</span></button>`).join("");
+  qzModePrev = "";
+}
+// 分段切換的白色滑塊:從上一次的位置滑到現在選的那格(重畫之後也接得上)
+const QZ_SEG_PREV = {};
+function qzSegSync(g, key){
+  const ind = g && g.querySelector(".qseg-ind"), on = g && g.querySelector("button.on");
+  if (!ind || !on || !on.offsetWidth) return;
+  const place = (b, anim) => { if (!anim) ind.style.transition = "none"; ind.style.width = b.offsetWidth + "px"; ind.style.height = b.offsetHeight + "px"; ind.style.transform = "translate3d(" + b.offsetLeft + "px," + b.offsetTop + "px,0)"; ind.style.opacity = "1"; if (!anim) { void ind.offsetWidth; ind.style.transition = ""; } };
+  const btns = [...g.querySelectorAll("button")], idx = btns.indexOf(on), prev = QZ_SEG_PREV[key];
+  if (prev != null && prev !== idx && btns[prev]) { place(btns[prev], false); requestAnimationFrame(() => place(on, true)); }
+  else place(on, false);
+  QZ_SEG_PREV[key] = idx;
 }
 function qzReset(){
   quizStarted = false;
@@ -3321,15 +3366,17 @@ function qzReset(){
   renderQzModeRow();
   document.getElementById("qzBox").innerHTML =
     `<img class="il" src="images/il/10_quiz.webp" alt="" width="120" height="120" style="width:120px;height:120px;display:block;margin:22px auto 0"><p style="color:var(--tx2);margin:10px 0 14px">${qzMode==="write" ? qzWT("hint") : qzMode==="type" ? twT("qzTypeHint") : qzMode==="tone" ? twT("qzToneHint") : twT("quizQ")}</p>
-     <div class="scope-row">${twScopeRowHtml()}</div>
+     <div class="qseg" id="qzScope"><span class="qseg-ind" aria-hidden="true"></span>${twScopeRowHtml()}</div>
      <p class="scope-note">${esc(twT(twScoped(false) ? "scopeNoteLearned" : "scopeNoteAll"))}</p>
      ${Paywall.quotaBadge("quiz")}
-     <div style="margin-top:12px"><button class="btn primary" onclick="qzStart()">${twT("quizStart")}</button></div>
+     <div style="margin-top:14px"><button class="btn primary qz-go" onclick="qzStart()">${twT("quizStart")}</button></div>
      ${WrongBook.forLevel(currentLevel).length?`<div><button class="wb-link" onclick="openWrongBook()">${twT("wbReview")} (${WrongBook.forLevel(currentLevel).length})</button></div>`:""}`;
+  { const g = document.getElementById("qzScope"); requestAnimationFrame(() => qzSegSync(g, "scope")); }
 }
 function qzStart(){
   quizStarted = true; qzScore = 0; qzIdx = 0;
   { const x = document.getElementById("qzQuit"); if (x) x.hidden = false; }
+  { const r = document.getElementById("qzModeRow"); if (r) r.hidden = true; }
   qzOrder = qzMode === "tone" ? qzPickTone(10) : qzMode === "write" ? qzPickWords(10, v => /^[\u3400-\u9fff]{1,4}$/.test(v.w)) : qzPickWords(10);
   if (!qzOrder.length) { qzReset(); showToast(twT("scopeNone")); return; }
   qzNext();
@@ -3529,7 +3576,8 @@ function qzShowFeedback(w, ok, pickWord){
 }
 function qzAdvance(){ qzIdx++; qzNext(); }
 function qzDone(){
-  quizStarted = false;   // 終わったのに「進行中」のままだと、タブを戻っても結果画面が残る
+  quizStarted = false;
+  { const r = document.getElementById("qzModeRow"); if (r) r.hidden = false; }   // 終わったのに「進行中」のままだと、タブを戻っても結果画面が残る
   try{ window.STAYTW_studyDone && window.STAYTW_studyDone(); }catch(e){}
   const nWrong = WrongBook.forLevel(currentLevel).length;
   document.getElementById("qzBox").innerHTML = `
